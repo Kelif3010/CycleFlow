@@ -24,7 +24,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		BEE3AD372F6967BD00F7D978 /* CycleFlow2.0.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CycleFlow2.0.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BEE3AD372F6967BD00F7D978 /* CycleFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CycleFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEE3AD482F6967C000F7D978 /* CycleFlow2.0Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CycleFlow2.0Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEE3AD522F6967C000F7D978 /* CycleFlow2.0UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CycleFlow2.0UITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -98,7 +98,7 @@
 		BEE3AD382F6967BD00F7D978 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				BEE3AD372F6967BD00F7D978 /* CycleFlow2.0.app */,
+				BEE3AD372F6967BD00F7D978 /* CycleFlow.app */,
 				BEE3AD482F6967C000F7D978 /* CycleFlow2.0Tests.xctest */,
 				BEE3AD522F6967C000F7D978 /* CycleFlow2.0UITests.xctest */,
 			);
@@ -127,7 +127,7 @@
 			packageProductDependencies = (
 			);
 			productName = CycleFlow2.0;
-			productReference = BEE3AD372F6967BD00F7D978 /* CycleFlow2.0.app */;
+			productReference = BEE3AD372F6967BD00F7D978 /* CycleFlow.app */;
 			productType = "com.apple.product-type.application";
 		};
 		BEE3AD472F6967C000F7D978 /* CycleFlow2.0Tests */ = {
@@ -200,9 +200,10 @@
 				};
 			};
 			buildConfigurationList = BEE3AD322F6967BD00F7D978 /* Build configuration list for PBXProject "CycleFlow2.0" */;
-			developmentRegion = en;
+			developmentRegion = de;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				de,
 				en,
 				Base,
 			);
@@ -294,6 +295,9 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CycleFlow2.0/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CycleFlow;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "CycleFlow liest Menstruations-, Workout- und Erholungsdaten, damit Vorhersagen und Gym-Empfehlungen genauer werden.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "CycleFlow schreibt Menstruationseintraege in Apple Health, wenn du den Sync aktivierst.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -304,8 +308,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "Ken.CycleFlow2-0";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = Ken.CycleFlow2;
+				PRODUCT_NAME = CycleFlow;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -328,6 +332,9 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CycleFlow2.0/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CycleFlow;
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "CycleFlow liest Menstruations-, Workout- und Erholungsdaten, damit Vorhersagen und Gym-Empfehlungen genauer werden.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "CycleFlow schreibt Menstruationseintraege in Apple Health, wenn du den Sync aktivierst.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -338,8 +345,8 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "Ken.CycleFlow2-0";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = Ken.CycleFlow2;
+				PRODUCT_NAME = CycleFlow;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -481,7 +488,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "Ken.CycleFlow2-0Tests";
+				PRODUCT_BUNDLE_IDENTIFIER = Ken.CycleFlowTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -489,7 +496,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CycleFlow2.0.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CycleFlow2.0";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CycleFlow.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CycleFlow";
 			};
 			name = Debug;
 		};
@@ -503,7 +510,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "Ken.CycleFlow2-0Tests";
+				PRODUCT_BUNDLE_IDENTIFIER = Ken.CycleFlowTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -511,7 +518,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CycleFlow2.0.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CycleFlow2.0";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CycleFlow.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CycleFlow";
 			};
 			name = Release;
 		};
@@ -523,7 +530,7 @@
 				DEVELOPMENT_TEAM = FNJJM26MWJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "Ken.CycleFlow2-0UITests";
+				PRODUCT_BUNDLE_IDENTIFIER = Ken.CycleFlowUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -543,7 +550,7 @@
 				DEVELOPMENT_TEAM = FNJJM26MWJ;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "Ken.CycleFlow2-0UITests";
+				PRODUCT_BUNDLE_IDENTIFIER = Ken.CycleFlowUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;

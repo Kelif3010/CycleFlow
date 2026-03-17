@@ -1,0 +1,6 @@
+.deriveddata/
+DerivedData/
+
+# Xcode user-specific state
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/

@@ -1,61 +1,67 @@
-//
-//  ContentView.swift
-//  CycleFlow2.0
-//
-//  Created by Ken  on 3/17/26.
-//
-
 import SwiftUI
 import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    @Query(sort: \CycleSettings.createdAt) private var settingsList: [CycleSettings]
+    @Query(sort: \CycleRecord.startDate, order: .reverse) private var records: [CycleRecord]
+    @Query(sort: \CycleEntry.date, order: .reverse) private var entries: [CycleEntry]
+    @State private var appViewModel = AppViewModel()
+
+    init() {}
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
+        Group {
+            if let settings = settingsList.first {
+                if settings.onboardingCompleted {
+                    CycleFlowRootView(
+                        appViewModel: appViewModel,
+                        settings: settings,
+                        records: records,
+                        entries: entries
+                    )
+                } else {
+                    OnboardingView(
+                        appViewModel: appViewModel,
+                        settings: settings,
+                        records: records
+                    )
                 }
-                .onDelete(perform: deleteItems)
+            } else {
+                BootstrapSplashView()
             }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
+        }
+        .task(id: "\(settingsList.count)-\(records.count)") {
+            appViewModel.bootstrapIfNeeded(
+                settings: settingsList,
+                records: records,
+                modelContext: modelContext
+            )
         }
     }
+}
 
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
+private struct BootstrapSplashView: View {
+    var body: some View {
+        ZStack {
+            AnimatedPhaseBackground(phase: .follicular)
 
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+            VStack(alignment: .leading, spacing: 18) {
+                Text(String(localized: "app.title"))
+                    .font(.system(size: 42, weight: .bold, design: .rounded))
+                Text(String(localized: "app.loading"))
+                    .font(.title3.weight(.medium))
+                    .foregroundStyle(.secondary)
+                ProgressView()
+                    .tint(.white)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(28)
         }
     }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+        .modelContainer(for: [CycleEntry.self, CycleSettings.self, CycleRecord.self, WorkoutEntry.self], inMemory: true)
 }
