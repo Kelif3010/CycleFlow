@@ -8,6 +8,7 @@ struct SettingsScreen: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \WorkoutEntry.date, order: .reverse) private var workouts: [WorkoutEntry]
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
     @Query(sort: \CycleRecord.startDate, order: .reverse) private var records: [CycleRecord]
 
     let settings: CycleSettings
@@ -19,9 +20,11 @@ struct SettingsScreen: View {
     @State private var isLoadingImportPreview = false
     @State private var isLoadingCluePreview = false
     @State private var isImportingWorkouts = false
+    @State private var isImportingWeights = false
     @State private var isLoadingRecoverySnapshot = false
     @State private var lastImportCount: Int?
     @State private var lastWorkoutImportCount: Int?
+    @State private var lastWeightImportCount: Int?
     @State private var pendingHealthAction: PendingHealthAction?
     @State private var isShowingHealthPrimer = false
     @State private var isShowingTodayLayoutSheet = false
@@ -35,6 +38,7 @@ struct SettingsScreen: View {
         case enableSync
         case previewImport
         case importWorkouts
+        case importWeights
         case loadRecovery
     }
 
@@ -250,6 +254,51 @@ struct SettingsScreen: View {
 
                         if let lastWorkoutImportCount {
                             Text(workoutImportResultDescription(for: lastWorkoutImportCount))
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(20)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(String(localized: "settings.weightImportTitle"))
+                            .font(.headline)
+                        Text(String(localized: "settings.weightImportBody"))
+                            .foregroundStyle(.secondary)
+
+                        Text(
+                            String(
+                                format: String(localized: "settings.weightImportCount"),
+                                locale: .current,
+                                weights.count
+                            )
+                        )
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(.secondary)
+
+                        Button {
+                            Task {
+                                await beginWeightImportFlow()
+                            }
+                        } label: {
+                            HStack {
+                                if isImportingWeights {
+                                    ProgressView()
+                                        .tint(.white)
+                                }
+                                Text(String(localized: "settings.weightImportButton"))
+                                    .fontWeight(.semibold)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .foregroundStyle(.white)
+                            .background(buttonColor, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        }
+                        .disabled(isImportingWeights || healthKitManager.authorizationState == .unavailable)
+
+                        if let lastWeightImportCount {
+                            Text(weightImportResultDescription(for: lastWeightImportCount))
                                 .font(.footnote.weight(.medium))
                                 .foregroundStyle(.secondary)
                         }
@@ -539,6 +588,8 @@ struct SettingsScreen: View {
             await loadImportPreview()
         case .importWorkouts:
             await importWorkouts()
+        case .importWeights:
+            await importWeights()
         case .loadRecovery:
             await loadRecoverySnapshot()
         case .none:
@@ -610,6 +661,18 @@ struct SettingsScreen: View {
         }
     }
 
+    private func beginWeightImportFlow() async {
+        refreshHealthStatus()
+
+        switch healthKitManager.authorizationState {
+        case .authorized:
+            await importWeights()
+        case .unknown, .denied, .unavailable:
+            pendingHealthAction = .importWeights
+            isShowingHealthPrimer = true
+        }
+    }
+
     private func importWorkouts() async {
         isImportingWorkouts = true
         lastWorkoutImportCount = await healthKitManager.importWorkouts(
@@ -619,6 +682,17 @@ struct SettingsScreen: View {
             existingWorkouts: workouts
         )
         isImportingWorkouts = false
+    }
+
+    private func importWeights() async {
+        isImportingWeights = true
+        lastWeightImportCount = await healthKitManager.importWeights(
+            modelContext: modelContext,
+            settings: settings,
+            records: records,
+            existingWeights: weights
+        )
+        isImportingWeights = false
     }
 
     private func beginRecoveryLoadFlow() async {
@@ -666,6 +740,18 @@ struct SettingsScreen: View {
 
         return String(
             format: String(localized: "settings.workoutImportResultCount"),
+            locale: .current,
+            count
+        )
+    }
+
+    private func weightImportResultDescription(for count: Int) -> String {
+        if count == 0 {
+            return String(localized: "settings.weightImportResultEmpty")
+        }
+
+        return String(
+            format: String(localized: "settings.weightImportResultCount"),
             locale: .current,
             count
         )

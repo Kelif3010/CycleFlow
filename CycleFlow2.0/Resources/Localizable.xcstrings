@@ -731,322 +731,34 @@
         }
       }
     },
-    "insights.title" : {
+    "insights.personalRecordsEmpty" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insights"
+            "value" : "Markiere PRs im Workout-Log, damit CycleFlow deine starken Phasen und Leistungsfenster erkennen kann."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Insights"
+            "value" : "Mark PRs in the workout log so CycleFlow can detect your strongest phases and performance windows."
           }
         }
       }
     },
-    "insights.workoutAvgDuration" : {
+    "insights.personalRecordsTitle" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ø %.0f Min."
+            "value" : "PRs & Leistungsfenster"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "avg %.0f min"
-          }
-        }
-      }
-    },
-    "insights.workoutAvgEnergy" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ø %.0f kcal"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "avg %.0f kcal"
-          }
-        }
-      }
-    },
-    "insights.workoutAvgHeartRate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ø %.0f BPM"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "avg %.0f BPM"
-          }
-        }
-      }
-    },
-    "insights.workoutEmpty" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importiere zuerst Workouts aus Apple Health, damit deine Trainingsphasen sichtbar werden."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import workouts from Apple Health first so your training phases become visible."
-          }
-        }
-      }
-    },
-    "insights.workoutInsightDurationLongerBody" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In der %1$@ trainierst du etwa %2$.0f%% länger als im Schnitt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "During %1$@ you train about %2$.0f%% longer than your average."
-          }
-        }
-      }
-    },
-    "insights.workoutInsightDurationLongerTitle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Längere Sessions"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Longer sessions"
-          }
-        }
-      }
-    },
-    "insights.workoutInsightDurationShorterBody" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In der %1$@ trainierst du etwa %2$.0f%% kürzer als im Schnitt. Das ist bei dir normal."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "During %1$@ you train about %2$.0f%% shorter than your average. That looks normal for you."
-          }
-        }
-      }
-    },
-    "insights.workoutInsightDurationShorterTitle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kürzere Sessions"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shorter sessions"
-          }
-        }
-      }
-    },
-    "insights.workoutInsightEnergyBody" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Einheiten in der %1$@ liegen im Schnitt etwa %2$.0f%% über deinem üblichen Energieumsatz."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your %1$@ workouts average about %2$.0f%% more energy burn than usual."
-          }
-        }
-      }
-    },
-    "insights.workoutInsightEnergyTitle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr Output"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Higher output"
-          }
-        }
-      }
-    },
-    "insights.workoutInsightHeartRateBody" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine durchschnittliche Herzfrequenz liegt in der %2$@ etwa %1$.0f BPM höher."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your average heart rate is about %1$.0f BPM higher during %2$@."
-          }
-        }
-      }
-    },
-    "insights.workoutInsightHeartRateTitle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Höhere Herzfrequenz"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Higher heart rate"
-          }
-        }
-      }
-    },
-    "insights.workoutInsightPeakBody" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld von %2$lld deiner stärksten Einheiten lagen in der %3$@."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld of your %2$lld strongest sessions landed in %3$@."
-          }
-        }
-      }
-    },
-    "insights.workoutInsightPeakTitle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peak-Phase"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peak phase"
-          }
-        }
-      }
-    },
-    "insights.workoutMetricDuration" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dauer"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Duration"
-          }
-        }
-      }
-    },
-    "insights.workoutMetricEnergy" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Energie"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Energy"
-          }
-        }
-      }
-    },
-    "insights.workoutMetricHeartRate" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Herzfrequenz"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heart rate"
-          }
-        }
-      }
-    },
-    "insights.workoutMetricPeakSessions" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starke Einheiten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peak sessions"
-          }
-        }
-      }
-    },
-    "insights.workoutPhaseCorrelation" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Training nach Phase"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Training by phase"
+            "value" : "PRs & performance windows"
           }
         }
       }
@@ -1259,18 +971,706 @@
         }
       }
     },
-    "insights.workoutsTracked" : {
+    "insights.prHistory.bestLift" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importierte Workouts"
+            "value" : "Bester Lift"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imported workouts"
+            "value" : "Best lift"
+          }
+        }
+      }
+    },
+    "insights.prHistory.bestLiftValue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kg x %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kg x %2$lld"
+          }
+        }
+      }
+    },
+    "insights.prHistory.bestLiftWeightOnly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kg"
+          }
+        }
+      }
+    },
+    "insights.prHistory.count" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld PRs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld PRs"
+          }
+        }
+      }
+    },
+    "insights.prHistory.lastPR" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter PR"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest PR"
+          }
+        }
+      }
+    },
+    "insights.prHistory.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR-Historie je Uebung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR history by exercise"
+          }
+        }
+      }
+    },
+    "insights.prPrediction.rationale" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein naechstes starkes Fenster liegt in der %1$@ am %2$@. Das sind noch %3$lld Tage."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your next strong window lands in %1$@ on %2$@. That is %3$lld days away."
+          }
+        }
+      }
+    },
+    "insights.prPrediction.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld deiner markierten PRs lagen in der %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of your %2$lld marked PRs landed in %3$@."
+          }
+        }
+      }
+    },
+    "insights.prPrediction.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naechster PR-Predictor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next PR predictor"
+          }
+        }
+      }
+    },
+    "insights.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insights"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insights"
+          }
+        }
+      }
+    },
+    "insights.weight.empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logge dein Gewicht oder importiere es aus Apple Health, damit CycleFlow zyklusbedingte Schwankungen einordnen kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log your weight or import it from Apple Health so CycleFlow can interpret cycle-related fluctuations."
+          }
+        }
+      }
+    },
+    "insights.weight.kgFormat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f kg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%.1f kg"
+          }
+        }
+      }
+    },
+    "insights.weight.latest" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Gewicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latest weight"
+          }
+        }
+      }
+    },
+    "insights.weight.legend" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbige Linie = Rohgewicht, gestrichelte Linie = zyklusnormalisierter Verlauf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colored line = raw weight, dashed line = cycle-normalized trend."
+          }
+        }
+      }
+    },
+    "insights.weight.normalized" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normalisiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normalized"
+          }
+        }
+      }
+    },
+    "insights.weight.phase" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuelle Phase"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current phase"
+          }
+        }
+      }
+    },
+    "insights.weight.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht im Zykluskontext"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight in cycle context"
+          }
+        }
+      }
+    },
+    "insights.weightInsightNormalized" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein aktueller Wert liegt etwa %1$.1f kg ueber deinem zyklusnormalisierten Verlauf in der %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your latest value sits about %1$.1f kg above your cycle-normalized trend during %2$@."
+          }
+        }
+      }
+    },
+    "insights.weightInsightNormalizedTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute eher Retention als Trend"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today looks more like retention"
+          }
+        }
+      }
+    },
+    "insights.weightInsightRetention" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deiner Lutealphase liegt dein Gewicht im Schnitt etwa %.1f kg ueber der Follikelphase. Das sieht nach typischer Wasserretention aus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "During your luteal phase your weight averages about %.1f kg above your follicular phase. That looks like typical water retention."
+          }
+        }
+      }
+    },
+    "insights.weightInsightRetentionTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster fuer Wasserretention"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water retention pattern"
+          }
+        }
+      }
+    },
+    "insights.workoutAvgDuration" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø %.0f Min."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avg %.0f min"
+          }
+        }
+      }
+    },
+    "insights.workoutAvgEnergy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø %.0f kcal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avg %.0f kcal"
+          }
+        }
+      }
+    },
+    "insights.workoutAvgExertion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø %.1f RPE"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avg %.1f RPE"
+          }
+        }
+      }
+    },
+    "insights.workoutAvgHeartRate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø %.0f BPM"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avg %.0f BPM"
+          }
+        }
+      }
+    },
+    "insights.workoutEmpty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logge ein Workout oder importiere Apple Health Daten, damit deine Trainingsphasen sichtbar werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log a workout or import Apple Health data first so your training phases become visible."
+          }
+        }
+      }
+    },
+    "insights.workoutInsightDurationLongerBody" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der %1$@ trainierst du etwa %2$.0f%% länger als im Schnitt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "During %1$@ you train about %2$.0f%% longer than your average."
+          }
+        }
+      }
+    },
+    "insights.workoutInsightDurationLongerTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längere Sessions"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longer sessions"
+          }
+        }
+      }
+    },
+    "insights.workoutInsightDurationShorterBody" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der %1$@ trainierst du etwa %2$.0f%% kürzer als im Schnitt. Das ist bei dir normal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "During %1$@ you train about %2$.0f%% shorter than your average. That looks normal for you."
+          }
+        }
+      }
+    },
+    "insights.workoutInsightDurationShorterTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürzere Sessions"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorter sessions"
+          }
+        }
+      }
+    },
+    "insights.workoutInsightEnergyBody" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Einheiten in der %1$@ liegen im Schnitt etwa %2$.0f%% über deinem üblichen Energieumsatz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %1$@ workouts average about %2$.0f%% more energy burn than usual."
+          }
+        }
+      }
+    },
+    "insights.workoutInsightEnergyTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Output"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Higher output"
+          }
+        }
+      }
+    },
+    "insights.workoutInsightHeartRateBody" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine durchschnittliche Herzfrequenz liegt in der %2$@ etwa %1$.0f BPM höher."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your average heart rate is about %1$.0f BPM higher during %2$@."
+          }
+        }
+      }
+    },
+    "insights.workoutInsightHeartRateTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhere Herzfrequenz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Higher heart rate"
+          }
+        }
+      }
+    },
+    "insights.workoutInsightPeakBody" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld deiner stärksten Einheiten lagen in der %3$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of your %2$lld strongest sessions landed in %3$@."
+          }
+        }
+      }
+    },
+    "insights.workoutInsightPeakTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peak-Phase"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peak phase"
+          }
+        }
+      }
+    },
+    "insights.workoutMetricDuration" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        }
+      }
+    },
+    "insights.workoutMetricEnergy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energy"
+          }
+        }
+      }
+    },
+    "insights.workoutMetricExertion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefühlte Anstrengung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perceived exertion"
+          }
+        }
+      }
+    },
+    "insights.workoutMetricHeartRate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herzfrequenz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate"
+          }
+        }
+      }
+    },
+    "insights.workoutMetricPeakSessions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starke Einheiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peak sessions"
+          }
+        }
+      }
+    },
+    "insights.workoutMetricPRs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRs"
+          }
+        }
+      }
+    },
+    "insights.workoutPhaseCorrelation" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training nach Phase"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training by phase"
+          }
+        }
+      }
+    },
+    "insights.workoutsTracked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfasste Workouts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tracked workouts"
           }
         }
       }
@@ -1405,6 +1805,9 @@
           }
         }
       }
+    },
+    "Normalized" : {
+
     },
     "onboarding.back" : {
       "localizations" : {
@@ -2132,22 +2535,6 @@
     "Phase" : {
 
     },
-    "phase.follicular" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Follikelphase"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Follicular"
-          }
-        }
-      }
-    },
     "phase.detail.bodyImpact.follicular" : {
       "localizations" : {
         "de" : {
@@ -2276,6 +2663,22 @@
         }
       }
     },
+    "phase.follicular" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follikelphase"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follicular"
+          }
+        }
+      }
+    },
     "phase.luteal" : {
       "localizations" : {
         "de" : {
@@ -2323,6 +2726,12 @@
           }
         }
       }
+    },
+    "PRs" : {
+
+    },
+    "Raw" : {
+
     },
     "settings.calculation.body" : {
       "localizations" : {
@@ -3894,6 +4303,22 @@
         }
       }
     },
+    "settings.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
     "settings.todayLayout.body" : {
       "localizations" : {
         "de" : {
@@ -4038,18 +4463,98 @@
         }
       }
     },
-    "settings.title" : {
+    "settings.weightImportBody" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Einstellungen"
+            "value" : "Importiert Koerpergewicht aus Apple Health, damit du echte Trends von zyklusbedingter Retention unterscheiden kannst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settings"
+            "value" : "Imports body weight from Apple Health so you can separate real trends from cycle-related retention."
+          }
+        }
+      }
+    },
+    "settings.weightImportButton" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht importieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import weight"
+          }
+        }
+      }
+    },
+    "settings.weightImportCount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Gewichtseintraege gespeichert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld weight entries stored"
+          }
+        }
+      }
+    },
+    "settings.weightImportResultCount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Gewichtseintraege aus Apple Health importiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported %lld weight entries from Apple Health."
+          }
+        }
+      }
+    },
+    "settings.weightImportResultEmpty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine neuen Gewichtseintraege zum Import gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No new weight entries were found to import."
+          }
+        }
+      }
+    },
+    "settings.weightImportTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewichtsdaten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight data"
           }
         }
       }
@@ -4310,6 +4815,518 @@
         }
       }
     },
+    "sheet.weight.date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
+    "sheet.weight.hint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein einzelner Wert ist nur ein Signal. Der echte Nutzen entsteht im Verlauf ueber mehrere Phasen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A single value is just one signal. The real value comes from the pattern across multiple phases."
+          }
+        }
+      }
+    },
+    "sheet.weight.measurement" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measurement"
+          }
+        }
+      }
+    },
+    "sheet.weight.notePlaceholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional: z. B. nach Restaurantbesuch, spaeter Abend, Reisen ..."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional: e.g. after eating out, late evening, travel ..."
+          }
+        }
+      }
+    },
+    "sheet.weight.noteTitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "sheet.weight.placeholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. 62,4"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. 62.4"
+          }
+        }
+      }
+    },
+    "sheet.weight.save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht speichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save weight"
+          }
+        }
+      }
+    },
+    "sheet.weight.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht loggen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log weight"
+          }
+        }
+      }
+    },
+    "sheet.weight.value" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht in kg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight in kg"
+          }
+        }
+      }
+    },
+    "sheet.workout.basics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session"
+          }
+        }
+      }
+    },
+    "sheet.workout.date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
+    "sheet.workout.details" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        }
+      }
+    },
+    "sheet.workout.duration" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        }
+      }
+    },
+    "sheet.workout.durationValue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Min."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "sheet.workout.exercise" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hauptübung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main exercise"
+          }
+        }
+      }
+    },
+    "sheet.workout.exercisePlaceholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. Kniebeugen oder Bankdrücken"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. squats or bench press"
+          }
+        }
+      }
+    },
+    "sheet.workout.exertion" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie hat es sich angefühlt?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How did it feel?"
+          }
+        }
+      }
+    },
+    "sheet.workout.exertionHint" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE 1 = sehr leicht, RPE 10 = absolute Grenze."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE 1 = very easy, RPE 10 = all-out limit."
+          }
+        }
+      }
+    },
+    "sheet.workout.exertionValue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefühlte Anstrengung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perceived exertion"
+          }
+        }
+      }
+    },
+    "sheet.workout.exertionValueFormat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE %lld / 10"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE %lld / 10"
+          }
+        }
+      }
+    },
+    "sheet.workout.kind" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout-Typ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout type"
+          }
+        }
+      }
+    },
+    "sheet.workout.notes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "sheet.workout.notesPlaceholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was war heute anders oder wichtig?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What felt different or worth noting today?"
+          }
+        }
+      }
+    },
+    "sheet.workout.personalRecord" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das war ein PR"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This was a PR"
+          }
+        }
+      }
+    },
+    "sheet.workout.repetitions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps"
+          }
+        }
+      }
+    },
+    "sheet.workout.repetitionsPlaceholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5"
+          }
+        }
+      }
+    },
+    "sheet.workout.save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "sheet.workout.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout loggen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log workout"
+          }
+        }
+      }
+    },
+    "sheet.workout.titleField" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session-Name"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session title"
+          }
+        }
+      }
+    },
+    "sheet.workout.titlePlaceholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. Lower Body oder Gym Session"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. lower body or gym session"
+          }
+        }
+      }
+    },
+    "sheet.workout.weight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight"
+          }
+        }
+      }
+    },
+    "sheet.workout.weightPlaceholder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kg"
+          }
+        }
+      }
+    },
     "symptom.acne.name" : {
       "localizations" : {
         "de" : {
@@ -4502,6 +5519,406 @@
         }
       }
     },
+    "today.coaching.confidence.high" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Zyklusmuster ist aktuell recht stabil. Nutze diese Empfehlung als starken Trainingsstandard und justiere nur nach echter Tagesform."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cycle pattern looks fairly stable right now. Use this as your default training call and only adjust for real recovery signals."
+          }
+        }
+      }
+    },
+    "today.coaching.confidence.low" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Vorhersage lernt noch aus wenigen Daten. Nutze die Empfehlung als Startpunkt und höre heute besonders auf Schlaf, Stress und Erholung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The forecast is still learning from limited data. Treat this as a starting point and weigh sleep, stress, and recovery more heavily today."
+          }
+        }
+      }
+    },
+    "today.coaching.confidence.medium" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Muster ist brauchbar, aber nicht perfekt. Gute Standardempfehlung, solange dein subjektives Gefühl nicht klar dagegenspricht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The pattern is useful, but not perfect. It is a solid default as long as your subjective readiness does not clearly disagree."
+          }
+        }
+      }
+    },
+    "today.coaching.energyProfile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phasenprofil Energie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase energy profile"
+          }
+        }
+      }
+    },
+    "today.coaching.focus.follicular.recommended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progression, mehr Volumen, neue Uebungen oder ein strukturierter schwererer Tag passen hier oft gut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progression, more volume, new movements, or a structured harder day usually fit well here."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.follicular.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Koerper reagiert oft gut auf Aufbau, Struktur und mehr Trainingsdrive. Gute Tage, um wieder Druck nach vorn zu entwickeln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your body often responds well to building, structure, and more training drive here. Good days to create momentum again."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.follicular.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute Momentum aufbauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build momentum today"
+          }
+        }
+      }
+    },
+    "today.coaching.focus.follicular.watchout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht blind ueberziehen. Nutze die Energie fuer saubere Progression statt fuer chaotisches Maxing-out."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do not overshoot just because you feel better. Use the energy for clean progression, not random maxing out."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.luteal.recommended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stabile Kraftarbeit, Technik, moderates Volumen und fruehes Runterskalieren funktionieren hier oft besser als Ego-Sessions."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stable strength work, technique, moderate volume, and scaling down early usually work better here than ego sessions."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.luteal.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Phase reagiert oft besser auf Praezision als auf rohen Druck. Gute Tage fuer Disziplin, nicht fuer Stolz."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phase often responds better to precision than raw intensity. Good days for discipline, not ego."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.luteal.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute praezise trainieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Train with precision today"
+          }
+        }
+      }
+    },
+    "today.coaching.focus.luteal.watchout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn Lasten heute ungewoehnlich schwer wirken, ist fruehes Anpassen klueger als die Session zu erzwingen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If loads feel unusually heavy today, adjusting early is smarter than forcing the session."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.menstruation.recommended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobility, Spazierengehen, lockere Techniksaetze oder eine kurze leichte Session halten Momentum ohne unnötigen Druck."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobility, walking, easy technique sets, or a short lighter session keep momentum without forcing output."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.menstruation.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regeneration zuerst heisst nicht Rueckschritt. Heute zaehlt, wie gut du im Training drinbleibst, nicht wie hart du dich zerlegst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery first does not mean regression. Today the win is staying connected to training, not proving toughness."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.menstruation.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute Recovery zuerst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery first today"
+          }
+        }
+      }
+    },
+    "today.coaching.focus.menstruation.watchout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn Kraempfe, Schlafmangel oder Erschoepfung schon hoch sind, ist heute kein Tag fuer PR-Versuche."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If cramps, poor sleep, or fatigue are already high, today is not the day for PR attempts."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.ovulation.recommended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwere Grunduebungen, schnelle Top-Saetze, Sprints oder ein offensiver Trainingstag passen hier oft am besten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heavy compounds, fast top sets, sprints, or a more aggressive training day often fit best here."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.ovulation.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist dein staerkstes Fenster fuer Intensitaet und Selbstvertrauen. Wenn die Erholung passt, darf Training heute wirklich offensiv sein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is your strongest window for intensity and confidence. If recovery is in place, training can be genuinely aggressive today."
+          }
+        }
+      }
+    },
+    "today.coaching.focus.ovulation.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute das starke Fenster nutzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the strong window today"
+          }
+        }
+      }
+    },
+    "today.coaching.focus.ovulation.watchout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starkes Fenster heisst nicht kopflos. Warm-up, Technik und saubere Satzwahl bleiben Pflicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A strong window does not mean reckless training. Warm-up, technique, and smart set selection still matter."
+          }
+        }
+      }
+    },
+    "today.coaching.profileNote" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Werte sind ein Phasenprofil, kein Live-Readiness-Score fuer heute."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These values describe the phase profile, not a live readiness score for today."
+          }
+        }
+      }
+    },
+    "today.coaching.recommended" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfohlen heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended today"
+          }
+        }
+      }
+    },
+    "today.coaching.strengthProfile" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phasenprofil Kraft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase strength profile"
+          }
+        }
+      }
+    },
+    "today.coaching.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trainingsfokus heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training guidance"
+          }
+        }
+      }
+    },
+    "today.coaching.watchout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute beachten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch out today"
+          }
+        }
+      }
+    },
     "today.confidence" : {
       "localizations" : {
         "de" : {
@@ -4679,6 +6096,103 @@
         }
       }
     },
+    "today.hero.accessibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zyklustag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cycle day"
+          }
+        }
+      }
+    },
+    "today.logButton" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Periode eintragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log period"
+          }
+        }
+      }
+    },
+    "today.logWeightButton" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewicht loggen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log weight"
+          }
+        }
+      }
+    },
+    "today.logWorkoutButton" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout loggen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log workout"
+          }
+        }
+      }
+    },
+    "today.metrics" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energie und Kraft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energy and strength"
+          }
+        }
+      }
+    },
+    "today.noEntries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Eintraege. Starte mit deinem ersten Perioden-Log."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No entries yet. Start with your first period log."
+          }
+        }
+      }
+    },
     "today.phaseDetail.bodyImpact" : {
       "localizations" : {
         "de" : {
@@ -4759,6 +6273,326 @@
         }
       }
     },
+    "today.quickStats" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute auf einen Blick"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today at a glance"
+          }
+        }
+      }
+    },
+    "today.readiness.actionLabel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heutige Belastung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's load"
+          }
+        }
+      }
+    },
+    "today.readiness.band.high.action" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute ist ein guter Tag fuer schwere Saetze, intensive Intervalle oder einen klaren Performance-Fokus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today is a strong day for heavy sets, hard intervals, or a clear performance focus."
+          }
+        }
+      }
+    },
+    "today.readiness.band.high.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine aktuelle Recovery passt gut zur %1$@. Wenn Motivation und Technik stimmen, darf Training heute mutiger sein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your current recovery lines up well with %1$@. If motivation and technique are there, training can be more aggressive today."
+          }
+        }
+      }
+    },
+    "today.readiness.band.high.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit zu pushen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to push"
+          }
+        }
+      }
+    },
+    "today.readiness.band.low.action" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute eher Technik, Mobility, lockeres Cardio oder eine kuerzere Session. Belastung senken ist heute kein Rueckschritt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lean toward technique, mobility, easy cardio, or a shorter session today. Pulling load back is not a setback."
+          }
+        }
+      }
+    },
+    "today.readiness.band.low.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kombination aus %1$@ und Recovery-Signalen spricht heute eher fuer Belastungsmanagement als fuer maximale Intensitaet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The combination of %1$@ and your recovery signals points more toward load management than max intensity today."
+          }
+        }
+      }
+    },
+    "today.readiness.band.low.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery zuerst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery first"
+          }
+        }
+      }
+    },
+    "today.readiness.band.medium.action" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normales Training passt. Halte Intensitaet kontrolliert, lass etwas Reserve und optimiere eher Ausfuehrung als Ego."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal training fits. Keep intensity controlled, leave some reserve, and optimize execution more than ego."
+          }
+        }
+      }
+    },
+    "today.readiness.band.medium.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine %1$@ gibt heute eine solide Basis, aber die Recovery-Signale sprechen eher fuer kontrollierte Intensitaet als fuer All-out."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %1$@ gives you a solid base today, but the recovery signals point more toward controlled intensity than all-out work."
+          }
+        }
+      }
+    },
+    "today.readiness.band.medium.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solider Trainingstag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solid training day"
+          }
+        }
+      }
+    },
+    "today.readiness.data.cycleOnly" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktuell basiert der Score nur auf deinem Zyklusprofil."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The score is currently based on your cycle profile only."
+          }
+        }
+      }
+    },
+    "today.readiness.data.signals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Score nutzt deinen Zyklus plus %lld Recovery-Signale aus Apple Health."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The score uses your cycle plus %lld recovery signals from Apple Health."
+          }
+        }
+      }
+    },
+    "today.readiness.factor.phase" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase"
+          }
+        }
+      }
+    },
+    "today.readiness.scoreLabel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readiness"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readiness"
+          }
+        }
+      }
+    },
+    "today.readiness.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readiness Score"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readiness score"
+          }
+        }
+      }
+    },
+    "today.readiness.unavailable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfuegbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not available"
+          }
+        }
+      }
+    },
+    "today.recentEntries" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Eintraege"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent entries"
+          }
+        }
+      }
+    },
+    "today.strength" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength"
+          }
+        }
+      }
+    },
+    "today.subtitle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Zyklus mit Fokus auf Energie, Performance und Training."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your cycle with a focus on energy, performance, and training."
+          }
+        }
+      }
+    },
     "today.timeline.end" : {
       "localizations" : {
         "de" : {
@@ -4823,134 +6657,6 @@
         }
       }
     },
-    "today.hero.accessibility" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zyklustag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cycle day"
-          }
-        }
-      }
-    },
-    "today.logButton" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Periode eintragen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log period"
-          }
-        }
-      }
-    },
-    "today.metrics" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Energie und Kraft"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Energy and strength"
-          }
-        }
-      }
-    },
-    "today.noEntries" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine Eintraege. Starte mit deinem ersten Perioden-Log."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No entries yet. Start with your first period log."
-          }
-        }
-      }
-    },
-    "today.quickStats" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute auf einen Blick"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today at a glance"
-          }
-        }
-      }
-    },
-    "today.recentEntries" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Letzte Eintraege"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recent entries"
-          }
-        }
-      }
-    },
-    "today.strength" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kraft"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strength"
-          }
-        }
-      }
-    },
-    "today.subtitle" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Zyklus mit Fokus auf Energie, Performance und Training."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your cycle with a focus on energy, performance, and training."
-          }
-        }
-      }
-    },
     "today.title" : {
       "localizations" : {
         "de" : {
@@ -4995,6 +6701,502 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Until period"
+          }
+        }
+      }
+    },
+    "workout.feeling.better" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besser als erwartet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Better than expected"
+          }
+        }
+      }
+    },
+    "workout.feeling.harder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Härter als erwartet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harder than expected"
+          }
+        }
+      }
+    },
+    "workout.feeling.normal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "workout.kind.cardio" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio"
+          }
+        }
+      }
+    },
+    "workout.kind.cycling" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cycling"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cycling"
+          }
+        }
+      }
+    },
+    "workout.kind.hiit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HIIT"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HIIT"
+          }
+        }
+      }
+    },
+    "workout.kind.mobility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobility"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mobility"
+          }
+        }
+      }
+    },
+    "workout.kind.other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonstiges"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        }
+      }
+    },
+    "workout.kind.strength" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength"
+          }
+        }
+      }
+    },
+    "workout.kind.yoga" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yoga"
+          }
+        }
+      }
+    },
+    "today.nutrition.disclaimer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinweise dienen als alltaegliche Orientierung und ersetzen keine medizinische Beratung oder individuelle Supplement-Empfehlung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These hints are meant as daily guidance and do not replace medical advice or individualized supplement recommendations."
+          }
+        }
+      }
+    },
+    "today.nutrition.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuel & Support"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuel & support"
+          }
+        }
+      }
+    },
+    "today.nutrition.foodLabel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ernaehrungsfokus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutrition focus"
+          }
+        }
+      }
+    },
+    "today.nutrition.supplementLabel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supplement-Hinweis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supplement hint"
+          }
+        }
+      }
+    },
+    "today.nutrition.watchoutLabel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worauf achten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch out for"
+          }
+        }
+      }
+    },
+    "today.nutrition.menstruation.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waerme, Fluessigkeit und einfache, gut vertraegliche Mahlzeiten helfen oft mehr als perfektes Tracking."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm fluids and simple, easy-to-tolerate meals often help more than perfect tracking right now."
+          }
+        }
+      }
+    },
+    "today.nutrition.menstruation.food" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priorisiere Protein, Fluessigkeit und eisenreiche Lebensmittel wie Linsen, rotes Fleisch oder gruene Blattgemuese."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prioritize protein, fluids, and iron-rich foods like lentils, red meat, or leafy greens."
+          }
+        }
+      }
+    },
+    "today.nutrition.menstruation.supplement" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magnesium oder Omega-3 koennen hilfreich sein, wenn du sie bereits gut vertraegst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magnesium or omega-3 can be useful if you already tolerate them well."
+          }
+        }
+      }
+    },
+    "today.nutrition.menstruation.watchout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange Nahrungsabstaende und zu wenig trinken koennen Muedigkeit und Kraempfe noch verstaerken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long gaps without food and low fluid intake can make fatigue and cramps feel worse."
+          }
+        }
+      }
+    },
+    "today.nutrition.follicular.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt reagiert der Koerper oft gut auf mehr Trainingsqualitaet und strukturierte Mahlzeiten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phase often responds well to higher training quality and more structured meals."
+          }
+        }
+      }
+    },
+    "today.nutrition.follicular.food" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutze die Phase fuer solide Proteinmengen und gut planbare Kohlenhydrate rund um harte Sessions."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this phase for solid protein intake and predictable carbs around harder sessions."
+          }
+        }
+      }
+    },
+    "today.nutrition.follicular.supplement" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn Kreatin Teil deiner Routine ist, ist jetzt ein guter Zeitpunkt, die Einnahme konsequent zu halten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If creatine is already part of your routine, this is a good phase to stay consistent with it."
+          }
+        }
+      }
+    },
+    "today.nutrition.follicular.watchout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu aggressives Defizit kann gute Trainingsqualitaet unnoetig ausbremsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An overly aggressive deficit can unnecessarily drag down good training quality."
+          }
+        }
+      }
+    },
+    "today.nutrition.ovulation.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn heute ein Performance-Tag ist, lohnt sich eine etwas bewusstere Fueling-Strategie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If today is a performance day, a more deliberate fueling strategy usually pays off."
+          }
+        }
+      }
+    },
+    "today.nutrition.ovulation.food" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor schweren Saetzen oder HIIT eher Kohlenhydrate und Fluessigkeit nicht sparen, danach Protein zeitnah decken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do not underfuel carbs or fluids before heavy sets or HIIT, and cover protein soon after."
+          }
+        }
+      }
+    },
+    "today.nutrition.ovulation.supplement" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elektrolyte oder Salz koennen an langen, intensiven Tagen sinnvoller sein als noch mehr Koffein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electrolytes or extra sodium may help more on long hard days than simply adding more caffeine."
+          }
+        }
+      }
+    },
+    "today.nutrition.ovulation.watchout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit viel Energie ist Unterfueling leicht zu uebersehen. Spaeter kommt die Erholung trotzdem auf die Rechnung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High energy can hide underfueling. Recovery still pays the bill later."
+          }
+        }
+      }
+    },
+    "today.nutrition.luteal.summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Lutealphase helfen oft mehr Struktur, stabile Mahlzeiten und etwas mehr Nachsicht mit Hunger und Retention."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the luteal phase, more structure, steadier meals, and more compassion for hunger and retention often help."
+          }
+        }
+      }
+    },
+    "today.nutrition.luteal.food" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plane eher regelmaessige Mahlzeiten mit komplexen Kohlenhydraten, Protein und salzbewusster Hydration."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favor regular meals with complex carbs, protein, and hydration that is mindful of sodium."
+          }
+        }
+      }
+    },
+    "today.nutrition.luteal.supplement" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magnesium ist hier ein haeufig genutzter Begleiter. Kreatin-bedingte Wassereinlagerung kann in dieser Phase auffaelliger wirken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magnesium is a common support here. Creatine-related water retention may simply look more noticeable in this phase."
+          }
+        }
+      }
+    },
+    "today.nutrition.luteal.watchout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heisshunger ist nicht automatisch fehlende Disziplin. Zu wenig Carbs und Schlaf machen ihn oft staerker."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cravings are not automatically a discipline problem. Low carbs and low sleep often make them stronger."
           }
         }
       }

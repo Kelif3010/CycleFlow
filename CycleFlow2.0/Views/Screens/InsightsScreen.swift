@@ -7,6 +7,7 @@ struct InsightsScreen: View {
     let records: [CycleRecord]
 
     @Query(sort: \WorkoutEntry.date, order: .reverse) private var workouts: [WorkoutEntry]
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
     @State private var viewModel = InsightsViewModel()
     @State private var selectedPhaseDetail: InsightsViewModel.WorkoutPhaseDetail?
 
@@ -35,7 +36,9 @@ struct InsightsScreen: View {
                     }
 
                     energyCurveSection
+                    personalRecordSection
                     workoutCorrelationSection
+                    weightNormalizationSection
                     cycleHistorySection
                     VStack(alignment: .leading, spacing: 14) {
                         Text(String(localized: "insights.nextWindow"))
@@ -80,7 +83,7 @@ struct InsightsScreen: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .task(id: refreshKey) {
-            viewModel.update(settings: settings, records: records, workouts: workouts)
+            viewModel.update(settings: settings, records: records, workouts: workouts, weights: weights)
         }
         .sheet(item: $selectedPhaseDetail) { detail in
             WorkoutPhaseDetailSheet(detail: detail)
@@ -204,6 +207,75 @@ struct InsightsScreen: View {
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
+    private var personalRecordSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(String(localized: "insights.personalRecordsTitle"))
+                    .font(.headline)
+                Spacer()
+                if let strongestPRPhase = viewModel.strongestPRPhase {
+                    PhaseBadge(phase: strongestPRPhase)
+                }
+            }
+
+            if viewModel.personalRecordByPhase.reduce(0, { $0 + $1.records }) == 0 {
+                Text(String(localized: "insights.personalRecordsEmpty"))
+                    .foregroundStyle(.secondary)
+            } else {
+                if let prediction = viewModel.personalRecordPrediction {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(String(localized: "insights.prPrediction.title"))
+                            .font(.subheadline.weight(.semibold))
+                        Text(prediction.summary)
+                            .font(.subheadline.weight(.medium))
+                        Text(prediction.rationale)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+
+                        HStack(spacing: 10) {
+                            PhaseBadge(phase: prediction.targetPhase)
+                            Text(prediction.targetDate, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
+
+                Chart(viewModel.personalRecordByPhase) { point in
+                    BarMark(
+                        x: .value("Phase", point.phase.localizedName),
+                        y: .value("PRs", point.records)
+                    )
+                    .foregroundStyle(point.phase.accentColor)
+                    .annotation(position: .top) {
+                        if point.records > 0 {
+                            Text("\(point.records)")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .frame(height: 210)
+
+                if viewModel.personalRecordHighlights.isEmpty == false {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(String(localized: "insights.prHistory.title"))
+                            .font(.subheadline.weight(.semibold))
+
+                        ForEach(viewModel.personalRecordHighlights) { highlight in
+                            PersonalRecordHistoryCard(highlight: highlight)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(20)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
     private var cycleHistorySection: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(String(localized: "insights.cycleHistory"))
@@ -235,6 +307,83 @@ struct InsightsScreen: View {
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 
+    private var weightNormalizationSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(String(localized: "insights.weight.title"))
+                .font(.headline)
+
+            if viewModel.weightTrend.isEmpty {
+                Text(String(localized: "insights.weight.empty"))
+                    .foregroundStyle(.secondary)
+            } else {
+                if let weightSummary = viewModel.weightSummary {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                        WorkoutMetricChip(
+                            title: String(localized: "insights.weight.latest"),
+                            value: weightLabel(weightSummary.latestRawWeightKg)
+                        )
+
+                        WorkoutMetricChip(
+                            title: String(localized: "insights.weight.normalized"),
+                            value: weightLabel(weightSummary.latestNormalizedWeightKg)
+                        )
+
+                        WorkoutMetricChip(
+                            title: String(localized: "insights.weight.phase"),
+                            value: weightSummary.latestPhase.localizedName
+                        )
+                    }
+                }
+
+                Chart {
+                    ForEach(viewModel.weightTrend) { point in
+                        LineMark(
+                            x: .value("Date", point.date),
+                            y: .value("Raw", point.rawWeightKg)
+                        )
+                        .foregroundStyle(point.phase.accentColor)
+                        .interpolationMethod(.catmullRom)
+
+                        LineMark(
+                            x: .value("Date", point.date),
+                            y: .value("Normalized", point.normalizedWeightKg)
+                        )
+                        .foregroundStyle(.secondary)
+                        .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4]))
+                        .interpolationMethod(.catmullRom)
+                    }
+                }
+                .frame(height: 220)
+                .chartYAxis {
+                    AxisMarks(position: .leading)
+                }
+
+                Text(String(localized: "insights.weight.legend"))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
+
+                if viewModel.weightInsights.isEmpty == false {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(viewModel.weightInsights) { insight in
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(insight.title)
+                                    .font(.subheadline.weight(.semibold))
+                                Text(insight.message)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(16)
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        }
+                    }
+                }
+            }
+        }
+        .padding(20)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
     private var refreshKey: String {
         [
             settings.calculationModeRaw,
@@ -243,7 +392,18 @@ struct InsightsScreen: View {
             "\(settings.manualPeriodDuration ?? 0)",
             "\(records.count)",
             "\(workouts.count)",
+            "\(weights.count)",
+            workouts.map {
+                "\($0.id.uuidString)-\($0.updatedAt.timeIntervalSince1970)-\($0.isPersonalRecord ? 1 : 0)"
+            }.joined(separator: ","),
+            weights.map {
+                "\($0.id.uuidString)-\($0.updatedAt.timeIntervalSince1970)"
+            }.joined(separator: ","),
         ].joined(separator: "-")
+    }
+
+    private func weightLabel(_ value: Double) -> String {
+        String(format: String(localized: "insights.weight.kgFormat"), locale: .current, value)
     }
 
     private func workoutPhaseCard(_ point: InsightsViewModel.WorkoutPhasePoint) -> some View {
@@ -278,6 +438,15 @@ struct InsightsScreen: View {
                 )
 
                 WorkoutMetricChip(
+                    title: String(localized: "insights.workoutMetricPRs"),
+                    value: String(
+                        format: String(localized: "insights.prHistory.count"),
+                        locale: .current,
+                        point.personalRecords
+                    )
+                )
+
+                WorkoutMetricChip(
                     title: String(localized: "insights.workoutMetricPeakSessions"),
                     value: String(
                         format: String(localized: "insights.workoutTopSessions"),
@@ -307,6 +476,17 @@ struct InsightsScreen: View {
                         )
                     )
                 }
+
+                if let averageExertion = point.averageExertion {
+                    WorkoutMetricChip(
+                        title: String(localized: "insights.workoutMetricExertion"),
+                        value: String(
+                            format: String(localized: "insights.workoutAvgExertion"),
+                            locale: .current,
+                            averageExertion
+                        )
+                    )
+                }
             }
         }
         .font(.footnote.weight(.medium))
@@ -332,6 +512,57 @@ private struct WorkoutMetricChip: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+private struct PersonalRecordHistoryCard: View {
+    let highlight: InsightsViewModel.PersonalRecordExercise
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(highlight.name)
+                        .font(.subheadline.weight(.semibold))
+                    Text(
+                        String(
+                            format: String(localized: "insights.prHistory.count"),
+                            locale: .current,
+                            highlight.records
+                        )
+                    )
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                PhaseBadge(phase: highlight.latestPhase)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(String(localized: "insights.prHistory.lastPR"))
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                Text(highlight.latestDate, format: .dateTime.weekday(.wide).day().month(.wide))
+                    .font(.subheadline)
+            }
+
+            if let bestLiftSummary = highlight.bestLiftSummary {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(String(localized: "insights.prHistory.bestLift"))
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .textCase(.uppercase)
+                    Text(bestLiftSummary)
+                        .font(.subheadline)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
@@ -408,6 +639,15 @@ private struct WorkoutPhaseDetailSheet: View {
                                     detail.workoutSharePercent
                                 )
                             )
+
+                            PhaseDetailMetricChip(
+                                title: String(localized: "insights.workoutMetricPRs"),
+                                value: String(
+                                    format: String(localized: "insights.prHistory.count"),
+                                    locale: .current,
+                                    detail.personalRecords
+                                )
+                            )
                         }
                     }
                     .padding(20)
@@ -464,6 +704,17 @@ private struct WorkoutPhaseDetailSheet: View {
                                             format: String(localized: "insights.workoutAvgHeartRate"),
                                             locale: .current,
                                             averageHeartRate
+                                        )
+                                    )
+                                }
+
+                                if let averageExertion = detail.averageExertion {
+                                    PhaseDetailMetricChip(
+                                        title: String(localized: "insights.workoutMetricExertion"),
+                                        value: String(
+                                            format: String(localized: "insights.workoutAvgExertion"),
+                                            locale: .current,
+                                            averageExertion
                                         )
                                     )
                                 }
@@ -537,6 +788,13 @@ private struct WorkoutPhaseDetailSheet: View {
                                         value: deltaHeartRateLabel(heartRateDelta)
                                     )
                                 }
+
+                                if let exertionDelta = detail.exertionDelta {
+                                    PhaseDetailRow(
+                                        title: String(localized: "insights.workoutMetricExertion"),
+                                        value: deltaExertionLabel(exertionDelta)
+                                    )
+                                }
                             }
                             .padding(20)
                             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -578,6 +836,10 @@ private struct WorkoutPhaseDetailSheet: View {
 
     private func deltaHeartRateLabel(_ value: Double) -> String {
         String(format: "%+.0f BPM", locale: .current, value)
+    }
+
+    private func deltaExertionLabel(_ value: Double) -> String {
+        String(format: "%+.1f RPE", locale: .current, value)
     }
 }
 

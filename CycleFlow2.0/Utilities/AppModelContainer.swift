@@ -9,6 +9,7 @@ enum AppModelContainer {
             CycleSettings.self,
             CycleRecord.self,
             WorkoutEntry.self,
+            WeightEntry.self,
         ])
 
         do {

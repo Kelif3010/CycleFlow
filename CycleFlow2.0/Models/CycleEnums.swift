@@ -220,7 +220,7 @@ enum TodaySection: String, Codable, CaseIterable, Identifiable {
         case .phases:
             String(localized: "today.phases.title")
         case .metrics:
-            String(localized: "today.metrics")
+            String(localized: "today.coaching.title")
         case .quickStats:
             String(localized: "today.quickStats")
         case .recentEntries:
@@ -257,4 +257,87 @@ enum TodaySection: String, Codable, CaseIterable, Identifiable {
             "clock.arrow.circlepath"
         }
     }
+}
+
+enum WorkoutKind: String, Codable, CaseIterable, Identifiable {
+    case strength
+    case cardio
+    case hiit
+    case mobility
+    case cycling
+    case yoga
+    case other
+
+    var id: String { rawValue }
+
+    var localizedName: String {
+        switch self {
+        case .strength:
+            String(localized: "workout.kind.strength")
+        case .cardio:
+            String(localized: "workout.kind.cardio")
+        case .hiit:
+            String(localized: "workout.kind.hiit")
+        case .mobility:
+            String(localized: "workout.kind.mobility")
+        case .cycling:
+            String(localized: "workout.kind.cycling")
+        case .yoga:
+            String(localized: "workout.kind.yoga")
+        case .other:
+            String(localized: "workout.kind.other")
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .strength:
+            "dumbbell.fill"
+        case .cardio:
+            "figure.run"
+        case .hiit:
+            "flame.fill"
+        case .mobility:
+            "figure.walk"
+        case .cycling:
+            "bicycle"
+        case .yoga:
+            "figure.yoga"
+        case .other:
+            "ellipsis.circle.fill"
+        }
+    }
+}
+
+enum WorkoutPerformanceFeeling: String, Codable, CaseIterable, Identifiable {
+    case betterThanExpected = "better_than_expected"
+    case normal
+    case harderThanExpected = "harder_than_expected"
+
+    var id: String { rawValue }
+
+    var localizedName: String {
+        switch self {
+        case .betterThanExpected:
+            String(localized: "workout.feeling.better")
+        case .normal:
+            String(localized: "workout.feeling.normal")
+        case .harderThanExpected:
+            String(localized: "workout.feeling.harder")
+        }
+    }
+}
+
+enum WorkoutSource: String, Codable, CaseIterable, Identifiable {
+    case manual
+    case healthKit = "healthkit"
+
+    var id: String { rawValue }
+}
+
+enum WeightSource: String, Codable, CaseIterable, Identifiable {
+    case manual
+    case healthKit = "healthkit"
+
+    var id: String { rawValue }
 }

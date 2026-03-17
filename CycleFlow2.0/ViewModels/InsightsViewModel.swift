@@ -22,9 +22,11 @@ final class InsightsViewModel {
     struct WorkoutPhasePoint: Identifiable {
         let phase: CyclePhase
         let workouts: Int
+        let personalRecords: Int
         let averageDurationMinutes: Double
         let averageEnergyKcal: Double?
         let averageHeartRate: Double?
+        let averageExertion: Double?
         let topSessions: Int
 
         var id: CyclePhase { phase }
@@ -35,19 +37,48 @@ final class InsightsViewModel {
         let rangeLabel: String
         let phaseDurationDays: Int
         let workouts: Int
+        let personalRecords: Int
         let workoutSharePercent: Double
         let averageDurationMinutes: Double?
         let averageEnergyKcal: Double?
         let averageHeartRate: Double?
+        let averageExertion: Double?
         let topSessions: Int
         let longestSessionMinutes: Double?
         let mostCommonWorkoutType: String?
         let durationDeltaPercent: Double?
         let energyDeltaPercent: Double?
         let heartRateDelta: Double?
+        let exertionDelta: Double?
         let relatedInsights: [WorkoutInsight]
 
         var id: CyclePhase { phase }
+    }
+
+    struct PersonalRecordPhasePoint: Identifiable {
+        let phase: CyclePhase
+        let records: Int
+
+        var id: CyclePhase { phase }
+    }
+
+    struct PersonalRecordExercise: Identifiable {
+        let name: String
+        let records: Int
+        let latestDate: Date
+        let latestPhase: CyclePhase
+        let bestLiftSummary: String?
+
+        var id: String { name.lowercased() }
+    }
+
+    struct PersonalRecordPrediction: Identifiable {
+        let targetDate: Date
+        let targetPhase: CyclePhase
+        let summary: String
+        let rationale: String
+
+        var id: String { "\(targetPhase.rawValue)-\(targetDate.timeIntervalSince1970)" }
     }
 
     struct WorkoutInsight: Identifiable {
@@ -65,6 +96,28 @@ final class InsightsViewModel {
         var id: String { label }
     }
 
+    struct WeightTrendPoint: Identifiable {
+        let date: Date
+        let rawWeightKg: Double
+        let normalizedWeightKg: Double
+        let phase: CyclePhase
+
+        var id: Date { date }
+    }
+
+    struct WeightInsight: Identifiable {
+        let title: String
+        let message: String
+
+        var id: String { "\(title)-\(message)" }
+    }
+
+    struct WeightSummary {
+        let latestRawWeightKg: Double
+        let latestNormalizedWeightKg: Double
+        let latestPhase: CyclePhase
+    }
+
     private let calculator = CycleCalculator()
 
     var stats: [Stat] = []
@@ -75,8 +128,15 @@ final class InsightsViewModel {
     var workoutPhaseDetails: [CyclePhase: WorkoutPhaseDetail] = [:]
     var cycleHistory: [CycleHistoryPoint] = []
     var strongestWorkoutPhase: CyclePhase?
+    var personalRecordByPhase: [PersonalRecordPhasePoint] = []
+    var personalRecordHighlights: [PersonalRecordExercise] = []
+    var personalRecordPrediction: PersonalRecordPrediction?
+    var strongestPRPhase: CyclePhase?
+    var weightTrend: [WeightTrendPoint] = []
+    var weightInsights: [WeightInsight] = []
+    var weightSummary: WeightSummary?
 
-    func update(settings: CycleSettings, records: [CycleRecord], workouts: [WorkoutEntry]) {
+    func update(settings: CycleSettings, records: [CycleRecord], workouts: [WorkoutEntry], weights: [WeightEntry]) {
         let adaptiveLength = calculator.effectiveCycleLength(settings: settings, records: records)
         let averageLength = averageCycleLength(from: records) ?? adaptiveLength
         let confidence = calculator.confidence(from: records)
@@ -102,8 +162,29 @@ final class InsightsViewModel {
             return (workout.id, phase)
         })
 
-        workoutByPhase = makeWorkoutPhasePoints(from: workouts, phaseMap: phaseMap)
+        let personalRecordWorkouts = workouts.filter(\.isPersonalRecord)
+
+        workoutByPhase = makeWorkoutPhasePoints(
+            from: workouts,
+            personalRecordWorkouts: personalRecordWorkouts,
+            phaseMap: phaseMap
+        )
         workoutInsights = makeWorkoutInsights(from: workoutByPhase, workouts: workouts)
+        personalRecordByPhase = makePersonalRecordPhasePoints(
+            from: personalRecordWorkouts,
+            phaseMap: phaseMap
+        )
+        personalRecordHighlights = makePersonalRecordHighlights(
+            from: personalRecordWorkouts,
+            phaseMap: phaseMap
+        )
+        strongestPRPhase = preferredPersonalRecordPhase(from: personalRecordByPhase)
+        personalRecordPrediction = makePersonalRecordPrediction(
+            settings: settings,
+            personalRecordPoints: personalRecordByPhase,
+            cycleLength: adaptiveLength,
+            periodDuration: periodDuration
+        )
         workoutPhaseDetails = makeWorkoutPhaseDetails(
             from: workouts,
             points: workoutByPhase,
@@ -114,6 +195,9 @@ final class InsightsViewModel {
         )
         cycleHistory = makeCycleHistoryPoints(from: records)
         strongestWorkoutPhase = strongestPhase(from: workoutByPhase)
+        weightTrend = makeWeightTrend(from: weights)
+        weightInsights = makeWeightInsights(from: weightTrend)
+        weightSummary = makeWeightSummary(from: weightTrend)
 
         stats = [
             Stat(
@@ -144,6 +228,89 @@ final class InsightsViewModel {
         )
     }
 
+    private func makeWeightTrend(from weights: [WeightEntry]) -> [WeightTrendPoint] {
+        guard weights.isEmpty == false else {
+            return []
+        }
+
+        let sortedWeights = weights.sorted { $0.date < $1.date }
+        let overallAverage = averageValue(for: sortedWeights.map(\.weightKg)) ?? 0
+        let phaseAverages = Dictionary(grouping: sortedWeights, by: \.phase).mapValues { phaseWeights in
+            averageValue(for: phaseWeights.map(\.weightKg)) ?? overallAverage
+        }
+
+        return sortedWeights.map { entry in
+            let phaseAverage = phaseAverages[entry.phase] ?? overallAverage
+            let normalizedWeight = entry.weightKg - (phaseAverage - overallAverage)
+
+            return WeightTrendPoint(
+                date: entry.date,
+                rawWeightKg: entry.weightKg,
+                normalizedWeightKg: normalizedWeight,
+                phase: entry.phase
+            )
+        }
+    }
+
+    private func makeWeightInsights(from points: [WeightTrendPoint]) -> [WeightInsight] {
+        guard points.count >= 3 else {
+            return []
+        }
+
+        let grouped = Dictionary(grouping: points, by: \.phase)
+        var insights: [WeightInsight] = []
+
+        if let lutealAverage = grouped[.luteal].flatMap({ averageValue(for: $0.map(\.rawWeightKg)) }),
+           let follicularAverage = grouped[.follicular].flatMap({ averageValue(for: $0.map(\.rawWeightKg)) }) {
+            let delta = lutealAverage - follicularAverage
+            if delta >= 0.6 {
+                let message = String(
+                    format: String(localized: "insights.weightInsightRetention"),
+                    locale: .current,
+                    delta
+                )
+                insights.append(
+                    WeightInsight(
+                        title: String(localized: "insights.weightInsightRetentionTitle"),
+                        message: message
+                    )
+                )
+            }
+        }
+
+        if let latest = points.last {
+            let delta = latest.rawWeightKg - latest.normalizedWeightKg
+            if abs(delta) >= 0.5 {
+                let message = String(
+                    format: String(localized: "insights.weightInsightNormalized"),
+                    locale: .current,
+                    abs(delta),
+                    latest.phase.localizedName
+                )
+                insights.append(
+                    WeightInsight(
+                        title: String(localized: "insights.weightInsightNormalizedTitle"),
+                        message: message
+                    )
+                )
+            }
+        }
+
+        return Array(insights.prefix(3))
+    }
+
+    private func makeWeightSummary(from points: [WeightTrendPoint]) -> WeightSummary? {
+        guard let latest = points.last else {
+            return nil
+        }
+
+        return WeightSummary(
+            latestRawWeightKg: latest.rawWeightKg,
+            latestNormalizedWeightKg: latest.normalizedWeightKg,
+            latestPhase: latest.phase
+        )
+    }
+
     func phaseDetail(for phase: CyclePhase) -> WorkoutPhaseDetail? {
         workoutPhaseDetails[phase]
     }
@@ -159,22 +326,33 @@ final class InsightsViewModel {
         return Int(round(Double(lengths.reduce(0, +)) / Double(lengths.count)))
     }
 
-    private func makeWorkoutPhasePoints(from workouts: [WorkoutEntry], phaseMap: [UUID: CyclePhase]) -> [WorkoutPhasePoint] {
+    private func makeWorkoutPhasePoints(
+        from workouts: [WorkoutEntry],
+        personalRecordWorkouts: [WorkoutEntry],
+        phaseMap: [UUID: CyclePhase]
+    ) -> [WorkoutPhasePoint] {
         let topWorkoutIDs = topWorkoutIDs(from: workouts)
+        let personalRecordIDs = Set(personalRecordWorkouts.map(\.id))
 
         return CyclePhase.allCases.map { phase in
             let phaseWorkouts = workouts.filter { phaseMap[$0.id] == phase }
             let averageDurationMinutes = averageValue(for: phaseWorkouts.map { $0.durationSeconds / 60 }) ?? 0
             let averageEnergyKcal = averageValue(for: phaseWorkouts.compactMap(\.activeEnergyKcal))
             let averageHeartRate = averageValue(for: phaseWorkouts.compactMap(\.avgHeartRate))
+            let averageExertion = averageValue(for: phaseWorkouts.compactMap { workout in
+                workout.perceivedExertion.map(Double.init)
+            })
             let topSessions = phaseWorkouts.filter { topWorkoutIDs.contains($0.id) }.count
+            let personalRecords = phaseWorkouts.filter { personalRecordIDs.contains($0.id) }.count
 
             return WorkoutPhasePoint(
                 phase: phase,
                 workouts: phaseWorkouts.count,
+                personalRecords: personalRecords,
                 averageDurationMinutes: averageDurationMinutes,
                 averageEnergyKcal: averageEnergyKcal,
                 averageHeartRate: averageHeartRate,
+                averageExertion: averageExertion,
                 topSessions: topSessions
             )
         }
@@ -325,6 +503,131 @@ final class InsightsViewModel {
         }
     }
 
+    private func makePersonalRecordPhasePoints(
+        from personalRecordWorkouts: [WorkoutEntry],
+        phaseMap: [UUID: CyclePhase]
+    ) -> [PersonalRecordPhasePoint] {
+        CyclePhase.allCases.map { phase in
+            PersonalRecordPhasePoint(
+                phase: phase,
+                records: personalRecordWorkouts.filter { phaseMap[$0.id] == phase }.count
+            )
+        }
+    }
+
+    private func preferredPersonalRecordPhase(from points: [PersonalRecordPhasePoint]) -> CyclePhase? {
+        points
+            .filter { $0.records > 0 }
+            .sorted { lhs, rhs in
+                if lhs.records != rhs.records {
+                    return lhs.records > rhs.records
+                }
+                return phasePriority(lhs.phase) < phasePriority(rhs.phase)
+            }
+            .first?
+            .phase
+    }
+
+    private func makePersonalRecordHighlights(
+        from personalRecordWorkouts: [WorkoutEntry],
+        phaseMap: [UUID: CyclePhase]
+    ) -> [PersonalRecordExercise] {
+        let grouped = Dictionary(grouping: personalRecordWorkouts) { workout in
+            normalizedExerciseName(for: workout)
+        }
+
+        return grouped.compactMap { name, workouts -> PersonalRecordExercise? in
+            guard let latestWorkout = workouts.max(by: { $0.date < $1.date }) else {
+                return nil
+            }
+
+            let phase = phaseMap[latestWorkout.id] ?? latestWorkout.phase
+
+            return PersonalRecordExercise(
+                name: name,
+                records: workouts.count,
+                latestDate: latestWorkout.date,
+                latestPhase: phase,
+                bestLiftSummary: bestLiftSummary(from: workouts)
+            )
+        }
+        .sorted { lhs, rhs in
+            if lhs.records != rhs.records {
+                return lhs.records > rhs.records
+            }
+            return lhs.latestDate > rhs.latestDate
+        }
+        .prefix(4)
+        .map { $0 }
+    }
+
+    private func makePersonalRecordPrediction(
+        settings: CycleSettings,
+        personalRecordPoints: [PersonalRecordPhasePoint],
+        cycleLength: Int,
+        periodDuration: Int
+    ) -> PersonalRecordPrediction? {
+        let totalRecords = personalRecordPoints.reduce(0) { $0 + $1.records }
+        guard totalRecords > 0 else {
+            return nil
+        }
+
+        let preferredPhases = personalRecordPoints
+            .filter { $0.records > 0 }
+            .sorted { lhs, rhs in
+                if lhs.records != rhs.records {
+                    return lhs.records > rhs.records
+                }
+                return phasePriority(lhs.phase) < phasePriority(rhs.phase)
+            }
+
+        guard let strongest = preferredPhases.first else {
+            return nil
+        }
+
+        let forecast = calculator.forecast(
+            settings: settings,
+            cycleLength: cycleLength,
+            periodDuration: periodDuration,
+            days: 14
+        )
+
+        let phaseOrder = preferredPhases.map(\.phase)
+        guard let targetDay = forecast.first(where: { phaseOrder.contains($0.phase) }) else {
+            return nil
+        }
+
+        let calendar = Calendar.current
+        let daysAway = max(
+            0,
+            calendar.dateComponents(
+                [.day],
+                from: calendar.startOfDay(for: Date()),
+                to: calendar.startOfDay(for: targetDay.date)
+            ).day ?? 0
+        )
+        let formattedDate = targetDay.date.formatted(.dateTime.weekday(.wide).day().month(.wide))
+
+        return PersonalRecordPrediction(
+            targetDate: targetDay.date,
+            targetPhase: targetDay.phase,
+            summary: String(
+                format: String(localized: "insights.prPrediction.summary"),
+                locale: .current,
+                strongest.records,
+                totalRecords,
+                strongest.phase.localizedName
+            ),
+            rationale: String(
+                format: String(localized: "insights.prPrediction.rationale"),
+                locale: .current,
+                targetDay.phase.localizedName,
+                formattedDate,
+                daysAway
+            )
+        )
+    }
+
     private func makeWorkoutPhaseDetails(
         from workouts: [WorkoutEntry],
         points: [WorkoutPhasePoint],
@@ -336,6 +639,9 @@ final class InsightsViewModel {
         let overallDuration = averageValue(for: workouts.map { $0.durationSeconds / 60 })
         let overallEnergy = averageValue(for: workouts.compactMap(\.activeEnergyKcal))
         let overallHeartRate = averageValue(for: workouts.compactMap(\.avgHeartRate))
+        let overallExertion = averageValue(for: workouts.compactMap { workout in
+            workout.perceivedExertion.map(Double.init)
+        })
         let phaseRanges = phaseRanges(cycleLength: cycleLength, periodDuration: periodDuration)
         let phasePoints = Dictionary(uniqueKeysWithValues: points.map { ($0.phase, $0) })
 
@@ -358,16 +664,19 @@ final class InsightsViewModel {
                     rangeLabel: phaseRangeLabel(for: phase, using: phaseRanges),
                     phaseDurationDays: phaseRanges[phase]?.count ?? 0,
                     workouts: phaseWorkouts.count,
+                    personalRecords: point?.personalRecords ?? 0,
                     workoutSharePercent: workoutSharePercent,
                     averageDurationMinutes: averageDuration,
                     averageEnergyKcal: averageEnergy,
                     averageHeartRate: averageHeartRate,
+                    averageExertion: point?.averageExertion,
                     topSessions: point?.topSessions ?? 0,
                     longestSessionMinutes: longestSessionMinutes,
                     mostCommonWorkoutType: mostCommonWorkoutType(from: phaseWorkouts),
                     durationDeltaPercent: deltaPercent(current: averageDuration, baseline: overallDuration),
                     energyDeltaPercent: deltaPercent(current: averageEnergy, baseline: overallEnergy),
                     heartRateDelta: deltaValue(current: averageHeartRate, baseline: overallHeartRate),
+                    exertionDelta: deltaValue(current: point?.averageExertion, baseline: overallExertion),
                     relatedInsights: relatedInsights
                 )
             )
@@ -435,6 +744,67 @@ final class InsightsViewModel {
             }
             return lhs.key.localizedCaseInsensitiveCompare(rhs.key) == .orderedDescending
         }?.key
+    }
+
+    private func normalizedExerciseName(for workout: WorkoutEntry) -> String {
+        let trimmedExerciseName = workout.exerciseName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if trimmedExerciseName.isEmpty == false {
+            return trimmedExerciseName
+        }
+
+        let trimmedWorkoutType = workout.workoutType.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmedWorkoutType.isEmpty == false {
+            return trimmedWorkoutType
+        }
+
+        return workout.workoutKind.localizedName
+    }
+
+    private func bestLiftSummary(from workouts: [WorkoutEntry]) -> String? {
+        let weighted = workouts.filter { $0.weightKg != nil }
+        guard let bestWorkout = weighted.max(by: { lhs, rhs in
+            let lhsScore = (lhs.weightKg ?? 0) * Double(max(lhs.repetitions ?? 1, 1))
+            let rhsScore = (rhs.weightKg ?? 0) * Double(max(rhs.repetitions ?? 1, 1))
+            return lhsScore < rhsScore
+        }) else {
+            return nil
+        }
+
+        guard let weight = bestWorkout.weightKg else {
+            return nil
+        }
+
+        let weightLabel = weight.formatted(
+            .number.precision(weight.rounded() == weight ? .fractionLength(0) : .fractionLength(1))
+        )
+
+        if let repetitions = bestWorkout.repetitions {
+            return String(
+                format: String(localized: "insights.prHistory.bestLiftValue"),
+                locale: .current,
+                weightLabel,
+                repetitions
+            )
+        }
+
+        return String(
+            format: String(localized: "insights.prHistory.bestLiftWeightOnly"),
+            locale: .current,
+            weightLabel
+        )
+    }
+
+    private func phasePriority(_ phase: CyclePhase) -> Int {
+        switch phase {
+        case .ovulation:
+            0
+        case .follicular:
+            1
+        case .luteal:
+            2
+        case .menstruation:
+            3
+        }
     }
 
     private func deltaPercent(current: Double?, baseline: Double?) -> Double? {

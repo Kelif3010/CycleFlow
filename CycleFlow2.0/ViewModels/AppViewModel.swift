@@ -32,6 +32,8 @@ final class AppViewModel {
 
     var selectedTab: Tab = .today
     var isPresentingPeriodSheet = false
+    var isPresentingWorkoutSheet = false
+    var isPresentingWeightSheet = false
 
     func bootstrapIfNeeded(
         settings existingSettings: [CycleSettings],

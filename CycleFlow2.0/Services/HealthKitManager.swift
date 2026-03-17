@@ -51,6 +51,7 @@ final class HealthKitManager {
     private let heartRateVariabilityType = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN)
     private let heartRateType = HKQuantityType.quantityType(forIdentifier: .heartRate)
     private let activeEnergyType = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)
+    private let bodyMassType = HKQuantityType.quantityType(forIdentifier: .bodyMass)
     private let workoutType = HKObjectType.workoutType()
 
     var authorizationState: AuthorizationState = .unknown
@@ -101,6 +102,7 @@ final class HealthKitManager {
                 heartRateVariabilityType,
                 activeEnergyType,
                 heartRateType,
+                bodyMassType,
                 workoutType,
             ]
             .compactMap { $0 }
@@ -320,13 +322,24 @@ final class HealthKitManager {
 
             let entry = WorkoutEntry(
                 date: workout.startDate,
+                workoutKindRaw: workoutKind(for: workout.workoutActivityType).rawValue,
                 workoutType: workout.workoutActivityType.displayName,
                 durationSeconds: workout.duration,
                 activeEnergyKcal: activeEnergy(for: workout),
                 avgHeartRate: averageHeartRate(for: workout),
                 cycleDay: cycleDay,
                 phaseRaw: phase.rawValue,
-                healthKitUUID: workoutID
+                perceivedExertion: nil,
+                performanceFeelingRaw: nil,
+                exerciseName: nil,
+                weightKg: nil,
+                repetitions: nil,
+                isPersonalRecord: false,
+                notes: nil,
+                sourceRaw: WorkoutSource.healthKit.rawValue,
+                healthKitUUID: workoutID,
+                createdAt: Date(),
+                updatedAt: Date()
             )
 
             modelContext.insert(entry)
@@ -367,6 +380,84 @@ final class HealthKitManager {
             temperatureDeltaCelsius: resolvedTemperature.delta,
             isLutealTemperatureConfirmed: resolvedTemperature.confirmed
         )
+    }
+
+    func importWeights(
+        modelContext: ModelContext,
+        settings: CycleSettings,
+        records: [CycleRecord],
+        existingWeights: [WeightEntry]
+    ) async -> Int {
+        refreshAuthorizationState()
+
+        guard authorizationState == .authorized else {
+            return 0
+        }
+
+        let samples = await fetchQuantitySamples(type: bodyMassType)
+        guard samples.isEmpty == false else {
+            return 0
+        }
+
+        let knownSampleIDs = Set(existingWeights.compactMap(\.healthKitUUID))
+        let calculator = CycleCalculator()
+        let cycleLength = calculator.effectiveCycleLength(settings: settings, records: records)
+        let periodDuration = calculator.effectivePeriodDuration(settings: settings, records: records)
+        var importedCount = 0
+
+        for sample in samples {
+            let sampleID = sample.uuid.uuidString
+
+            guard knownSampleIDs.contains(sampleID) == false else {
+                continue
+            }
+
+            let cycleDay = calculator.cycleDay(
+                from: settings.lastPeriodStartDate,
+                cycleLength: cycleLength,
+                referenceDate: sample.startDate
+            )
+            let phase = calculator.phase(
+                cycleDay: cycleDay,
+                periodDuration: periodDuration,
+                cycleLength: cycleLength
+            )
+
+            let entry = WeightEntry(
+                date: Calendar.current.startOfDay(for: sample.startDate),
+                weightKg: sample.quantity.doubleValue(for: .gramUnit(with: .kilo)),
+                cycleDay: cycleDay,
+                phaseRaw: phase.rawValue,
+                sourceRaw: WeightSource.healthKit.rawValue,
+                healthKitUUID: sampleID,
+                note: nil,
+                createdAt: Date(),
+                updatedAt: Date()
+            )
+
+            modelContext.insert(entry)
+            importedCount += 1
+        }
+
+        try? modelContext.save()
+        return importedCount
+    }
+
+    private func workoutKind(for activityType: HKWorkoutActivityType) -> WorkoutKind {
+        switch activityType {
+        case .traditionalStrengthTraining, .functionalStrengthTraining, .crossTraining:
+            .strength
+        case .running, .walking, .elliptical, .rowing:
+            .cardio
+        case .highIntensityIntervalTraining:
+            .hiit
+        case .cycling:
+            .cycling
+        case .yoga, .pilates, .mindAndBody:
+            .mobility
+        default:
+            .other
+        }
     }
 
     private func importCycleRecords(

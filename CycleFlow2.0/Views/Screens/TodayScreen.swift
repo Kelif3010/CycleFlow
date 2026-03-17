@@ -4,7 +4,10 @@ struct TodayScreen: View {
     let settings: CycleSettings
     let records: [CycleRecord]
     let entries: [CycleEntry]
+    let healthKitManager: HealthKitManager
     let onLogPeriod: () -> Void
+    let onLogWorkout: () -> Void
+    let onLogWeight: () -> Void
 
     @State private var viewModel = TodayViewModel()
     @State private var selectedPhase: CyclePhase?
@@ -28,19 +31,7 @@ struct TodayScreen: View {
                         todaySectionView(section)
                     }
 
-                    Button(action: onLogPeriod) {
-                        HStack {
-                            Image(systemName: "plus.circle.fill")
-                            Text(String(localized: "today.logButton"))
-                                .fontWeight(.semibold)
-                        }
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 18)
-                        .background(viewModel.currentPhase.accentColor, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    }
-                    .accessibilityLabel(String(localized: "today.logButton"))
-                    .padding(.top, 4)
+                    actionButtons
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 16)
@@ -48,7 +39,12 @@ struct TodayScreen: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .task(id: refreshKey) {
-            viewModel.update(settings: settings, records: records, entries: entries)
+            await viewModel.update(
+                settings: settings,
+                records: records,
+                entries: entries,
+                healthKitManager: healthKitManager
+            )
         }
         .sheet(item: $selectedPhase) { phase in
             PhaseDetailSheet(
@@ -67,6 +63,60 @@ struct TodayScreen: View {
                 .font(.body.weight(.medium))
                 .foregroundStyle(.secondary)
         }
+    }
+
+    private var actionButtons: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                Button(action: onLogWorkout) {
+                    HStack {
+                        Image(systemName: "dumbbell.fill")
+                        Text(String(localized: "today.logWorkoutButton"))
+                            .fontWeight(.semibold)
+                    }
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .stroke(viewModel.currentPhase.accentColor.opacity(0.28), lineWidth: 1)
+                    }
+                }
+                .accessibilityLabel(String(localized: "today.logWorkoutButton"))
+
+                Button(action: onLogPeriod) {
+                    HStack {
+                        Image(systemName: "plus.circle.fill")
+                        Text(String(localized: "today.logButton"))
+                            .fontWeight(.semibold)
+                    }
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+                    .background(viewModel.currentPhase.accentColor, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                }
+                .accessibilityLabel(String(localized: "today.logButton"))
+            }
+
+            Button(action: onLogWeight) {
+                HStack {
+                    Image(systemName: "scalemass.fill")
+                    Text(String(localized: "today.logWeightButton"))
+                        .fontWeight(.semibold)
+                }
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .stroke(viewModel.currentPhase.secondaryColor.opacity(0.35), lineWidth: 1)
+                }
+            }
+            .accessibilityLabel(String(localized: "today.logWeightButton"))
+        }
+        .padding(.top, 4)
     }
 
     private var quickStats: some View {
@@ -116,21 +166,135 @@ struct TodayScreen: View {
 
     private var metricsSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(String(localized: "today.metrics"))
+            Text(String(localized: "today.readiness.title"))
                 .font(.title3.weight(.semibold))
-            MetricBar(
-                title: String(localized: "today.energy"),
-                value: viewModel.currentPhase.energyScore,
-                accentColor: viewModel.currentPhase.accentColor
-            )
-            MetricBar(
-                title: String(localized: "today.strength"),
-                value: viewModel.currentPhase.strengthScore,
-                accentColor: viewModel.currentPhase.secondaryColor
-            )
+
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(String(localized: "today.readiness.scoreLabel"))
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .textCase(.uppercase)
+                        Text("\(viewModel.readinessState.score)")
+                            .font(.system(size: 42, weight: .bold, design: .rounded))
+                    }
+
+                    Spacer()
+
+                    Text(viewModel.readinessState.title)
+                        .font(.headline.weight(.semibold))
+                        .multilineTextAlignment(.trailing)
+                }
+
+                Text(viewModel.readinessState.summary)
+                    .foregroundStyle(.secondary)
+
+                CoachingInfoRow(
+                    title: String(localized: "today.readiness.actionLabel"),
+                    message: viewModel.readinessState.action
+                )
+
+                Text(viewModel.readinessState.dataStatus)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
+
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                    ForEach(viewModel.readinessState.factors) { factor in
+                        ReadinessFactorChip(factor: factor)
+                    }
+                }
+            }
+            .padding(18)
+            .background(readinessBackground, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+
+            Text(String(localized: "today.coaching.title"))
+                .font(.title3.weight(.semibold))
+
+            VStack(alignment: .leading, spacing: 12) {
+                Text(viewModel.trainingGuidance.title)
+                    .font(.title3.weight(.bold))
+
+                Text(viewModel.trainingGuidance.summary)
+                    .foregroundStyle(.secondary)
+
+                CoachingInfoRow(
+                    title: String(localized: "today.coaching.recommended"),
+                    message: viewModel.trainingGuidance.recommendedSession
+                )
+
+                CoachingInfoRow(
+                    title: String(localized: "today.coaching.watchout"),
+                    message: viewModel.trainingGuidance.watchout
+                )
+
+                Text(viewModel.trainingGuidance.confidenceNote)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 2)
+            }
+            .padding(18)
+            .background(viewModel.currentPhase.secondaryColor.opacity(0.72), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 12) {
+                Text(String(localized: "today.coaching.profileNote"))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
+
+                MetricBar(
+                    title: String(localized: "today.coaching.energyProfile"),
+                    value: viewModel.currentPhase.energyScore,
+                    accentColor: viewModel.currentPhase.accentColor
+                )
+                MetricBar(
+                    title: String(localized: "today.coaching.strengthProfile"),
+                    value: viewModel.currentPhase.strengthScore,
+                    accentColor: viewModel.currentPhase.secondaryColor
+                )
+            }
+
+            Text(String(localized: "today.nutrition.title"))
+                .font(.title3.weight(.semibold))
+
+            VStack(alignment: .leading, spacing: 12) {
+                Text(viewModel.nutritionGuidance.summary)
+                    .foregroundStyle(.secondary)
+
+                CoachingInfoRow(
+                    title: String(localized: "today.nutrition.foodLabel"),
+                    message: viewModel.nutritionGuidance.nutritionFocus
+                )
+
+                CoachingInfoRow(
+                    title: String(localized: "today.nutrition.supplementLabel"),
+                    message: viewModel.nutritionGuidance.supplementHint
+                )
+
+                CoachingInfoRow(
+                    title: String(localized: "today.nutrition.watchoutLabel"),
+                    message: viewModel.nutritionGuidance.watchout
+                )
+
+                Text(viewModel.nutritionGuidance.disclaimer)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(18)
+            .background(viewModel.currentPhase.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .padding(20)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+    }
+
+    private var readinessBackground: Color {
+        switch viewModel.readinessState.band {
+        case .high:
+            CyclePhase.follicular.secondaryColor.opacity(0.82)
+        case .medium:
+            CyclePhase.luteal.secondaryColor.opacity(0.82)
+        case .low:
+            CyclePhase.menstruation.secondaryColor.opacity(0.82)
+        }
     }
 
     private var phaseOverviewSection: some View {
@@ -239,9 +403,70 @@ struct TodayScreen: View {
             settings.lastPeriodStartDate.ISO8601Format(),
             "\(settings.manualCycleLength ?? 0)",
             "\(settings.manualPeriodDuration ?? 0)",
+            "\(settings.healthKitSyncEnabled)",
             "\(records.count)",
             "\(entries.count)",
         ].joined(separator: "-")
+    }
+}
+
+private struct CoachingInfoRow: View {
+    let title: String
+    let message: String
+
+    var bodyContent: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+            Text(message)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.primary)
+        }
+    }
+
+    var body: some View {
+        bodyContent
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(.white.opacity(0.34), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+}
+
+private struct ReadinessFactorChip: View {
+    let factor: TodayReadinessFactor
+
+    private var tint: Color {
+        switch factor.impact {
+        case .positive:
+            .green
+        case .neutral:
+            .orange
+        case .caution:
+            .red
+        case .unavailable:
+            .secondary
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(factor.title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(tint)
+                    .frame(width: 8, height: 8)
+                Text(factor.value)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(.white.opacity(0.28), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 

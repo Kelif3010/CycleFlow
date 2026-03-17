@@ -32,9 +32,14 @@ struct CycleFlowRootView: View {
                 TodayScreen(
                     settings: settings,
                     records: records,
-                    entries: entries
+                    entries: entries,
+                    healthKitManager: healthKitManager
                 ) {
                     viewModel.isPresentingPeriodSheet = true
+                } onLogWorkout: {
+                    viewModel.isPresentingWorkoutSheet = true
+                } onLogWeight: {
+                    viewModel.isPresentingWeightSheet = true
                 }
                 .tag(AppViewModel.Tab.today)
                 .tabItem {
@@ -93,6 +98,34 @@ struct CycleFlowRootView: View {
                 )
             }
             .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $viewModel.isPresentingWorkoutSheet) {
+            WorkoutLogSheet {
+                todayViewModel.makeWorkoutDraft()
+            } onSave: { draft in
+                await todayViewModel.saveWorkout(
+                    draft: draft,
+                    modelContext: modelContext,
+                    settings: settings,
+                    records: records
+                )
+            }
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $viewModel.isPresentingWeightSheet) {
+            WeightLogSheet {
+                todayViewModel.makeWeightDraft()
+            } onSave: { draft in
+                await todayViewModel.saveWeight(
+                    draft: draft,
+                    modelContext: modelContext,
+                    settings: settings,
+                    records: records
+                )
+            }
+            .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
         .task(id: refreshKey) {

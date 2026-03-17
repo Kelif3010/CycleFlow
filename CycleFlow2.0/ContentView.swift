@@ -63,5 +63,5 @@ private struct BootstrapSplashView: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: [CycleEntry.self, CycleSettings.self, CycleRecord.self, WorkoutEntry.self], inMemory: true)
+        .modelContainer(for: [CycleEntry.self, CycleSettings.self, CycleRecord.self, WorkoutEntry.self, WeightEntry.self], inMemory: true)
 }
