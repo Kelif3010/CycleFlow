@@ -1,53 +1,87 @@
 import Foundation
 
 struct CycleCalculator {
+    private let fallbackCycleLength = 29
+    private let fallbackPeriodDuration = 5
+    private let validCycleLengthRange = 21...45
+    private let validPeriodDurationRange = 1...14
+    private let ovulationWindowLength = 3
+
     func effectiveCycleLength(settings: CycleSettings, records: [CycleRecord]) -> Int {
-        switch settings.calculationMode {
+        let validatedManualCycleLength = validatedCycleLength(settings.manualCycleLength)
+        let observedCycleLength = adaptiveCycleLengthValue(from: records)
+
+        return switch settings.calculationMode {
         case .automatic:
-            adaptiveCycleLengthValue(from: records) ?? settings.manualCycleLength ?? 29
+            observedCycleLength ?? validatedManualCycleLength ?? fallbackCycleLength
         case .manual:
-            settings.manualCycleLength ?? adaptiveCycleLengthValue(from: records) ?? 29
+            validatedManualCycleLength ?? observedCycleLength ?? fallbackCycleLength
         }
     }
 
     func effectivePeriodDuration(settings: CycleSettings, records: [CycleRecord]) -> Int {
-        switch settings.calculationMode {
+        let validatedManualPeriodDuration = validatedPeriodDuration(settings.manualPeriodDuration)
+        let observedPeriodDuration = adaptivePeriodDuration(from: records)
+        let recordPeriodDuration = validatedPeriodDuration(records.first?.periodDuration)
+
+        return switch settings.calculationMode {
         case .automatic:
-            adaptivePeriodDuration(from: records)
-                ?? settings.manualPeriodDuration
-                ?? records.first?.periodDuration
-                ?? 5
+            observedPeriodDuration
+                ?? validatedManualPeriodDuration
+                ?? recordPeriodDuration
+                ?? fallbackPeriodDuration
         case .manual:
-            settings.manualPeriodDuration
-                ?? adaptivePeriodDuration(from: records)
-                ?? records.first?.periodDuration
-                ?? 5
+            validatedManualPeriodDuration
+                ?? observedPeriodDuration
+                ?? recordPeriodDuration
+                ?? fallbackPeriodDuration
         }
     }
 
     func cycleDay(from lastPeriodStart: Date, cycleLength: Int, referenceDate: Date = .now) -> Int {
+        let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
         let calendar = Calendar.current
+        let normalizedToday = calendar.startOfDay(for: .now)
+        let normalizedReferenceDate = calendar.startOfDay(for: referenceDate)
+        let normalizedLastPeriodStart = calendar.startOfDay(for: lastPeriodStart)
+
+        if normalizedLastPeriodStart > normalizedToday {
+            let clampedStartDate = min(normalizedLastPeriodStart, normalizedReferenceDate)
+            let days = calendar.dateComponents(
+                [.day],
+                from: clampedStartDate,
+                to: normalizedReferenceDate
+            ).day ?? 0
+
+            return (days % safeCycleLength) + 1
+        }
+
         let days = calendar.dateComponents(
             [.day],
-            from: calendar.startOfDay(for: lastPeriodStart),
-            to: calendar.startOfDay(for: referenceDate)
+            from: normalizedLastPeriodStart,
+            to: normalizedReferenceDate
         ).day ?? 0
 
         guard days >= 0 else {
-            let adjusted = ((days % cycleLength) + cycleLength) % cycleLength
+            let adjusted = ((days % safeCycleLength) + safeCycleLength) % safeCycleLength
             return adjusted + 1
         }
 
-        return (days % cycleLength) + 1
+        return (days % safeCycleLength) + 1
     }
 
     func phase(cycleDay: Int, periodDuration: Int, cycleLength: Int) -> CyclePhase {
-        precondition(cycleDay >= 1 && cycleDay <= cycleLength)
-        let ovulationStart = cycleLength - 14
-        let ovulationEnd = ovulationStart + 3
+        let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
+        let safeCycleDay = min(max(cycleDay, 1), safeCycleLength)
+        let safePeriodDuration = min(
+            validatedPeriodDuration(periodDuration) ?? fallbackPeriodDuration,
+            safeCycleLength
+        )
+        let ovulationStart = predictedOvulationDay(for: safeCycleLength)
+        let ovulationEnd = min(safeCycleLength, ovulationStart + ovulationWindowLength - 1)
 
-        switch cycleDay {
-        case 1...periodDuration:
+        switch safeCycleDay {
+        case 1...safePeriodDuration:
             return .menstruation
         case let day where day < ovulationStart:
             return .follicular
@@ -84,10 +118,11 @@ struct CycleCalculator {
             .map { pow(Double($0) - mean, 2) }
             .reduce(0, +) / Double(lengths.count)
         let standardDeviation = sqrt(variance)
+        let sampleSizeSupportsHighConfidence = lengths.count >= 4
 
         switch standardDeviation {
         case ..<3:
-            return .high
+            return sampleSizeSupportsHighConfidence ? .high : .medium
         case ..<6:
             return .medium
         default:
@@ -112,9 +147,18 @@ struct CycleCalculator {
         periodDuration: Int,
         days: Int = 90
     ) -> [ForecastDay] {
+        guard days > 0 else {
+            return []
+        }
+
+        let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
+        let safePeriodDuration = min(
+            validatedPeriodDuration(periodDuration) ?? fallbackPeriodDuration,
+            safeCycleLength
+        )
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
-        let ovulationDay = cycleLength - 14
+        let ovulationDay = predictedOvulationDay(for: safeCycleLength)
 
         return (0..<days).compactMap { offset in
             guard let date = calendar.date(byAdding: .day, value: offset, to: today) else {
@@ -123,13 +167,13 @@ struct CycleCalculator {
 
             let day = cycleDay(
                 from: settings.lastPeriodStartDate,
-                cycleLength: cycleLength,
+                cycleLength: safeCycleLength,
                 referenceDate: date
             )
             let currentPhase = phase(
                 cycleDay: day,
-                periodDuration: periodDuration,
-                cycleLength: cycleLength
+                periodDuration: safePeriodDuration,
+                cycleLength: safeCycleLength
             )
 
             return ForecastDay(
@@ -145,13 +189,22 @@ struct CycleCalculator {
     }
 
     func daysUntilNextPeriod(currentCycleDay: Int, cycleLength: Int) -> Int {
-        cycleLength - currentCycleDay + 1
+        let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
+        let safeCycleDay = min(max(currentCycleDay, 1), safeCycleLength)
+        return safeCycleLength - safeCycleDay + 1
     }
 
     func daysUntilOvulation(currentCycleDay: Int, cycleLength: Int) -> Int {
-        let ovulationDay = cycleLength - 14
-        let difference = ovulationDay - currentCycleDay
-        return difference >= 0 ? difference : difference + cycleLength
+        let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
+        let safeCycleDay = min(max(currentCycleDay, 1), safeCycleLength)
+        let ovulationDay = predictedOvulationDay(for: safeCycleLength)
+        let difference = ovulationDay - safeCycleDay
+        return difference >= 0 ? difference : difference + safeCycleLength
+    }
+
+    func predictedOvulationDay(for cycleLength: Int) -> Int {
+        let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
+        return max(1, min(safeCycleLength, safeCycleLength - 13))
     }
 
     private func adaptiveCycleLengthValue(from records: [CycleRecord]) -> Int? {
@@ -180,5 +233,21 @@ struct CycleCalculator {
         }
 
         return Int(round(Double(weightedSum) / Double(totalWeight)))
+    }
+
+    private func validatedCycleLength(_ value: Int?) -> Int? {
+        guard let value, validCycleLengthRange.contains(value) else {
+            return nil
+        }
+
+        return value
+    }
+
+    private func validatedPeriodDuration(_ value: Int?) -> Int? {
+        guard let value, validPeriodDurationRange.contains(value) else {
+            return nil
+        }
+
+        return value
     }
 }

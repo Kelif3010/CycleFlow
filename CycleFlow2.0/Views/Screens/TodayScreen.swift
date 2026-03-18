@@ -249,9 +249,10 @@ private struct CycleTimelineCard: View {
     let cycleDay: Int
     let cycleLength: Int
     let periodDuration: Int
+    private let calculator = CycleCalculator()
 
     private var ovulationDay: Int {
-        max(1, cycleLength - 14)
+        calculator.predictedOvulationDay(for: cycleLength)
     }
 
     var body: some View {
@@ -323,7 +324,7 @@ private struct CycleTimelineCard: View {
         switch day {
         case 1...periodDuration:
             return Color(red: 0.84, green: 0.32, blue: 0.50)
-        case ovulationDay...(ovulationDay + 3):
+        case ovulationDay...(ovulationDay + 2):
             return Color(red: 0.80, green: 0.53, blue: 0.12)
         case let value where value < ovulationDay:
             return Color(red: 0.39, green: 0.62, blue: 0.14)

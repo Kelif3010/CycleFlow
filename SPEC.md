@@ -135,10 +135,25 @@ final class WorkoutEntry {
     var cycleDay: Int = 0
     var phaseRaw: String = CyclePhase.follicular.rawValue
     var healthKitUUID: String? = nil    // Für Deduplizierung
-}
-```
 
----
+    // CLA-Core Erweiterungen
+    var rpe: Int? = nil                 // 1–10 (Rate of Perceived Exertion)
+    var isPR: Bool = false              // Personal Record Flag
+    var notes: String? = nil
+    var feelRaw: String? = nil          // "strong" | "weak" | "normal"
+}
+
+@Model
+final class BodyMetric {
+    var id: UUID = UUID()
+    var date: Date = Date()
+    var weight: Double? = nil           // in kg
+    var isBloated: Bool = false         // Link zu Wassereinlagerungen
+    var notes: String? = nil
+}
+
+@Model
+final class CycleSettings {
 
 ## 2. Zyklus-Algorithmus (CycleCalculator)
 
@@ -171,12 +186,12 @@ struct CycleCalculator {
                periodDuration: Int,
                cycleLength: Int) -> CyclePhase {
         precondition(cycleDay >= 1 && cycleDay <= cycleLength)
-        let ovulationStart = cycleLength - 14
-        let ovulationEnd = ovulationStart + 3
+        let ovulationStart = cycleLength - 13
+        let ovulationEnd = ovulationStart + 2
         switch cycleDay {
         case 1...periodDuration:
             return .menstruation
-        case let d where d <= ovulationStart:
+        case let d where d < ovulationStart:
             return .follicular
         case let d where d <= ovulationEnd:
             return .ovulation
@@ -239,7 +254,7 @@ struct CycleCalculator {
                   days: Int = 90) -> [ForecastDay] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
-        let ovDay = cycleLength - 14
+        let ovDay = cycleLength - 13
 
         return (0..<days).compactMap { offset in
             guard let date = calendar.date(byAdding: .day,
@@ -271,7 +286,7 @@ struct CycleCalculator {
     }
 
     func daysUntilOvulation(currentCycleDay: Int, cycleLength: Int) -> Int {
-        let ovDay = cycleLength - 14
+        let ovDay = cycleLength - 13
         let diff = ovDay - currentCycleDay
         return diff >= 0 ? diff : diff + cycleLength
     }

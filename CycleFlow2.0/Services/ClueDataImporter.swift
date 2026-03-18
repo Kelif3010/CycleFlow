@@ -104,11 +104,7 @@ struct ClueDataImporter {
             dayBuilders[normalizedDate] = builder
         }
 
-        let existingEntriesByDate = Dictionary(
-            uniqueKeysWithValues: existingEntries.map { entry in
-                (calendar.startOfDay(for: entry.date), entry)
-            }
-        )
+        let existingEntriesByDate = PeriodTrackingReconciler.entriesByDay(existingEntries, calendar: calendar)
 
         let candidates = dayBuilders
             .values
@@ -142,11 +138,7 @@ struct ClueDataImporter {
         preview: ImportPreview
     ) -> ImportResult {
         let calendar = Calendar.current
-        var existingEntriesByDate = Dictionary(
-            uniqueKeysWithValues: existingEntries.map { entry in
-                (calendar.startOfDay(for: entry.date), entry)
-            }
-        )
+        var existingEntriesByDate = PeriodTrackingReconciler.entriesByDay(existingEntries, calendar: calendar)
         var existingRecordStartDates = Set(existingRecords.map { calendar.startOfDay(for: $0.startDate) })
 
         var createdEntryCount = 0

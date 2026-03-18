@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import CycleFlow2_0
+@testable import CycleFlow
 
 @Suite("CycleCalculator")
 struct CycleCalculatorTests {
@@ -302,7 +302,7 @@ struct CycleCalculatorTests {
         #expect(calendar.dateComponents([.day], from: today, to: last.date).day == 89)
     }
 
-    @Test("forecast marks predicted ovulation on the cycleLength minus 14 day")
+    @Test("forecast marks predicted ovulation on the unified ovulation day")
     func forecastMarksPredictedOvulation() {
         let today = calendar.startOfDay(for: .now)
         let settings = makeSettings(lastPeriodStartDate: today)
@@ -321,9 +321,9 @@ struct CycleCalculatorTests {
             return
         }
 
-        #expect(ovulationDay.cycleDay == 14)
-        #expect(ovulationDay.phase == .follicular)
-        #expect(calendar.dateComponents([.day], from: today, to: ovulationDay.date).day == 13)
+        #expect(ovulationDay.cycleDay == 15)
+        #expect(ovulationDay.phase == .ovulation)
+        #expect(calendar.dateComponents([.day], from: today, to: ovulationDay.date).day == 14)
     }
 
     @Test("forecast rolls into the next cycle and marks another period start")
@@ -358,9 +358,9 @@ struct CycleCalculatorTests {
 
     @Test("daysUntilOvulation handles current and next-cycle ovulation windows")
     func daysUntilOvulationMatchesSpec() {
-        #expect(calculator.daysUntilOvulation(currentCycleDay: 10, cycleLength: 28) == 4)
-        #expect(calculator.daysUntilOvulation(currentCycleDay: 14, cycleLength: 28) == 0)
-        #expect(calculator.daysUntilOvulation(currentCycleDay: 16, cycleLength: 28) == 26)
+        #expect(calculator.daysUntilOvulation(currentCycleDay: 10, cycleLength: 28) == 5)
+        #expect(calculator.daysUntilOvulation(currentCycleDay: 15, cycleLength: 28) == 0)
+        #expect(calculator.daysUntilOvulation(currentCycleDay: 16, cycleLength: 28) == 27)
     }
 
     private func makeDate(year: Int, month: Int, day: Int) -> Date {

@@ -154,11 +154,7 @@ final class HealthKitManager {
         let intermenstrualBleedingSamples = await fetchCategorySamples(type: intermenstrualBleedingType)
         let cervicalMucusSamples = await fetchCategorySamples(type: cervicalMucusType)
         let calendar = Calendar.current
-        let existingEntriesByDate = Dictionary(
-            uniqueKeysWithValues: existingEntries.map { entry in
-                (calendar.startOfDay(for: entry.date), entry)
-            }
-        )
+        let existingEntriesByDate = PeriodTrackingReconciler.entriesByDay(existingEntries, calendar: calendar)
         var importedDays: [Date: ImportedHealthDay] = [:]
 
         for sample in menstrualFlowSamples {
@@ -231,11 +227,7 @@ final class HealthKitManager {
         }
 
         let calendar = Calendar.current
-        var existingEntriesByDate = Dictionary(
-            uniqueKeysWithValues: existingEntries.map { entry in
-                (calendar.startOfDay(for: entry.date), entry)
-            }
-        )
+        var existingEntriesByDate = PeriodTrackingReconciler.entriesByDay(existingEntries, calendar: calendar)
 
         for candidate in preview.candidates {
             if let existingEntry = existingEntriesByDate[candidate.date] {
@@ -268,7 +260,7 @@ final class HealthKitManager {
             calendar: calendar
         )
 
-        if let latestPeriodStart = preview.suggestedLastPeriodStart,
+        if let latestPeriodStart = validatedLastPeriodStart(from: preview),
            latestPeriodStart > calendar.startOfDay(for: settings.lastPeriodStartDate) {
             settings.lastPeriodStartDate = latestPeriodStart
         }
@@ -594,7 +586,7 @@ final class HealthKitManager {
 
         let calculator = CycleCalculator()
         let cycleLength = calculator.effectiveCycleLength(settings: settings, records: records)
-        let ovulationDay = cycleLength - 14
+        let ovulationDay = calculator.predictedOvulationDay(for: cycleLength)
 
         let follicularValues = samples.compactMap { sample -> Double? in
             let cycleDay = calculator.cycleDay(
@@ -670,7 +662,8 @@ final class HealthKitManager {
         let uniqueDates = Array<Date>(
             Set<Date>(
                 samples.compactMap { sample in
-                    guard FlowIntensity(healthKitValue: sample.value) != nil else {
+                    guard let flow = FlowIntensity(healthKitValue: sample.value),
+                          flow != .spotting else {
                         return nil
                     }
 
@@ -700,6 +693,19 @@ final class HealthKitManager {
         }
 
         return latestRunStart
+    }
+
+    private func validatedLastPeriodStart(from preview: ImportPreview) -> Date? {
+        let calendar = Calendar.current
+        let nonSpottingDates = preview.candidates.compactMap { candidate -> Date? in
+            guard let flow = candidate.flow, flow != .spotting else {
+                return nil
+            }
+
+            return calendar.startOfDay(for: candidate.date)
+        }
+
+        return nonSpottingDates.max()
     }
 
     private func cervicalMucusDescription(for healthKitValue: Int) -> String? {

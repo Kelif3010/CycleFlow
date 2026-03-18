@@ -9,7 +9,7 @@
 ## Aktueller Status
 
 **Phase:** 2 — Core UI Baseline
-**Letzte Aktualisierung:** 2026-03-17
+**Letzte Aktualisierung:** 2026-03-18
 **Nächste Aufgabe:** P4-05 Swift Chart: Temperaturverlauf (wenn Watch)
 
 ---
@@ -135,7 +135,7 @@
 
 ---
 
-## PHASE 4 — Insights & Charts (Woche 7)
+## PHASE 4 — Advanced Core & Insights (CLA Focus)
 
 | ID | Aufgabe | Status | Notizen |
 |---|---|---|---|
@@ -143,9 +143,15 @@
 | P4-02 | Statistik-Cards (Zyklen, Ø Länge, Konfidenz) | ✅ | Zusaetzlich Workout-Volumen-Karte |
 | P4-03 | Swift Chart: Energie-Kurve 30 Tage | ✅ | 30-Tage-Forecast als Line/Area-Chart |
 | P4-04 | Swift Chart: Workout-Korrelation nach Phase | ✅ | Workout-Haeufigkeit, Dauer, Energie, HF und abgeleitete Phasen-Insights nach Phase |
-| P4-05 | Swift Chart: Temperaturverlauf (wenn Watch) | ⏳ | |
-| P4-06 | Swift Chart: Zyklushistorie (Balken, letzte 12) | ✅ | Balkendiagramm fuer die letzten verfuegbaren Zykluslaengen |
-| P4-07 | Insights Strings lokalisieren (de + en) | ✅ | Neue Chart-/Empty-State-Strings in de + en |
+| P4-05 | Manuelles Workout-Logging + RPE UI (CLA) | ⏳ | Sheet mit RPE-Slider, Typ-Auswahl und Notizen |
+| P4-06 | PR-Tracking & "Feel" Toggle (CLA) | ⏳ | Erfassung von persönlichen Bestleistungen im Workout-Log |
+| P4-07 | Body Weight Tracking + Phase-Context (CLA) | ⏳ | Eingabe von Gewicht mit Hinweistext zur Wasserretention |
+| P4-08 | Smart Insights: RPE-Korrelation (CLA) | ⏳ | Visualisierung: Wie viel härter fühlen sich Workouts in der Lutealphase an? |
+| P4-09 | Swift Chart: Temperaturverlauf (wenn Watch) | ⏳ | |
+| P4-10 | Swift Chart: Zyklushistorie (Balken, letzte 12) | ✅ | Balkendiagramm fuer die letzten verfuegbaren Zykluslaengen |
+| P4-11 | Insights Strings lokalisieren (de + en) | ✅ | Neue Chart-/Empty-State-Strings in de + en |
+| P4-12 | PR-Predictor Logik (GEM) | ⏳ | Markierung des nächsten "Power-Fensters" im Kalender |
+| P4-13 | Supplement-Briefing (GEM) | ⏳ | Kontextuelle Tipps basierend auf Zyklusphase im Today Screen |
 
 ---
 
@@ -207,6 +213,7 @@
 | P8-06 | CloudKit Sync Test (2 Simulatoren) | ⏳ | |
 | P8-07 | HealthKit Graceful Degradation testen | ⏳ | Ohne Watch |
 | P8-08 | Alle Unit Tests: 100% Pass | ⏳ | |
+| P8-09 | Prediction-Audit Hardening | ✅ | Invalid-Input-Guards, Future-Anchor-Clamp, einheitliche Phasengrenzen, +20/+21-Reconciliation, Same-Day-Dedupe, Spotting-Anchor-Schutz und Audit-Regressionstests verifiziert |
 
 ---
 

@@ -12,6 +12,7 @@ struct DayDetailSheet: View {
     let healthKitManager: HealthKitManager
 
     @State private var isUpdatingPeriod = false
+    private let periodTrackingReconciler = PeriodTrackingReconciler()
 
     var body: some View {
         NavigationStack {
@@ -138,19 +139,48 @@ struct DayDetailSheet: View {
                 existingEntry.flow = .medium
                 existingEntry.updatedAt = Date()
                 await healthKitManager.writeMenstrualFlowIfNeeded(entry: existingEntry, enabled: settings.healthKitSyncEnabled)
+                reconcileRecords(for: existingEntry)
             }
         } else {
-            let entry = CycleEntry(date: targetDate)
-            entry.flow = .medium
-            entry.updatedAt = Date()
-            modelContext.insert(entry)
-            await healthKitManager.writeMenstrualFlowIfNeeded(entry: entry, enabled: settings.healthKitSyncEnabled)
+            if let entry = upsertPeriodEntry(on: targetDate) {
+                await healthKitManager.writeMenstrualFlowIfNeeded(entry: entry, enabled: settings.healthKitSyncEnabled)
+                reconcileRecords(for: entry)
+            }
         }
 
-        updateLastPeriodStart(excludingDate: wasTracked ? targetDate : nil, insertedDate: wasTracked ? nil : targetDate)
+        if wasTracked {
+            updateLastPeriodStart(excludingDate: targetDate, insertedDate: nil)
+        }
         try? modelContext.save()
         isUpdatingPeriod = false
         dismiss()
+    }
+
+    private func upsertPeriodEntry(on targetDate: Date) -> CycleEntry? {
+        do {
+            return try periodTrackingReconciler.upsertEntry(
+                on: targetDate,
+                modelContext: modelContext
+            ) { entry in
+                entry.flow = .medium
+            }
+        } catch {
+            return nil
+        }
+    }
+
+    private func reconcileRecords(for entry: CycleEntry) {
+        let descriptor = FetchDescriptor<CycleRecord>(
+            sortBy: [SortDescriptor(\.startDate, order: .reverse)]
+        )
+        let records = (try? modelContext.fetch(descriptor)) ?? []
+
+        periodTrackingReconciler.reconcileManualRecordState(
+            for: entry,
+            settings: settings,
+            records: records,
+            modelContext: modelContext
+        )
     }
 
     private func updateLastPeriodStart(excludingDate: Date?, insertedDate: Date?) {

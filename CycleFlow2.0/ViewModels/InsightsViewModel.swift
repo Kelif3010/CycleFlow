@@ -93,6 +93,10 @@ final class InsightsViewModel {
         }
 
         let phaseMap: [UUID: CyclePhase] = Dictionary(uniqueKeysWithValues: workouts.map { workout in
+            if workout.cycleDay > 0 {
+                return (workout.id, workout.phase)
+            }
+
             let day = calculator.cycleDay(
                 from: settings.lastPeriodStartDate,
                 cycleLength: adaptiveLength,
@@ -415,7 +419,7 @@ final class InsightsViewModel {
             return "T\(first)"
         }
 
-        return "T\(first)-\(last)"
+        return "T\(first)-T\(last)"
     }
 
     private func mostCommonWorkoutType(from workouts: [WorkoutEntry]) -> String? {

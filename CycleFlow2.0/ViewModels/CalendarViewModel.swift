@@ -52,11 +52,7 @@ final class CalendarViewModel {
         let firstWeekdayIndex = calendar.component(.weekday, from: monthStart)
         let leadingDays = (firstWeekdayIndex - calendar.firstWeekday + 7) % 7
         let gridStart = calendar.date(byAdding: .day, value: -leadingDays, to: monthStart) ?? monthStart
-        let entriesByDay = Dictionary(
-            uniqueKeysWithValues: entries.map { entry in
-                (calendar.startOfDay(for: entry.date), entry)
-            }
-        )
+        let entriesByDay = PeriodTrackingReconciler.entriesByDay(entries, calendar: calendar)
 
         return (0..<42).compactMap { offset in
             guard let date = calendar.date(byAdding: .day, value: offset, to: gridStart) else {
@@ -88,7 +84,7 @@ final class CalendarViewModel {
                 isToday: today,
                 hasTrackedFlow: hasTrackedFlow,
                 isPredictedPeriodStart: cycleDay == 1 && date >= calendar.startOfDay(for: .now) && !hasTrackedFlow,
-                isPredictedOvulation: cycleDay == cycleLength - 14 && date >= calendar.startOfDay(for: .now)
+                isPredictedOvulation: cycleDay == calculator.predictedOvulationDay(for: cycleLength) && date >= calendar.startOfDay(for: .now)
             )
         }
     }

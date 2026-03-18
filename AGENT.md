@@ -34,6 +34,10 @@ Vor jeder Session:
 
 # ⚠️ GLOBAL RULES (IMMER EINHALTEN)
 
+## Strategie & Priorität (V1)
+- **Funktionaler Nutzwert > Visueller Hochglanz:** In der V1 hat die korrekte Datenkorrelation (RPE, Gewichts-Normalisierung, Validierung) Vorrang vor komplexen Animationen.
+- **Validierung vor Vermutung:** Daten müssen das Gefühl der Nutzerin validieren (CLA-Ansatz).
+
 ## Architektur
 - MVVM strikt einhalten
 - Views = keine Business Logic
@@ -207,10 +211,12 @@ Die App MUSS sich unterscheiden.
 ### Pflicht:
 - große Hero Cards
 - lebendige Farben
-- Animationen
+- Animationen (fokusiert auf Feedback, nicht nur Deko)
 - organische Formen
 
 ### Verboten:
+- ❌ Über-Engineering von UI-Elementen auf Kosten der Core-Logik
+- ❌ Vernachlässigung der Daten-Validierung für "hübsche" Mock-Daten
 - ❌ Standard List
 - ❌ graue Settings UI
 - ❌ langweiliges Layout
