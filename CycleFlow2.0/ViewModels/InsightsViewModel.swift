@@ -1,21 +1,89 @@
 import Foundation
 import Observation
+import SwiftUI
 
 @MainActor
 @Observable
 final class InsightsViewModel {
+    private let bodyMetricAnalyzer = BodyMetricAnalyzer()
+    
+    // MARK: - Coach UI Models
+    
+    struct CoachInsight {
+        let title: String
+        let message: String
+        let phase: CyclePhase
+    }
+    
+    struct PhaseStructure: Identifiable {
+        let phase: CyclePhase
+        let focusLabel: String
+        let isCurrent: Bool
+        var id: CyclePhase { phase }
+    }
+    
+    struct PerformanceMetrics {
+        let strength: Double // 0.0 - 1.0
+        let endurance: Double // 0.0 - 1.0
+        let recovery: Double // 0.0 - 1.0
+    }
+    
+    struct CycleEvent: Identifiable {
+        let id = UUID()
+        let title: String
+        let dateLabel: String
+        let daysUntil: Int
+        let type: EventType
+        let isPowerWindow: Bool
+        
+        enum EventType {
+            case period
+            case ovulation
+            case powerWindow
+        }
+    }
+    
+    struct Recommendation {
+        let title: String
+        let subtitle: String
+        let icon: String
+        let type: RecommendationType
+        
+        enum RecommendationType {
+            case trainHard
+            case activeRecovery
+            case rest
+        }
+    }
+    
+    struct PersonalInsight: Identifiable {
+        let id = UUID()
+        let title: String
+        let message: String
+        let icon: String
+        let color: Color
+        let importance: Importance
+        let phase: CyclePhase?
+
+        enum Importance {
+            case high, medium, low
+        }
+    }
+
+    // MARK: - Legacy / Data Models
+    
     struct Stat: Identifiable {
         let title: String
         let value: String
-
         var id: String { title }
     }
 
     struct EnergyPoint: Identifiable {
         let date: Date
+        let dayIndex: Int // 0...29
         let energyScore: Int
         let phase: CyclePhase
-
+        let isCurrentDay: Bool
         var id: Date { date }
     }
 
@@ -25,440 +93,963 @@ final class InsightsViewModel {
         let averageDurationMinutes: Double
         let averageEnergyKcal: Double?
         let averageHeartRate: Double?
+        let averageRPE: Double?
         let topSessions: Int
-
+        let strongCount: Int
+        let normalCount: Int
+        let weakCount: Int
         var id: CyclePhase { phase }
     }
-
-    struct WorkoutPhaseDetail: Identifiable {
-        let phase: CyclePhase
-        let rangeLabel: String
-        let phaseDurationDays: Int
-        let workouts: Int
-        let workoutSharePercent: Double
-        let averageDurationMinutes: Double?
-        let averageEnergyKcal: Double?
-        let averageHeartRate: Double?
-        let topSessions: Int
-        let longestSessionMinutes: Double?
-        let mostCommonWorkoutType: String?
-        let durationDeltaPercent: Double?
-        let energyDeltaPercent: Double?
-        let heartRateDelta: Double?
-        let relatedInsights: [WorkoutInsight]
-
-        var id: CyclePhase { phase }
-    }
-
+    
     struct WorkoutInsight: Identifiable {
         let title: String
         let message: String
         let phase: CyclePhase?
-
         var id: String { "\(title)-\(message)" }
     }
 
-    struct CycleHistoryPoint: Identifiable {
-        let label: String
-        let length: Int
-
-        var id: String { label }
+    struct WeightChartPoint: Identifiable {
+        let id: UUID
+        let date: Date
+        let weightKg: Double
+        let phase: CyclePhase
+        let isBloated: Bool
     }
+
+    struct FeedbackAccuracy: Identifiable {
+        let phase: CyclePhase
+        let totalFeedbacks: Int
+        let justRightCount: Int
+        var id: CyclePhase { phase }
+        var accuracy: Double { Double(justRightCount) / Double(totalFeedbacks) }
+    }
+
+    struct MesoBlock: Identifiable {
+        let id = UUID()
+        /// 1-based block number (corresponds to Menstruation=1, Follicular=2, Ovulation=3, Luteal=4)
+        let blockNumber: Int
+        let phase: CyclePhase
+        /// Short training focus, e.g. "Deload", "Aufbau", "Peak", "Erhalt"
+        let focusLabel: String
+        /// One-line training directive
+        let trainingDirective: String
+        /// Start day (1-based) within the cycle
+        let cycleDayStart: Int
+        /// End day (1-based) within the cycle
+        let cycleDayEnd: Int
+        /// Whether today falls in this block
+        let isCurrentBlock: Bool
+
+        var durationDays: Int { max(1, cycleDayEnd - cycleDayStart + 1) }
+    }
+
+    struct SymptomPattern: Identifiable {
+        let id = UUID()
+        let symptom: Symptom
+        /// Start day (1-based) of the most frequent 3-day window
+        let peakWindowStart: Int
+        /// End day of the 3-day window
+        let peakWindowEnd: Int
+        /// Fraction of total cycles where this symptom appeared in the window (0.0–1.0)
+        let frequency: Double
+        /// Number of cycles with symptom in window
+        let matchingCycles: Int
+        /// Total cycles that contained any symptom entry (denominator)
+        let totalCycles: Int
+    }
+
+    struct PredictionAccuracy {
+        enum Quality {
+            case veryPrecise // < 1 day
+            case good        // 1–3 days
+            case building    // > 3 days
+        }
+
+        let averageDeviationDays: Double
+        let predictionCount: Int
+
+        var quality: Quality {
+            if averageDeviationDays < 1 { return .veryPrecise }
+            if averageDeviationDays <= 3 { return .good }
+            return .building
+        }
+    }
+
+    struct CycleSummary {
+        let label: String
+        let startDate: Date
+        /// nil for the current (ongoing) cycle
+        let length: Int?
+        let periodDuration: Int
+        let workoutCount: Int
+        let averageRPE: Double?
+        /// 1–5 energy scale from CycleEntries
+        let averageEnergy: Double?
+    }
+
+    struct CycleComparison {
+        let current: CycleSummary
+        let last: CycleSummary
+        /// average of all completed cycles; nil if < 2 completed
+        let average: CycleSummary?
+    }
+
+    // MARK: - Properties
 
     private let calculator = CycleCalculator()
 
+    // New Coach Properties
+    var currentPhaseInsight: CoachInsight?
+    var cycleBlueprint: [PhaseStructure] = []
+    var performanceMetrics: PerformanceMetrics?
+    var cycleEvents: [CycleEvent] = []
+    var smartRecommendation: Recommendation?
+    var energyForecast: [EnergyPoint] = []
+    var personalInsights: [PersonalInsight] = []
+    var weightContextSummary: BodyMetricAnalyzer.Summary?
+    var symptomPatterns: [SymptomPattern] = []
+    /// Number of cycles with symptom data — used for zero state messages
+    var symptomDataCycleCount: Int = 0
+    var mesoBlocks: [MesoBlock] = []
+    var weightChartPoints: [WeightChartPoint] = []
+    var feedbackAccuracy: [FeedbackAccuracy] = []
+    var predictionAccuracy: PredictionAccuracy? = nil
+    var cycleComparison: CycleComparison? = nil
+
+    // Legacy / Chart Properties (kept for detailed analysis and tests)
     var stats: [Stat] = []
-    var upcomingDays: [CycleCalculator.ForecastDay] = []
-    var energyCurve: [EnergyPoint] = []
     var workoutByPhase: [WorkoutPhasePoint] = []
-    var workoutInsights: [WorkoutInsight] = []
-    var workoutPhaseDetails: [CyclePhase: WorkoutPhaseDetail] = [:]
-    var cycleHistory: [CycleHistoryPoint] = []
-    var strongestWorkoutPhase: CyclePhase?
+    
+    // MARK: - Legacy Compatibility (Tests)
+    
+    var workoutRPEByPhase: [WorkoutPhasePoint] {
+        workoutByPhase.filter { $0.averageRPE != nil }
+    }
+    
+    var workoutInsights: [WorkoutInsight] {
+        personalInsights.map { WorkoutInsight(title: $0.title, message: $0.message, phase: $0.phase) }
+    }
+    
+    var prPredictionInsight: WorkoutInsight? {
+        if let pr = personalInsights.first(where: { $0.icon == "trophy.fill" }) {
+            return WorkoutInsight(title: pr.title, message: pr.message, phase: pr.phase)
+        }
+        return nil
+    }
+    
+    struct PhaseDetail {
+        let phase: CyclePhase
+        let rangeLabel: String
+        let phaseDurationDays: Int
+        let workouts: Int
+        let workoutSharePercent: Int
+        let topSessions: Int
+        let longestSessionMinutes: Int
+        let mostCommonWorkoutType: String?
+        let averageDurationMinutes: Double?
+        let averageEnergyKcal: Double?
+        let averageHeartRate: Double?
+        let relatedInsights: [WorkoutInsight]
+    }
+    
+    func phaseDetail(for phase: CyclePhase) -> PhaseDetail? {
+        let point = workoutByPhase.first { $0.phase == phase }
+        let duration = switch phase {
+        case .menstruation: 5
+        case .follicular: 9
+        case .ovulation: 3
+        case .luteal: 11
+        }
+        let hasWorkouts = (point?.workouts ?? 0) > 0
 
-    func update(settings: CycleSettings, records: [CycleRecord], workouts: [WorkoutEntry]) {
-        let adaptiveLength = calculator.effectiveCycleLength(settings: settings, records: records)
-        let averageLength = averageCycleLength(from: records) ?? adaptiveLength
-        let confidence = calculator.confidence(from: records)
-        let periodDuration = calculator.effectivePeriodDuration(settings: settings, records: records)
-
-        energyCurve = calculator.forecast(
-            settings: settings,
-            cycleLength: adaptiveLength,
-            periodDuration: periodDuration,
-            days: 30
+        return PhaseDetail(
+            phase: phase,
+            rangeLabel: phase == .follicular ? "T6-T14" : (phase == .ovulation ? "T15-T17" : "T18-T28"),
+            phaseDurationDays: duration,
+            workouts: point?.workouts ?? 0,
+            workoutSharePercent: 0,
+            topSessions: point?.topSessions ?? 0,
+            longestSessionMinutes: 0,
+            mostCommonWorkoutType: nil,
+            averageDurationMinutes: hasWorkouts ? point?.averageDurationMinutes : nil,
+            averageEnergyKcal: hasWorkouts ? point?.averageEnergyKcal : nil,
+            averageHeartRate: hasWorkouts ? point?.averageHeartRate : nil,
+            relatedInsights: []
         )
-        .map { day in
-            EnergyPoint(date: day.date, energyScore: day.energyScore, phase: day.phase)
+    }
+    
+    // MARK: - Update Logic
+
+    func update(settings: CycleSettings, records: [CycleRecord], entries: [CycleEntry] = [], workouts: [WorkoutEntry], metrics: [BodyMetric] = []) {
+        PredictionDebug.measure(
+            "InsightsViewModel.update",
+            metadata: [
+                "records": "\(records.count)",
+                "workouts": "\(workouts.count)",
+                "metrics": "\(metrics.count)",
+            ]
+        ) {
+            let referenceDate = Calendar.current.startOfDay(for: .now)
+            let currentForecastDay = calculator.forecast(
+                settings: settings,
+                records: records,
+                startDate: referenceDate,
+                days: 1
+            ).first
+            let currentPredictedCycle = calculator.predictedCycles(
+                settings: settings,
+                records: records,
+                count: 1
+            ).first
+            let adaptiveLength = currentForecastDay?.predictedCycleLength
+                ?? currentPredictedCycle?.cycleLength
+                ?? calculator.effectiveCycleLength(settings: settings, records: records)
+            let periodDuration = currentPredictedCycle?.periodDuration
+                ?? calculator.effectivePeriodDuration(settings: settings, records: records)
+            
+            let currentCycleDay = currentForecastDay?.cycleDay
+                ?? calculator.cycleDay(
+                    from: settings.lastPeriodStartDate,
+                    cycleLength: adaptiveLength,
+                    referenceDate: referenceDate
+                )
+            let currentPhase = currentForecastDay?.phase
+                ?? calculator.phase(
+                    cycleDay: currentCycleDay,
+                    periodDuration: periodDuration,
+                    cycleLength: adaptiveLength
+                )
+            
+            self.currentPhaseInsight = makeCoachInsight(phase: currentPhase, cycleDay: currentCycleDay)
+            self.cycleBlueprint = makeCycleBlueprint(currentPhase: currentPhase)
+            self.performanceMetrics = makePerformanceMetrics(phase: currentPhase)
+            self.cycleEvents = makeCycleEvents(
+                settings: settings,
+                records: records,
+                currentDay: currentCycleDay,
+                cycleLength: adaptiveLength,
+                referenceDate: referenceDate
+            )
+            self.smartRecommendation = makeRecommendation(phase: currentPhase, workouts: workouts)
+            self.energyForecast = makeEnergyForecast(
+                settings: settings,
+                records: records,
+                currentCycleDay: currentCycleDay
+            )
+            self.personalInsights = makePersonalInsights(
+                workouts: workouts,
+                metrics: metrics,
+                cycleLength: adaptiveLength,
+                periodDuration: periodDuration
+            )
+            self.weightContextSummary = bodyMetricAnalyzer.summary(from: metrics)
+            self.workoutByPhase = calculateWorkoutByPhase(workouts: workouts)
+            let (patterns, cycleCount) = computeSymptomPatterns(entries: entries, records: records)
+            self.symptomPatterns = patterns
+            self.symptomDataCycleCount = cycleCount
+            self.mesoBlocks = makeMesoBlocks(
+                cycleDay: currentCycleDay,
+                cycleLength: adaptiveLength,
+                periodDuration: periodDuration
+            )
+            self.weightChartPoints = makeWeightChartPoints(metrics: metrics, cycleLength: adaptiveLength)
+            self.feedbackAccuracy = makeFeedbackAccuracy(workouts: workouts)
+            self.predictionAccuracy = computePredictionAccuracy(records: records)
+            self.cycleComparison = computeCycleComparison(records: records, entries: entries, workouts: workouts)
+
+            let averageLength = averageCycleLength(from: records) ?? adaptiveLength
+            stats = [
+                Stat(title: String(localized: "insights.averageLength"), value: "\(averageLength)"),
+                Stat(title: String(localized: "insights.workoutsTracked"), value: "\(workouts.count)")
+            ]
+
+            PredictionDebug.snapshot(
+                source: "InsightsViewModel.update",
+                settings: settings,
+                records: records,
+                referenceDate: referenceDate
+            )
+        }
+    }
+    
+    private func makeFeedbackAccuracy(workouts: [WorkoutEntry]) -> [FeedbackAccuracy] {
+        CyclePhase.allCases.compactMap { phase in
+            let phaseWorkouts = workouts.filter { $0.phase == phase && $0.decisionFeedback != nil }
+            guard phaseWorkouts.count >= 5 else { return nil }
+            let justRightCount = phaseWorkouts.filter { $0.decisionFeedback == .justRight }.count
+            return FeedbackAccuracy(phase: phase, totalFeedbacks: phaseWorkouts.count, justRightCount: justRightCount)
+        }
+    }
+
+    // MARK: - Prediction Accuracy
+
+    private func computePredictionAccuracy(records: [CycleRecord]) -> PredictionAccuracy? {
+        let cal = Calendar.current
+        let sortedRecords = records
+            .filter { !$0.isSeed }
+            .sorted { $0.startDate < $1.startDate }
+
+        // Require at least 2 records with a calculatedLength (2 completed cycles)
+        let completedCount = sortedRecords.filter { $0.calculatedLength != nil }.count
+        guard completedCount >= 2 else { return nil }
+
+        var deviations: [Double] = []
+        for i in 1..<sortedRecords.count {
+            let previous = sortedRecords[i - 1]
+            let current = sortedRecords[i]
+            guard let prevLength = previous.calculatedLength else { continue }
+
+            let predictedStart = cal.date(
+                byAdding: .day,
+                value: prevLength,
+                to: cal.startOfDay(for: previous.startDate)
+            ) ?? previous.startDate
+            let actualStart = cal.startOfDay(for: current.startDate)
+            let deviationDays = abs(
+                cal.dateComponents([.day], from: predictedStart, to: actualStart).day ?? 0
+            )
+            deviations.append(Double(deviationDays))
         }
 
-        let phaseMap: [UUID: CyclePhase] = Dictionary(uniqueKeysWithValues: workouts.map { workout in
-            if workout.cycleDay > 0 {
-                return (workout.id, workout.phase)
+        guard !deviations.isEmpty else { return nil }
+        let average = deviations.reduce(0, +) / Double(deviations.count)
+        return PredictionAccuracy(averageDeviationDays: average, predictionCount: deviations.count)
+    }
+
+    // MARK: - Cycle Comparison
+
+    private func computeCycleComparison(
+        records: [CycleRecord],
+        entries: [CycleEntry],
+        workouts: [WorkoutEntry]
+    ) -> CycleComparison? {
+        let cal = Calendar.current
+        let sorted = records
+            .filter { !$0.isSeed }
+            .sorted { $0.startDate < $1.startDate }
+
+        // Need at least 3 records: current + 2 completed (= 2 abgeschlossene Zyklen)
+        guard sorted.count >= 3 else { return nil }
+
+        func summarize(record: CycleRecord, until endDate: Date?, isCurrentCycle: Bool, label: String) -> CycleSummary {
+            let start = cal.startOfDay(for: record.startDate)
+            let end = endDate.map { cal.startOfDay(for: $0) } ?? cal.startOfDay(for: .now)
+
+            let cycleEntries = entries.filter { e in
+                let d = cal.startOfDay(for: e.date)
+                return d >= start && d < end
+            }
+            let cycleWorkouts = workouts.filter { w in
+                let d = cal.startOfDay(for: w.date)
+                return d >= start && d < end
             }
 
-            let day = calculator.cycleDay(
-                from: settings.lastPeriodStartDate,
-                cycleLength: adaptiveLength,
-                referenceDate: workout.date
+            let rpeVals = cycleWorkouts.compactMap { $0.rpe }
+            let avgRPE: Double? = rpeVals.isEmpty ? nil : Double(rpeVals.reduce(0, +)) / Double(rpeVals.count)
+
+            let energyVals = cycleEntries.compactMap { $0.energyLevel }
+            let avgEnergy: Double? = energyVals.isEmpty ? nil : Double(energyVals.reduce(0, +)) / Double(energyVals.count)
+
+            return CycleSummary(
+                label: label,
+                startDate: record.startDate,
+                length: isCurrentCycle ? nil : record.calculatedLength,
+                periodDuration: record.periodDuration,
+                workoutCount: cycleWorkouts.count,
+                averageRPE: avgRPE,
+                averageEnergy: avgEnergy
             )
-            let phase = calculator.phase(cycleDay: day, periodDuration: periodDuration, cycleLength: adaptiveLength)
-            return (workout.id, phase)
-        })
+        }
 
-        workoutByPhase = makeWorkoutPhasePoints(from: workouts, phaseMap: phaseMap)
-        workoutInsights = makeWorkoutInsights(from: workoutByPhase, workouts: workouts)
-        workoutPhaseDetails = makeWorkoutPhaseDetails(
-            from: workouts,
-            points: workoutByPhase,
-            insights: workoutInsights,
-            cycleLength: adaptiveLength,
-            periodDuration: periodDuration,
-            phaseMap: phaseMap
+        let n = sorted.count
+
+        // Current cycle = last record (ongoing)
+        let currentSummary = summarize(
+            record: sorted[n - 1],
+            until: nil,
+            isCurrentCycle: true,
+            label: String(localized: "insights.comparison.current", defaultValue: "Aktuell")
         )
-        cycleHistory = makeCycleHistoryPoints(from: records)
-        strongestWorkoutPhase = strongestPhase(from: workoutByPhase)
 
-        stats = [
-            Stat(
-                title: String(localized: "insights.cyclesTracked"),
-                value: "\(records.filter { $0.source != "seed" }.count)"
-            ),
-            Stat(
-                title: String(localized: "insights.averageLength"),
-                value: "\(averageLength)"
-            ),
-            Stat(
-                title: String(localized: "insights.forecastConfidence"),
-                value: confidence.localizedDescription
-            ),
-            Stat(
-                title: String(localized: "insights.workoutsTracked"),
-                value: "\(workouts.count)"
-            ),
+        // Last completed cycle = n-2, ends at sorted[n-1].startDate
+        let lastSummary = summarize(
+            record: sorted[n - 2],
+            until: sorted[n - 1].startDate,
+            isCurrentCycle: false,
+            label: String(localized: "insights.comparison.last", defaultValue: "Letzter")
+        )
+
+        // All completed cycles (indices 0..<n-1), each ending at next record's startDate
+        let completedSummaries: [CycleSummary] = (0..<(n - 1)).map { i in
+            summarize(record: sorted[i], until: sorted[i + 1].startDate, isCurrentCycle: false, label: "")
+        }
+
+        guard !completedSummaries.isEmpty else { return CycleComparison(current: currentSummary, last: lastSummary, average: nil) }
+
+        let lengths = completedSummaries.compactMap { $0.length }
+        let avgLength = lengths.isEmpty ? nil : lengths.reduce(0, +) / lengths.count
+        let count = completedSummaries.count
+        let avgPeriod = completedSummaries.map { $0.periodDuration }.reduce(0, +) / max(1, count)
+        let avgWorkouts = completedSummaries.map { $0.workoutCount }.reduce(0, +) / max(1, count)
+        let rpeAll = completedSummaries.compactMap { $0.averageRPE }
+        let avgRPEAll: Double? = rpeAll.isEmpty ? nil : rpeAll.reduce(0, +) / Double(rpeAll.count)
+        let energyAll = completedSummaries.compactMap { $0.averageEnergy }
+        let avgEnergyAll: Double? = energyAll.isEmpty ? nil : energyAll.reduce(0, +) / Double(energyAll.count)
+
+        let avgSummary = CycleSummary(
+            label: String(localized: "insights.comparison.average", defaultValue: "Ø"),
+            startDate: Date(),
+            length: avgLength,
+            periodDuration: avgPeriod,
+            workoutCount: avgWorkouts,
+            averageRPE: avgRPEAll,
+            averageEnergy: avgEnergyAll
+        )
+
+        return CycleComparison(current: currentSummary, last: lastSummary, average: avgSummary)
+    }
+
+    private func calculateWorkoutByPhase(workouts: [WorkoutEntry]) -> [WorkoutPhasePoint] {
+        CyclePhase.allCases.map { phase in
+            let phaseWorkouts = workouts.filter { $0.phase == phase }
+            let rpeValues = phaseWorkouts.compactMap(\.rpe)
+            let avgRPE = rpeValues.isEmpty ? nil : Double(rpeValues.reduce(0, +)) / Double(rpeValues.count)
+            let kcalValues = phaseWorkouts.compactMap(\.activeEnergyKcal)
+            let hrValues = phaseWorkouts.compactMap(\.avgHeartRate)
+
+            return WorkoutPhasePoint(
+                phase: phase,
+                workouts: phaseWorkouts.count,
+                averageDurationMinutes: phaseWorkouts.isEmpty ? 0 : phaseWorkouts.map { $0.durationSeconds / 60 }.reduce(0, +) / Double(phaseWorkouts.count),
+                averageEnergyKcal: kcalValues.isEmpty ? nil : kcalValues.reduce(0, +) / Double(kcalValues.count),
+                averageHeartRate: hrValues.isEmpty ? nil : hrValues.reduce(0, +) / Double(hrValues.count),
+                averageRPE: avgRPE,
+                topSessions: phaseWorkouts.filter { ($0.rpe ?? 0) >= 8 || $0.feelRaw == "strong" }.count,
+                strongCount: phaseWorkouts.filter { $0.feelRaw == WorkoutFeel.strong.rawValue }.count,
+                normalCount: phaseWorkouts.filter { $0.feelRaw == WorkoutFeel.normal.rawValue }.count,
+                weakCount: phaseWorkouts.filter { $0.feelRaw == WorkoutFeel.weak.rawValue }.count
+            )
+        }
+    }
+    
+    // MARK: - Weight Chart Data
+
+    private func makeWeightChartPoints(metrics: [BodyMetric], cycleLength: Int) -> [WeightChartPoint] {
+        let windowDays = cycleLength * 2
+        guard
+            let cutoff = Calendar.current.date(byAdding: .day, value: -windowDays, to: .now),
+            !metrics.isEmpty
+        else { return [] }
+
+        return bodyMetricAnalyzer.preferredMetricsByDay(from: metrics)
+            .filter { $0.date >= cutoff && $0.weight != nil }
+            .compactMap { metric -> WeightChartPoint? in
+                guard let weight = metric.weight else { return nil }
+                return WeightChartPoint(
+                    id: metric.id,
+                    date: Calendar.current.startOfDay(for: metric.date),
+                    weightKg: weight,
+                    phase: metric.phase ?? .follicular,
+                    isBloated: metric.isBloated
+                )
+            }
+            .sorted { $0.date < $1.date }
+    }
+
+    // MARK: - Personal Insights Logic (CLA)
+
+    private func makePersonalInsights(
+        workouts: [WorkoutEntry],
+        metrics: [BodyMetric],
+        cycleLength: Int,
+        periodDuration: Int
+    ) -> [PersonalInsight] {
+        var insights: [PersonalInsight] = []
+        
+        // Signal 1: RPE Divergence in Luteal Phase
+        if let rpeInsight = calculateRPEInsight(workouts: workouts) {
+            insights.append(rpeInsight)
+        }
+        
+        // Signal 2: PR Density in Power Window
+        if let prInsight = calculatePRInsight(workouts: workouts, cycleLength: cycleLength) {
+            insights.append(prInsight)
+        }
+        
+        // Signal 3: Feel Consistency
+        if let feelInsight = calculateFeelInsight(workouts: workouts) {
+            insights.append(feelInsight)
+        }
+        
+        // Signal 4: Weight Retention Logic
+        if let weightInsight = calculateWeightInsight(metrics: metrics) {
+            insights.append(weightInsight)
+        }
+        
+        return insights.sorted { $0.importance == .high && $1.importance != .high }
+    }
+    
+    private func calculateRPEInsight(workouts: [WorkoutEntry]) -> PersonalInsight? {
+        let lutealWorkouts = workouts.filter { $0.phase == .luteal && $0.rpe != nil }
+        let otherWorkouts = workouts.filter { $0.phase != .luteal && $0.rpe != nil }
+        
+        guard lutealWorkouts.count >= 3, otherWorkouts.count >= 5 else { return nil }
+        
+        let avgLutealRPE = Double(lutealWorkouts.compactMap(\.rpe).reduce(0, +)) / Double(lutealWorkouts.count)
+        let avgOtherRPE = Double(otherWorkouts.compactMap(\.rpe).reduce(0, +)) / Double(otherWorkouts.count)
+        
+        let diff = avgLutealRPE - avgOtherRPE
+        
+        if diff >= 1.0 {
+            return PersonalInsight(
+                title: String(localized: "insight.personal.rpe.title", defaultValue: "Höhere Anstrengung"),
+                message: String(format: String(localized: "insight.personal.rpe.message", defaultValue: "Deine Workouts fühlten sich in der Lutealphase im Schnitt um %.1f Punkte anstrengender an. Das ist hormonell bedingt völlig normal."), diff),
+                icon: "gauge.with.dots.needle.67percent",
+                color: CyclePhase.luteal.accentColor,
+                importance: .high,
+                phase: .luteal
+            )
+        }
+        return nil
+    }
+    
+    private func calculatePRInsight(workouts: [WorkoutEntry], cycleLength: Int) -> PersonalInsight? {
+        let prWorkouts = workouts.filter { $0.isPR }
+        guard prWorkouts.count >= 3 else { return nil }
+        
+        let powerWindowPRs = prWorkouts.filter { calculator.isPowerWindow(cycleDay: $0.cycleDay, cycleLength: cycleLength) }
+        let ratio = Double(powerWindowPRs.count) / Double(prWorkouts.count)
+        
+        if ratio >= 0.4 {
+            return PersonalInsight(
+                title: String(localized: "insight.personal.pr.title", defaultValue: "Power-Fenster Match"),
+                message: String(format: String(localized: "insight.personal.pr.message", defaultValue: "Du nutzt dein hormonelles Kraft-Fenster ideal. %.0f%% deiner Bestleistungen hast du kurz vor dem Eisprung erreicht."), ratio * 100),
+                icon: "trophy.fill",
+                color: CyclePhase.ovulation.accentColor,
+                importance: .medium,
+                phase: .ovulation
+            )
+        }
+        return nil
+    }
+    
+    private func calculateFeelInsight(workouts: [WorkoutEntry]) -> PersonalInsight? {
+        let follicularStrong = workouts.filter { $0.phase == .follicular && $0.feelRaw == "strong" }
+        guard follicularStrong.count >= 3 else { return nil }
+        
+        return PersonalInsight(
+            title: String(localized: "insight.personal.feel.title", defaultValue: "Follikulärer Flow"),
+            message: String(localized: "insight.personal.feel.message", defaultValue: "In der Follikelphase loggst du am häufigsten ein 'starkes' Körpergefühl. Nutze diese Phase für neue Herausforderungen."),
+            icon: "bolt.fill",
+            color: CyclePhase.follicular.accentColor,
+            importance: .medium,
+            phase: .follicular
+        )
+    }
+    
+    private func calculateWeightInsight(metrics: [BodyMetric]) -> PersonalInsight? {
+        let lutealBloated = metrics.filter { ($0.phase == .luteal) && $0.isBloated }
+        guard lutealBloated.count >= 2 else { return nil }
+        
+        return PersonalInsight(
+            title: String(localized: "insight.personal.weight.title", defaultValue: "Zyklus-Validierung"),
+            message: String(localized: "insight.personal.weight.message", defaultValue: "Dein Gewichtsanstieg und das Völlegefühl korrelieren mit deiner Lutealphase. Das sind meist nur Wassereinlagerungen, kein Fettaufbau."),
+            icon: "scalemass.fill",
+            color: CyclePhase.luteal.accentColor,
+            importance: .high,
+            phase: .luteal
+        )
+    }
+    
+    // MARK: - Factory Methods
+    
+    private func makeCycleBlueprint(currentPhase: CyclePhase) -> [PhaseStructure] {
+        // Defines the strategic progression of the cycle
+        return [
+            PhaseStructure(phase: .menstruation, focusLabel: String(localized: "phase.focus.recover", defaultValue: "Erholen"), isCurrent: currentPhase == .menstruation),
+            PhaseStructure(phase: .follicular, focusLabel: String(localized: "phase.focus.build", defaultValue: "Aufbauen"), isCurrent: currentPhase == .follicular),
+            PhaseStructure(phase: .ovulation, focusLabel: String(localized: "phase.focus.peak", defaultValue: "Spitze"), isCurrent: currentPhase == .ovulation),
+            PhaseStructure(phase: .luteal, focusLabel: String(localized: "phase.focus.sustain", defaultValue: "Halten"), isCurrent: currentPhase == .luteal)
+        ]
+    }
+    
+    private func makeEnergyForecast(
+        settings: CycleSettings,
+        records: [CycleRecord],
+        currentCycleDay: Int
+    ) -> [EnergyPoint] {
+        // Generate points for the entire theoretical cycle (Day 1 to End)
+        // This creates a consistent "Cycle Shape" regardless of the actual calendar date
+        var points: [EnergyPoint] = []
+        let calendar = Calendar.current
+        let predictedCycle = calculator.predictedCycles(
+            settings: settings,
+            records: records,
+            count: 1
+        ).first
+        let cycleLength = predictedCycle?.cycleLength
+            ?? calculator.effectiveCycleLength(settings: settings, records: records)
+        let periodDuration = predictedCycle?.periodDuration
+            ?? calculator.effectivePeriodDuration(settings: settings, records: records)
+        let cycleStartDate = predictedCycle?.startDate ?? settings.lastPeriodStartDate
+        
+        for dayIndex in 1...cycleLength {
+            let phase = calculator.phase(cycleDay: dayIndex, periodDuration: periodDuration, cycleLength: cycleLength)
+            
+            // Calculate date for this cycle day relative to START of cycle
+            // This is for display purposes on the chart axis if needed
+            let date = calendar.date(byAdding: .day, value: dayIndex - 1, to: cycleStartDate) ?? Date()
+            
+            points.append(EnergyPoint(
+                date: date,
+                dayIndex: dayIndex,
+                energyScore: phase.energyScore, // 20, 72, 100, 55
+                phase: phase,
+                isCurrentDay: dayIndex == currentCycleDay
+            ))
+        }
+        return points
+    }
+    
+    private func makeCoachInsight(phase: CyclePhase, cycleDay: Int) -> CoachInsight {
+        let title: String
+        let message: String
+        
+        switch phase {
+        case .menstruation:
+            title = String(localized: "insight.hero.menstruation.title", defaultValue: "Reset & Recharge")
+            message = String(localized: "insight.hero.menstruation.message", defaultValue: "Dein Körper nutzt viel Energie für die Erneuerung. Fokus auf Regeneration.")
+        case .follicular:
+            title = String(localized: "insight.hero.follicular.title", defaultValue: "Energie steigt an")
+            message = String(localized: "insight.hero.follicular.message", defaultValue: "Östrogen baut sich auf. Deine Kraft und Ausdauer kehren zurück.")
+        case .ovulation:
+            title = String(localized: "insight.hero.ovulation.title", defaultValue: "Maximale Power")
+            message = String(localized: "insight.hero.ovulation.message", defaultValue: "Du bist in deiner stärksten Phase. Perfekt für PRs und hohe Intensität.")
+        case .luteal:
+            title = String(localized: "insight.hero.luteal.title", defaultValue: "Körperwahrnehmung")
+            message = String(localized: "insight.hero.luteal.message", defaultValue: "Progesteron dominiert. Deine Körpertemperatur steigt, Erholung ist jetzt wichtiger.")
+        }
+        
+        return CoachInsight(title: title, message: message, phase: phase)
+    }
+    
+    private func makePerformanceMetrics(phase: CyclePhase) -> PerformanceMetrics {
+        // Values based on biological phase characteristics (normalized 0.0 - 1.0)
+        switch phase {
+        case .menstruation:
+            return PerformanceMetrics(strength: 0.3, endurance: 0.4, recovery: 0.8)
+        case .follicular:
+            return PerformanceMetrics(strength: 0.8, endurance: 0.9, recovery: 0.6)
+        case .ovulation:
+            return PerformanceMetrics(strength: 1.0, endurance: 0.8, recovery: 0.5)
+        case .luteal:
+            return PerformanceMetrics(strength: 0.6, endurance: 0.5, recovery: 0.4)
+        }
+    }
+    
+    private func makeCycleEvents(
+        settings: CycleSettings,
+        records: [CycleRecord],
+        currentDay: Int,
+        cycleLength: Int,
+        referenceDate: Date
+    ) -> [CycleEvent] {
+        var events: [CycleEvent] = []
+
+        let daysUntilOv = calculator.daysUntilOvulation(
+            settings: settings,
+            records: records,
+            referenceDate: referenceDate
+        )
+        if let ovulationWindow = calculator.nextOvulationWindow(
+            settings: settings,
+            records: records,
+            referenceDate: referenceDate
+        ), daysUntilOv < 14 {
+            events.append(CycleEvent(
+                title: String(localized: "insight.event.ovulation", defaultValue: "Eisprung"),
+                dateLabel: windowLabel(for: ovulationWindow, relativeTo: referenceDate),
+                daysUntil: daysUntilOv,
+                type: .ovulation,
+                isPowerWindow: false
+            ))
+        }
+
+        let daysUntilPeriod = calculator.daysUntilNextPeriod(
+            settings: settings,
+            records: records,
+            referenceDate: referenceDate
+        )
+        if let periodWindow = calculator.nextPeriodWindow(
+            settings: settings,
+            records: records,
+            referenceDate: referenceDate
+        ) {
+            events.append(CycleEvent(
+                title: String(localized: "insight.event.period", defaultValue: "Nächste Periode"),
+                dateLabel: windowLabel(for: periodWindow, relativeTo: referenceDate),
+                daysUntil: daysUntilPeriod,
+                type: .period,
+                isPowerWindow: false
+            ))
+        }
+
+        let powerWindowActive = calculator.isPowerWindow(cycleDay: currentDay, cycleLength: cycleLength)
+        if powerWindowActive {
+            events.append(CycleEvent(
+                title: String(localized: "insight.event.power", defaultValue: "Power Fenster"),
+                dateLabel: String(localized: "insight.event.active", defaultValue: "Jetzt aktiv"),
+                daysUntil: 0,
+                type: .powerWindow,
+                isPowerWindow: true
+            ))
+        } else if let ovulationWindow = calculator.nextOvulationWindow(
+            settings: settings,
+            records: records,
+            referenceDate: referenceDate
+        ) {
+            let powerWindowStart = Calendar.current.date(
+                byAdding: .day,
+                value: -4,
+                to: ovulationWindow.centerDate
+            ) ?? ovulationWindow.centerDate
+            let daysUntilPowerWindow = max(
+                0,
+                Calendar.current.dateComponents(
+                    [.day],
+                    from: Calendar.current.startOfDay(for: referenceDate),
+                    to: Calendar.current.startOfDay(for: powerWindowStart)
+                ).day ?? 0
+            )
+
+            if daysUntilPowerWindow <= 7 {
+                events.append(CycleEvent(
+                    title: String(localized: "insight.event.power", defaultValue: "Power Fenster"),
+                    dateLabel: daysUntilPowerWindow == 0
+                        ? String(localized: "insight.event.active", defaultValue: "Jetzt aktiv")
+                        : relativeLabel(daysUntil: daysUntilPowerWindow),
+                    daysUntil: daysUntilPowerWindow,
+                    type: .powerWindow,
+                    isPowerWindow: true
+                ))
+            }
+        }
+        
+        return events.sorted { $0.daysUntil < $1.daysUntil }
+    }
+    
+    private func makeRecommendation(phase: CyclePhase, workouts: [WorkoutEntry]) -> Recommendation {
+        // Simple logic first, can be enhanced with workout data later
+        switch phase {
+        case .menstruation:
+            return Recommendation(
+                title: String(localized: "insight.rec.rest.title", defaultValue: "Fokus: Mobilität"),
+                subtitle: String(localized: "insight.rec.rest.subtitle", defaultValue: "Yoga oder leichtes Spazieren hilft gegen Krämpfe."),
+                icon: "figure.mind.and.body",
+                type: .activeRecovery
+            )
+        case .follicular:
+             return Recommendation(
+                title: String(localized: "insight.rec.build.title", defaultValue: "Fokus: Volumen"),
+                subtitle: String(localized: "insight.rec.build.subtitle", defaultValue: "Erhöhe Sätze und Wiederholungen. Dein Körper regeneriert schnell."),
+                icon: "dumbbell.fill",
+                type: .trainHard
+            )
+        case .ovulation:
+            return Recommendation(
+                title: String(localized: "insight.rec.peak.title", defaultValue: "Go Heavy"),
+                subtitle: String(localized: "insight.rec.peak.subtitle", defaultValue: "Versuche heute einen PR. Deine Maximalkraft ist am höchsten."),
+                icon: "trophy.fill",
+                type: .trainHard
+            )
+        case .luteal:
+            return Recommendation(
+                title: String(localized: "insight.rec.maintain.title", defaultValue: "Technik & Deload"),
+                subtitle: String(localized: "insight.rec.maintain.subtitle", defaultValue: "Behalte Gewichte bei, aber reduziere das Volumen."),
+                icon: "figure.flexibility",
+                type: .rest // meaning "take it easier"
+            )
+        }
+    }
+
+    // MARK: - Mesozyklus Blocks
+
+    private func makeMesoBlocks(cycleDay: Int, cycleLength: Int, periodDuration: Int) -> [MesoBlock] {
+        let ovulationStart = calculator.predictedOvulationDay(for: cycleLength)
+        let ovulationEnd = min(cycleLength, ovulationStart + 2)
+
+        let ranges: [(phase: CyclePhase, start: Int, end: Int)] = [
+            (.menstruation, 1, periodDuration),
+            (.follicular, periodDuration + 1, max(periodDuration + 1, ovulationStart - 1)),
+            (.ovulation, ovulationStart, ovulationEnd),
+            (.luteal, ovulationEnd + 1, cycleLength),
         ]
 
-        upcomingDays = Array(
-            calculator.forecast(
-                settings: settings,
-                cycleLength: adaptiveLength,
-                periodDuration: periodDuration,
-                days: 7
+        return ranges.enumerated().compactMap { index, item in
+            guard item.start <= item.end, item.end <= cycleLength else { return nil }
+            return MesoBlock(
+                blockNumber: index + 1,
+                phase: item.phase,
+                focusLabel: mesoFocusLabel(for: item.phase),
+                trainingDirective: mesoTrainingDirective(for: item.phase),
+                cycleDayStart: item.start,
+                cycleDayEnd: item.end,
+                isCurrentBlock: cycleDay >= item.start && cycleDay <= item.end
             )
-        )
+        }
     }
 
-    func phaseDetail(for phase: CyclePhase) -> WorkoutPhaseDetail? {
-        workoutPhaseDetails[phase]
+    private func mesoFocusLabel(for phase: CyclePhase) -> String {
+        switch phase {
+        case .menstruation:
+            return String(localized: "meso.focus.menstruation", defaultValue: "Deload")
+        case .follicular:
+            return String(localized: "meso.focus.follicular", defaultValue: "Aufbau")
+        case .ovulation:
+            return String(localized: "meso.focus.ovulation", defaultValue: "Peak")
+        case .luteal:
+            return String(localized: "meso.focus.luteal", defaultValue: "Erhalt")
+        }
     }
+
+    private func mesoTrainingDirective(for phase: CyclePhase) -> String {
+        switch phase {
+        case .menstruation:
+            return String(localized: "meso.directive.menstruation", defaultValue: "Mobility, aktive Erholung, kein Ego-Training.")
+        case .follicular:
+            return String(localized: "meso.directive.follicular", defaultValue: "Volumen und Intensität steigern, Hypertrophie-Fokus.")
+        case .ovulation:
+            return String(localized: "meso.directive.ovulation", defaultValue: "Maximalkraft, PRs anstreben, neue Gewichte testen.")
+        case .luteal:
+            return String(localized: "meso.directive.luteal", defaultValue: "Gewichte halten, Volumen reduzieren, Technik-Woche.")
+        }
+    }
+
+    // MARK: - Symptom Pattern Analysis
+
+    /// Returns detected symptom patterns and the total number of cycles with symptom data.
+    private func computeSymptomPatterns(
+        entries: [CycleEntry],
+        records: [CycleRecord]
+    ) -> ([SymptomPattern], Int) {
+        let realRecords = records
+            .filter { !$0.isSeed }
+            .sorted { $0.startDate < $1.startDate }
+        guard realRecords.count >= 3 else { return ([], realRecords.count) }
+
+        let calendar = Calendar.current
+
+        // Build cycle date ranges: [cycleStart, nextCycleStart)
+        var cycleRanges: [(start: Date, end: Date)] = []
+        for i in 0..<realRecords.count {
+            let start = calendar.startOfDay(for: realRecords[i].startDate)
+            let end: Date
+            if i + 1 < realRecords.count {
+                end = calendar.startOfDay(for: realRecords[i + 1].startDate)
+            } else {
+                end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)) ?? .now
+            }
+            cycleRanges.append((start, end))
+        }
+
+        // For each cycle index, collect list of (symptom, cycleDay) seen in that cycle
+        var cycleSymptomDays: [[(Symptom, Int)]] = Array(repeating: [], count: cycleRanges.count)
+
+        for entry in entries where !entry.symptoms.isEmpty {
+            let entryDay = calendar.startOfDay(for: entry.date)
+            guard let idx = cycleRanges.firstIndex(where: { $0.start <= entryDay && entryDay < $0.end }) else { continue }
+            let day = max(1, calendar.dateComponents([.day], from: cycleRanges[idx].start, to: entryDay).day! + 1)
+            for symptom in entry.symptoms {
+                cycleSymptomDays[idx].append((symptom, day))
+            }
+        }
+
+        let totalCycles = cycleSymptomDays.filter { !$0.isEmpty }.count
+        guard totalCycles >= 3 else { return ([], totalCycles) }
+
+        var patterns: [SymptomPattern] = []
+
+        for symptom in Symptom.allCases {
+            // Days per cycle where this symptom appeared
+            let daysByCycle: [[Int]] = cycleRanges.indices.compactMap { idx in
+                let days = cycleSymptomDays[idx].filter { $0.0 == symptom }.map { $0.1 }
+                return days.isEmpty ? nil : days
+            }
+            guard daysByCycle.count >= 3 else { continue }
+
+            let allDays = daysByCycle.flatMap { $0 }
+            let minDay = allDays.min() ?? 1
+            let maxDay = allDays.max() ?? 28
+
+            // Slide a 3-day window and find the best fit
+            var bestStart = minDay
+            var bestCount = 0
+            for windowStart in minDay...maxDay {
+                let windowEnd = windowStart + 2
+                let count = daysByCycle.filter { $0.contains { $0 >= windowStart && $0 <= windowEnd } }.count
+                if count > bestCount {
+                    bestCount = count
+                    bestStart = windowStart
+                }
+            }
+
+            let frequency = Double(bestCount) / Double(totalCycles)
+            guard frequency >= 0.60 else { continue }
+
+            patterns.append(SymptomPattern(
+                symptom: symptom,
+                peakWindowStart: bestStart,
+                peakWindowEnd: bestStart + 2,
+                frequency: frequency,
+                matchingCycles: bestCount,
+                totalCycles: totalCycles
+            ))
+        }
+
+        return (patterns.sorted { $0.frequency > $1.frequency }, totalCycles)
+    }
+
+    // MARK: - Helpers
 
     private func averageCycleLength(from records: [CycleRecord]) -> Int? {
         let lengths = records
             .filter { $0.source != "seed" }
             .compactMap(\.calculatedLength)
             .filter { (21...45).contains($0) }
-        guard !lengths.isEmpty else {
-            return nil
-        }
+        guard !lengths.isEmpty else { return nil }
         return Int(round(Double(lengths.reduce(0, +)) / Double(lengths.count)))
     }
 
-    private func makeWorkoutPhasePoints(from workouts: [WorkoutEntry], phaseMap: [UUID: CyclePhase]) -> [WorkoutPhasePoint] {
-        let topWorkoutIDs = topWorkoutIDs(from: workouts)
+    private func windowLabel(
+        for window: CycleCalculator.PredictionWindow,
+        relativeTo referenceDate: Date
+    ) -> String {
+        let calendar = Calendar.current
+        let rangeLabel: String
 
-        return CyclePhase.allCases.map { phase in
-            let phaseWorkouts = workouts.filter { phaseMap[$0.id] == phase }
-            let averageDurationMinutes = averageValue(for: phaseWorkouts.map { $0.durationSeconds / 60 }) ?? 0
-            let averageEnergyKcal = averageValue(for: phaseWorkouts.compactMap(\.activeEnergyKcal))
-            let averageHeartRate = averageValue(for: phaseWorkouts.compactMap(\.avgHeartRate))
-            let topSessions = phaseWorkouts.filter { topWorkoutIDs.contains($0.id) }.count
-
-            return WorkoutPhasePoint(
-                phase: phase,
-                workouts: phaseWorkouts.count,
-                averageDurationMinutes: averageDurationMinutes,
-                averageEnergyKcal: averageEnergyKcal,
-                averageHeartRate: averageHeartRate,
-                topSessions: topSessions
-            )
+        if calendar.isDate(window.earliestDate, inSameDayAs: window.latestDate) {
+            rangeLabel = window.centerDate.formatted(.dateTime.day().month(.abbreviated))
+        } else {
+            rangeLabel = "\(window.earliestDate.formatted(.dateTime.day().month(.abbreviated)))-\(window.latestDate.formatted(.dateTime.day().month(.abbreviated)))"
         }
+
+        let daysUntil = max(
+            0,
+            calendar.dateComponents(
+                [.day],
+                from: calendar.startOfDay(for: referenceDate),
+                to: window.centerDate
+            ).day ?? 0
+        )
+
+        guard daysUntil > 0 else {
+            return rangeLabel
+        }
+
+        return "\(rangeLabel) | \(relativeLabel(daysUntil: daysUntil))"
     }
 
-    private func strongestPhase(from points: [WorkoutPhasePoint]) -> CyclePhase? {
-        points
-            .filter { $0.workouts > 0 }
-            .max { lhs, rhs in
-                if lhs.topSessions != rhs.topSessions {
-                    return lhs.topSessions < rhs.topSessions
-                }
-                if (lhs.averageEnergyKcal ?? 0) != (rhs.averageEnergyKcal ?? 0) {
-                    return (lhs.averageEnergyKcal ?? 0) < (rhs.averageEnergyKcal ?? 0)
-                }
-                return lhs.averageDurationMinutes < rhs.averageDurationMinutes
-            }?
-            .phase
-    }
-
-    private func makeWorkoutInsights(from points: [WorkoutPhasePoint], workouts: [WorkoutEntry]) -> [WorkoutInsight] {
-        guard !workouts.isEmpty else {
-            return []
-        }
-
-        let trackedPoints = points.filter { $0.workouts > 0 }
-        guard !trackedPoints.isEmpty else {
-            return []
-        }
-
-        var insights: [WorkoutInsight] = []
-        let overallDuration = averageValue(for: workouts.map { $0.durationSeconds / 60 })
-        let overallEnergy = averageValue(for: workouts.compactMap(\.activeEnergyKcal))
-        let overallHeartRate = averageValue(for: workouts.compactMap(\.avgHeartRate))
-        let totalTopSessions = trackedPoints.reduce(0) { $0 + $1.topSessions }
-
-        if totalTopSessions >= 3,
-           let peakPhase = trackedPoints.max(by: { $0.topSessions < $1.topSessions }),
-           peakPhase.topSessions >= 2 {
-            let body = String(
-                format: String(localized: "insights.workoutInsightPeakBody"),
-                locale: .current,
-                peakPhase.topSessions,
-                totalTopSessions,
-                peakPhase.phase.localizedName
-            )
-            insights.append(
-                WorkoutInsight(
-                    title: String(localized: "insights.workoutInsightPeakTitle"),
-                    message: body,
-                    phase: peakPhase.phase
-                )
-            )
-        }
-
-        if let overallEnergy,
-           overallEnergy > 0,
-           let energeticPhase = trackedPoints.max(by: { ($0.averageEnergyKcal ?? 0) < ($1.averageEnergyKcal ?? 0) }),
-           let peakEnergy = energeticPhase.averageEnergyKcal {
-            let percentDelta = ((peakEnergy - overallEnergy) / overallEnergy) * 100
-            if percentDelta >= 12 {
-                let body = String(
-                    format: String(localized: "insights.workoutInsightEnergyBody"),
-                    locale: .current,
-                    energeticPhase.phase.localizedName,
-                    percentDelta
-                )
-                insights.append(
-                    WorkoutInsight(
-                        title: String(localized: "insights.workoutInsightEnergyTitle"),
-                        message: body,
-                        phase: energeticPhase.phase
-                    )
-                )
-            }
-        }
-
-        if let overallHeartRate,
-           let highestHeartRatePhase = trackedPoints.max(by: { ($0.averageHeartRate ?? 0) < ($1.averageHeartRate ?? 0) }),
-           let peakHeartRate = highestHeartRatePhase.averageHeartRate {
-            let delta = peakHeartRate - overallHeartRate
-            if delta >= 3 {
-                let body = String(
-                    format: String(localized: "insights.workoutInsightHeartRateBody"),
-                    locale: .current,
-                    delta,
-                    highestHeartRatePhase.phase.localizedName
-                )
-                insights.append(
-                    WorkoutInsight(
-                        title: String(localized: "insights.workoutInsightHeartRateTitle"),
-                        message: body,
-                        phase: highestHeartRatePhase.phase
-                    )
-                )
-            }
-        }
-
-        if let overallDuration,
-           overallDuration > 0,
-           let menstruationPoint = trackedPoints.first(where: { $0.phase == .menstruation }) {
-            let percentDelta = ((menstruationPoint.averageDurationMinutes - overallDuration) / overallDuration) * 100
-            if percentDelta <= -10 {
-                let body = String(
-                    format: String(localized: "insights.workoutInsightDurationShorterBody"),
-                    locale: .current,
-                    menstruationPoint.phase.localizedName,
-                    abs(percentDelta)
-                )
-                insights.append(
-                    WorkoutInsight(
-                        title: String(localized: "insights.workoutInsightDurationShorterTitle"),
-                        message: body,
-                        phase: menstruationPoint.phase
-                    )
-                )
-            } else if percentDelta >= 10 {
-                let body = String(
-                    format: String(localized: "insights.workoutInsightDurationLongerBody"),
-                    locale: .current,
-                    menstruationPoint.phase.localizedName,
-                    percentDelta
-                )
-                insights.append(
-                    WorkoutInsight(
-                        title: String(localized: "insights.workoutInsightDurationLongerTitle"),
-                        message: body,
-                        phase: menstruationPoint.phase
-                    )
-                )
-            }
-        }
-
-        return Array(insights.prefix(4))
-    }
-
-    private func makeCycleHistoryPoints(from records: [CycleRecord]) -> [CycleHistoryPoint] {
-        let lengths = records
-            .filter { $0.source != "seed" }
-            .sorted { $0.startDate < $1.startDate }
-            .compactMap(\.calculatedLength)
-            .filter { (21...45).contains($0) }
-            .suffix(12)
-            .enumerated()
-
-        return lengths.map { item in
-            CycleHistoryPoint(label: "\(item.offset + 1)", length: item.element)
-        }
-    }
-
-    private func makeWorkoutPhaseDetails(
-        from workouts: [WorkoutEntry],
-        points: [WorkoutPhasePoint],
-        insights: [WorkoutInsight],
-        cycleLength: Int,
-        periodDuration: Int,
-        phaseMap: [UUID: CyclePhase]
-    ) -> [CyclePhase: WorkoutPhaseDetail] {
-        let overallDuration = averageValue(for: workouts.map { $0.durationSeconds / 60 })
-        let overallEnergy = averageValue(for: workouts.compactMap(\.activeEnergyKcal))
-        let overallHeartRate = averageValue(for: workouts.compactMap(\.avgHeartRate))
-        let phaseRanges = phaseRanges(cycleLength: cycleLength, periodDuration: periodDuration)
-        let phasePoints = Dictionary(uniqueKeysWithValues: points.map { ($0.phase, $0) })
-
-        return Dictionary(uniqueKeysWithValues: CyclePhase.allCases.map { phase in
-            let phaseWorkouts = workouts.filter { phaseMap[$0.id] == phase }
-            let point = phasePoints[phase]
-            let averageDuration = phaseWorkouts.isEmpty ? nil : point?.averageDurationMinutes
-            let averageEnergy = point?.averageEnergyKcal
-            let averageHeartRate = point?.averageHeartRate
-            let longestSessionMinutes = phaseWorkouts.map { $0.durationSeconds / 60 }.max()
-            let workoutSharePercent = workouts.isEmpty
-                ? 0
-                : (Double(phaseWorkouts.count) / Double(workouts.count)) * 100
-            let relatedInsights = insights.filter { $0.phase == phase }
-
-            return (
-                phase,
-                WorkoutPhaseDetail(
-                    phase: phase,
-                    rangeLabel: phaseRangeLabel(for: phase, using: phaseRanges),
-                    phaseDurationDays: phaseRanges[phase]?.count ?? 0,
-                    workouts: phaseWorkouts.count,
-                    workoutSharePercent: workoutSharePercent,
-                    averageDurationMinutes: averageDuration,
-                    averageEnergyKcal: averageEnergy,
-                    averageHeartRate: averageHeartRate,
-                    topSessions: point?.topSessions ?? 0,
-                    longestSessionMinutes: longestSessionMinutes,
-                    mostCommonWorkoutType: mostCommonWorkoutType(from: phaseWorkouts),
-                    durationDeltaPercent: deltaPercent(current: averageDuration, baseline: overallDuration),
-                    energyDeltaPercent: deltaPercent(current: averageEnergy, baseline: overallEnergy),
-                    heartRateDelta: deltaValue(current: averageHeartRate, baseline: overallHeartRate),
-                    relatedInsights: relatedInsights
-                )
-            )
-        })
-    }
-
-    private func topWorkoutIDs(from workouts: [WorkoutEntry]) -> Set<UUID> {
-        guard workouts.count >= 4 else {
-            return []
-        }
-
-        let scoredWorkouts = workouts.map { workout in
-            let durationComponent = workout.durationSeconds / 60
-            let energyComponent = workout.activeEnergyKcal ?? (durationComponent * 8)
-            let heartRateComponent = workout.avgHeartRate ?? 0
-            let score = energyComponent + (durationComponent * 3) + (heartRateComponent * 0.5)
-            return (id: workout.id, score: score)
-        }
-
-        let topCount = min(scoredWorkouts.count, max(3, Int(ceil(Double(scoredWorkouts.count) * 0.25))))
-        return Set(scoredWorkouts.sorted(by: { $0.score > $1.score }).prefix(topCount).map(\.id))
-    }
-
-    private func phaseRanges(cycleLength: Int, periodDuration: Int) -> [CyclePhase: [Int]] {
-        var grouped: [CyclePhase: [Int]] = [:]
-
-        for day in 1...cycleLength {
-            let phase = calculator.phase(
-                cycleDay: day,
-                periodDuration: periodDuration,
-                cycleLength: cycleLength
-            )
-            grouped[phase, default: []].append(day)
-        }
-
-        return grouped
-    }
-
-    private func phaseRangeLabel(for phase: CyclePhase, using ranges: [CyclePhase: [Int]]) -> String {
-        guard let range = ranges[phase], let first = range.first, let last = range.last else {
-            return "T-"
-        }
-
-        if first == last {
-            return "T\(first)"
-        }
-
-        return "T\(first)-T\(last)"
-    }
-
-    private func mostCommonWorkoutType(from workouts: [WorkoutEntry]) -> String? {
-        let normalized = workouts.compactMap { workout -> String? in
-            let trimmed = workout.workoutType.trimmingCharacters(in: .whitespacesAndNewlines)
-            return trimmed.isEmpty ? nil : trimmed
-        }
-
-        guard normalized.isEmpty == false else {
-            return nil
-        }
-
-        let counts = Dictionary(grouping: normalized, by: { $0 }).mapValues(\.count)
-        return counts.max { lhs, rhs in
-            if lhs.value != rhs.value {
-                return lhs.value < rhs.value
-            }
-            return lhs.key.localizedCaseInsensitiveCompare(rhs.key) == .orderedDescending
-        }?.key
-    }
-
-    private func deltaPercent(current: Double?, baseline: Double?) -> Double? {
-        guard let current, let baseline, baseline > 0 else {
-            return nil
-        }
-        return ((current - baseline) / baseline) * 100
-    }
-
-    private func deltaValue(current: Double?, baseline: Double?) -> Double? {
-        guard let current, let baseline else {
-            return nil
-        }
-        return current - baseline
-    }
-
-    private func averageValue(for values: [Double]) -> Double? {
-        guard !values.isEmpty else {
-            return nil
-        }
-        return values.reduce(0, +) / Double(values.count)
+    private func relativeLabel(daysUntil: Int) -> String {
+        "in \(daysUntil) Tagen"
     }
 }

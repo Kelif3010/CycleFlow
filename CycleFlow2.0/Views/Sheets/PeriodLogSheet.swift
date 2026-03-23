@@ -4,56 +4,126 @@ struct PeriodLogSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     let makeDraft: () -> PeriodLogDraft
-    let onSave: @MainActor (PeriodLogDraft) async -> Void
+    let onSave: @MainActor (PeriodLogDraft) async throws -> Void
+    let suggestedSymptoms: Set<Symptom>
 
     @State private var draft = PeriodLogDraft()
     @State private var isSaving = false
 
     private let symptomColumns = [
-        GridItem(.adaptive(minimum: 112), spacing: 10),
+        GridItem(.adaptive(minimum: 100), spacing: 8),
     ]
 
+    init(
+        suggestedSymptoms: Set<Symptom> = [],
+        makeDraft: @escaping () -> PeriodLogDraft,
+        onSave: @escaping @MainActor (PeriodLogDraft) async throws -> Void
+    ) {
+        self.suggestedSymptoms = suggestedSymptoms
+        self.makeDraft = makeDraft
+        self.onSave = onSave
+    }
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    DatePicker(
-                        String(localized: "sheet.log.date"),
-                        selection: $draft.date,
-                        in: ...Date(),
-                        displayedComponents: .date
-                    )
-                    .datePickerStyle(.graphical)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-
-                    section(String(localized: "sheet.log.flow")) {
-                        FlowIntensitySelector(selection: $draft.flow)
-                    }
-
-                    section(String(localized: "sheet.log.symptoms")) {
-                        LazyVGrid(columns: symptomColumns, spacing: 10) {
-                            ForEach(Symptom.allCases) { symptom in
-                                ToggleChip(
-                                    title: symptom.localizedName,
-                                    isSelected: draft.symptoms.contains(symptom)
+        SheetContainer(
+            title: String(localized: "sheet.log.title", defaultValue: "Zyklus loggen"),
+            actionButtonTitle: String(localized: "sheet.log.save", defaultValue: "Speichern"),
+            isActionDisabled: isSaving,
+            onAction: {
+                isSaving = true
+                defer { isSaving = false }
+                try await onSave(draft)
+                dismiss()
+            },
+            onCancel: {
+                dismiss()
+            }
+        ) {
+            // 1. Date & Flow (Core Data)
+            PremiumSection {
+                DatePicker(
+                    String(localized: "sheet.log.date"),
+                    selection: $draft.date,
+                    in: ...Date(),
+                    displayedComponents: .date
+                )
+                .datePickerStyle(.compact)
+                
+                Divider()
+                
+                VStack(alignment: .leading, spacing: 12) {
+                    Label(String(localized: "sheet.log.flow"), systemImage: "drop.fill")
+                        .font(.headline)
+                        .foregroundStyle(.red)
+                    
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(FlowIntensity.allCases) { intensity in
+                                SelectionChip(
+                                    title: intensity.localizedName,
+                                    isSelected: draft.flow == intensity,
+                                    color: .red
                                 ) {
-                                    if draft.symptoms.contains(symptom) {
-                                        draft.symptoms.remove(symptom)
-                                    } else {
-                                        draft.symptoms.insert(symptom)
-                                    }
+                                    draft.flow = intensity
                                 }
                             }
                         }
                     }
+                }
+            }
 
-                    section(String(localized: "sheet.log.mood")) {
+            // 2. Symptoms
+            PremiumSection(String(localized: "sheet.log.symptoms")) {
+                if suggestedSymptoms.isEmpty == false {
+                    Label(
+                        String(localized: "sheet.log.symptoms.suggested", defaultValue: "Oft bei dir"),
+                        systemImage: "sparkle"
+                    )
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.purple.opacity(0.7))
+                }
+                LazyVGrid(columns: symptomColumns, spacing: 8) {
+                    ForEach(Symptom.allCases) { symptom in
+                        ZStack(alignment: .topTrailing) {
+                            SelectionChip(
+                                title: symptom.localizedName,
+                                isSelected: draft.symptoms.contains(symptom),
+                                color: .purple
+                            ) {
+                                if draft.symptoms.contains(symptom) {
+                                    draft.symptoms.remove(symptom)
+                                } else {
+                                    draft.symptoms.insert(symptom)
+                                }
+                            }
+
+                            if suggestedSymptoms.contains(symptom) && draft.symptoms.contains(symptom) == false {
+                                Circle()
+                                    .fill(Color.purple)
+                                    .frame(width: 8, height: 8)
+                                    .offset(x: 2, y: -2)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Mood & Energy
+            PremiumSection {
+                VStack(spacing: 20) {
+                    // Mood
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(String(localized: "sheet.log.mood"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 10) {
+                            HStack(spacing: 8) {
                                 ForEach(Mood.allCases) { mood in
-                                    ToggleChip(
+                                    SelectionChip(
                                         title: mood.localizedName,
-                                        isSelected: draft.mood == mood
+                                        isSelected: draft.mood == mood,
+                                        color: .blue
                                     ) {
                                         draft.mood = draft.mood == mood ? nil : mood
                                     }
@@ -61,109 +131,40 @@ struct PeriodLogSheet: View {
                             }
                         }
                     }
-
-                    section(String(localized: "sheet.log.energy")) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Slider(value: Binding(
-                                get: { Double(draft.energyLevel) },
-                                set: { draft.energyLevel = Int($0.rounded()) }
-                            ), in: 1...5, step: 1)
+                    
+                    Divider()
+                    
+                    // Energy
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Label(String(localized: "sheet.log.energy"), systemImage: "bolt.fill")
+                            Spacer()
                             Text("\(draft.energyLevel)")
                                 .font(.headline)
+                                .foregroundStyle(.orange)
                         }
-                    }
-
-                    section(String(localized: "sheet.log.notes")) {
-                        TextField(
-                            String(localized: "sheet.log.notesPlaceholder"),
-                            text: $draft.notes,
-                            axis: .vertical
-                        )
-                        .textFieldStyle(.plain)
-                        .frame(minHeight: 120, alignment: .topLeading)
+                        
+                        Slider(value: Binding(
+                            get: { Double(draft.energyLevel) },
+                            set: { draft.energyLevel = Int($0.rounded()) }
+                        ), in: 1...5, step: 1)
+                        .tint(.orange)
                     }
                 }
-                .padding(20)
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle(String(localized: "sheet.log.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "sheet.log.cancel")) {
-                        dismiss()
-                    }
-                }
 
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "sheet.log.save")) {
-                        Task {
-                            isSaving = true
-                            await onSave(draft)
-                            isSaving = false
-                            dismiss()
-                        }
-                    }
-                    .disabled(isSaving)
-                }
+            // 4. Notes
+            PremiumSection(String(localized: "sheet.log.notes")) {
+                TextField(
+                    String(localized: "sheet.log.notesPlaceholder"),
+                    text: $draft.notes,
+                    axis: .vertical
+                )
+                .lineLimit(3...6)
             }
         }
         .onAppear {
             draft = makeDraft()
         }
-    }
-
-    @ViewBuilder
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(.headline)
-            content()
-                .padding(18)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        }
-    }
-}
-
-private struct FlowIntensitySelector: View {
-    @Binding var selection: FlowIntensity
-
-    var body: some View {
-        VStack(spacing: 10) {
-            ForEach(FlowIntensity.allCases) { intensity in
-                Button {
-                    selection = intensity
-                } label: {
-                    HStack {
-                        Text(intensity.localizedName)
-                        Spacer()
-                        if selection == intensity {
-                            Image(systemName: "checkmark.circle.fill")
-                        }
-                    }
-                    .padding(14)
-                    .background(selection == intensity ? CyclePhase.menstruation.secondaryColor : Color.white.opacity(0.0001), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-}
-
-private struct ToggleChip: View {
-    let title: String
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.subheadline.weight(.medium))
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 12)
-                .background(isSelected ? Color.primary.opacity(0.12) : Color.white.opacity(0.0001), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
     }
 }

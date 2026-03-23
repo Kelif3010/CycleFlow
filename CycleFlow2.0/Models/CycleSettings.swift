@@ -6,7 +6,7 @@ final class CycleSettings {
     var id: UUID = UUID()
     var calculationModeRaw: String = CycleCalculationMode.automatic.rawValue
     var todaySectionOrderRaw: [String] = TodaySection.defaultOrder.map(\.rawValue)
-    var hiddenTodaySectionIDsRaw: [String] = []
+    var hiddenTodaySectionIDsRaw: [String] = TodaySection.defaultHidden.map(\.rawValue)
     var manualCycleLength: Int? = nil
     var manualPeriodDuration: Int? = nil
     var lastPeriodStartDate: Date = Calendar.current.date(
@@ -17,19 +17,21 @@ final class CycleSettings {
     var onboardingCompleted: Bool = false
     var healthKitSyncEnabled: Bool = false
     var notificationsEnabled: Bool = false
+    var trainingGoalRaw: String = TrainingGoal.generalFitness.rawValue
     var createdAt: Date = Date()
 
     init(
         id: UUID = UUID(),
         calculationModeRaw: String = CycleCalculationMode.automatic.rawValue,
         todaySectionOrderRaw: [String] = TodaySection.defaultOrder.map(\.rawValue),
-        hiddenTodaySectionIDsRaw: [String] = [],
+        hiddenTodaySectionIDsRaw: [String] = TodaySection.defaultHidden.map(\.rawValue),
         manualCycleLength: Int? = nil,
         manualPeriodDuration: Int? = nil,
         lastPeriodStartDate: Date = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date(),
         onboardingCompleted: Bool = false,
         healthKitSyncEnabled: Bool = false,
         notificationsEnabled: Bool = false,
+        trainingGoalRaw: String = TrainingGoal.generalFitness.rawValue,
         createdAt: Date = Date()
     ) {
         self.id = id
@@ -42,12 +44,18 @@ final class CycleSettings {
         self.onboardingCompleted = onboardingCompleted
         self.healthKitSyncEnabled = healthKitSyncEnabled
         self.notificationsEnabled = notificationsEnabled
+        self.trainingGoalRaw = trainingGoalRaw
         self.createdAt = createdAt
     }
 
     var calculationMode: CycleCalculationMode {
         get { CycleCalculationMode(rawValue: calculationModeRaw) ?? .automatic }
         set { calculationModeRaw = newValue.rawValue }
+    }
+
+    var trainingGoal: TrainingGoal {
+        get { TrainingGoal(rawValue: trainingGoalRaw) ?? .generalFitness }
+        set { trainingGoalRaw = newValue.rawValue }
     }
 
     var todaySectionOrder: [TodaySection] {
@@ -89,5 +97,35 @@ final class CycleSettings {
         }
 
         hiddenTodaySections = hiddenSections
+    }
+
+    var dataIntegritySignature: String {
+        [
+            id.uuidString,
+            "\(createdAt.timeIntervalSinceReferenceDate)",
+            calculationModeRaw,
+            "\(manualCycleLength ?? 0)",
+            "\(manualPeriodDuration ?? 0)",
+            "\(Calendar.current.startOfDay(for: lastPeriodStartDate).timeIntervalSinceReferenceDate)",
+            onboardingCompleted ? "1" : "0",
+            healthKitSyncEnabled ? "1" : "0",
+            notificationsEnabled ? "1" : "0",
+            trainingGoalRaw,
+            todaySectionOrderRaw.joined(separator: ","),
+            hiddenTodaySectionIDsRaw.joined(separator: ","),
+        ].joined(separator: "|")
+    }
+
+    static func active(in settings: [CycleSettings]) -> CycleSettings? {
+        let completedSettings = settings.filter(\.onboardingCompleted)
+        let candidates = completedSettings.isEmpty ? settings : completedSettings
+
+        return candidates.max { lhs, rhs in
+            if lhs.createdAt != rhs.createdAt {
+                return lhs.createdAt < rhs.createdAt
+            }
+
+            return lhs.id.uuidString < rhs.id.uuidString
+        }
     }
 }

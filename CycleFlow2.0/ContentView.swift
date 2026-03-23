@@ -12,7 +12,7 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if let settings = settingsList.first {
+            if let settings = activeSettings {
                 if settings.onboardingCompleted {
                     CycleFlowRootView(
                         appViewModel: appViewModel,
@@ -31,13 +31,42 @@ struct ContentView: View {
                 BootstrapSplashView()
             }
         }
-        .task(id: "\(settingsList.count)-\(records.count)") {
-            appViewModel.bootstrapIfNeeded(
-                settings: settingsList,
-                records: records,
-                modelContext: modelContext
+        .task(id: bootstrapRefreshKey) {
+            PredictionDebug.counter("ContentView.bootstrap.task")
+            PredictionDebug.event(
+                "bootstrap.task.triggered",
+                metadata: [
+                    "settingsCount": "\(settingsList.count)",
+                    "recordCount": "\(records.count)",
+                    "entryCount": "\(entries.count)",
+                ],
+                logger: PredictionLog.lifecycle
             )
+
+            PredictionDebug.measure("ContentView.bootstrap.task.run") {
+                appViewModel.bootstrapIfNeeded(
+                    settings: settingsList,
+                    records: records,
+                    modelContext: modelContext
+                )
+            }
         }
+        .onAppear {
+            PredictionDebug.counter("ContentView.appear")
+            AnalyticsService.shared.trackAppOpened()
+        }
+        .predictionDebugRenderProbe("ContentView")
+    }
+
+    private var activeSettings: CycleSettings? {
+        CycleSettings.active(in: settingsList)
+    }
+
+    private var bootstrapRefreshKey: String {
+        [
+            settingsList.map(\.dataIntegritySignature).sorted().joined(separator: "||"),
+            records.map(\.predictionStateSignature).sorted().joined(separator: "||"),
+        ].joined(separator: "::")
     }
 }
 
@@ -63,5 +92,8 @@ private struct BootstrapSplashView: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: [CycleEntry.self, CycleSettings.self, CycleRecord.self, WorkoutEntry.self], inMemory: true)
+        .modelContainer(
+            for: [CycleEntry.self, CycleSettings.self, CycleRecord.self, WorkoutEntry.self, BodyMetric.self],
+            inMemory: true
+        )
 }

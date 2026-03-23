@@ -1,4 +1,5 @@
 .deriveddata/
+.deriveddata-*/
 DerivedData/
 
 # Xcode user-specific state

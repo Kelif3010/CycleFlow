@@ -2,6 +2,7 @@ import Foundation
 import HealthKit
 import Observation
 import SwiftData
+import WidgetKit
 
 @MainActor
 @Observable
@@ -38,6 +39,10 @@ final class HealthKitManager {
         let heartRateVariability: Double?
         let temperatureDeltaCelsius: Double?
         let isLutealTemperatureConfirmed: Bool
+        /// 30-day median — nil when fewer than 7 samples available
+        let baselineHRV: Double?
+        /// 30-day median — nil when fewer than 7 samples available
+        let baselineRHR: Double?
     }
 
     private let store = HKHealthStore()
@@ -51,12 +56,39 @@ final class HealthKitManager {
     private let heartRateVariabilityType = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN)
     private let heartRateType = HKQuantityType.quantityType(forIdentifier: .heartRate)
     private let activeEnergyType = HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)
+    private let bodyMassType = HKQuantityType.quantityType(forIdentifier: .bodyMass)
     private let workoutType = HKObjectType.workoutType()
 
+    /// Lightweight value passed to the enrichment sheet when a new HK workout is detected.
+    struct PendingWorkoutEnrichment: Identifiable {
+        let id: UUID            // HK workout UUID
+        let workoutType: String
+        let durationSeconds: Double
+        let activeEnergyKcal: Double?
+        let suggestedRPE: Int?  // from HK workoutEffortScore (iOS 17+), nil if unavailable
+        let date: Date
+    }
+
     var authorizationState: AuthorizationState = .unknown
+    private var workoutObserverQuery: HKObserverQuery?
+    var pendingWorkoutEnrichment: PendingWorkoutEnrichment? = nil
+    private let lastKnownWorkoutDateKey = "cycleflow.lastKnownWorkoutDate"
 
     var isAvailable: Bool {
         HKHealthStore.isHealthDataAvailable()
+    }
+
+    var canAttemptReadData: Bool {
+        guard isAvailable else {
+            return false
+        }
+
+        switch authorizationState {
+        case .authorized, .denied:
+            return true
+        case .unknown, .unavailable:
+            return false
+        }
     }
 
     func refreshAuthorizationState() {
@@ -78,45 +110,112 @@ final class HealthKitManager {
     }
 
     func requestAuthorizationIfNeeded() async {
-        refreshAuthorizationState()
-
-        guard authorizationState == .unknown else {
-            return
-        }
-
-        guard isAvailable, let menstrualFlowType else {
-            authorizationState = .unavailable
-            return
-        }
-
-        let readTypes = Set<HKObjectType>(
-            [
-                menstrualFlowType,
-                intermenstrualBleedingType,
-                cervicalMucusType,
-                sleepAnalysisType,
-                wristTemperatureType,
-                bodyTemperatureType,
-                restingHeartRateType,
-                heartRateVariabilityType,
-                activeEnergyType,
-                heartRateType,
-                workoutType,
-            ]
-            .compactMap { $0 }
-        )
-        let writeTypes: Set<HKSampleType> = [menstrualFlowType]
-
-        do {
-            try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
+        await PredictionDebug.measure("HealthKitManager.requestAuthorizationIfNeeded") {
             refreshAuthorizationState()
-        } catch {
-            authorizationState = .denied
+
+            guard authorizationState == .unknown else {
+                PredictionDebug.counter("HealthKitManager.requestAuthorizationIfNeeded.skipped")
+                return
+            }
+
+            guard isAvailable, let menstrualFlowType else {
+                authorizationState = .unavailable
+                PredictionDebug.event(
+                    "healthkit.authorization.unavailable",
+                    metadata: [:],
+                    logger: PredictionLog.health,
+                    level: .notice
+                )
+                return
+            }
+
+            let readTypes = Set<HKObjectType>(
+                [
+                    menstrualFlowType,
+                    intermenstrualBleedingType,
+                    cervicalMucusType,
+                    sleepAnalysisType,
+                    wristTemperatureType,
+                    bodyTemperatureType,
+                    restingHeartRateType,
+                    heartRateVariabilityType,
+                    activeEnergyType,
+                    heartRateType,
+                    bodyMassType,
+                    workoutType,
+                ]
+                .compactMap { $0 }
+            )
+            let writeTypes: Set<HKSampleType> = [menstrualFlowType]
+
+            do {
+                try await store.requestAuthorization(toShare: writeTypes, read: readTypes)
+                refreshAuthorizationState()
+                PredictionDebug.event(
+                    "healthkit.authorization.requested",
+                    metadata: [
+                        "state": authorizationStateLabel,
+                    ],
+                    logger: PredictionLog.health,
+                    level: .info
+                )
+            } catch {
+                authorizationState = .denied
+                PredictionDebug.event(
+                    "healthkit.authorization.failed",
+                    metadata: [:],
+                    logger: PredictionLog.health,
+                    level: .error
+                )
+            }
         }
     }
 
-    func writeMenstrualFlowIfNeeded(entry: CycleEntry, enabled: Bool) async {
+    /// Enables HealthKit background delivery and starts an HKObserverQuery for workouts.
+    /// Must be called each app launch (foreground and background) so the query is active.
+    func startBackgroundObservers() {
+        guard isAvailable else { return }
+
+        // Enable background delivery — persists across launches, safe to call repeatedly
+        store.enableBackgroundDelivery(for: workoutType, frequency: .immediate) { _, _ in }
+        if let bodyMassType {
+            store.enableBackgroundDelivery(for: bodyMassType, frequency: .hourly) { _, _ in }
+        }
+
+        // Stop any previous query before re-registering
+        if let existing = workoutObserverQuery {
+            store.stop(existing)
+            workoutObserverQuery = nil
+        }
+
+        // Observer query fires on background queue when HealthKit has new workout data
+        let query = HKObserverQuery(sampleType: workoutType, predicate: nil) { [weak self] _, completionHandler, error in
+            defer { completionHandler() }
+            guard let self, error == nil else { return }
+            // Trigger widget recalculation — no MainActor needed, WidgetKit is thread-safe
+            WidgetCenter.shared.reloadAllTimelines()
+            PredictionDebug.event(
+                "healthkit.backgroundObserver.workoutUpdate",
+                metadata: [:],
+                logger: PredictionLog.health
+            )
+            Task { @MainActor in
+                await self.checkForNewWorkout()
+            }
+        }
+        store.execute(query)
+        workoutObserverQuery = query
+
+        PredictionDebug.event(
+            "healthkit.backgroundObservers.started",
+            metadata: [:],
+            logger: PredictionLog.health
+        )
+    }
+
+    func writeMenstrualFlowIfNeeded(entry: CycleEntry, isNewCycleStart: Bool, enabled: Bool) async {
         guard enabled else {
+            PredictionDebug.counter("HealthKitManager.writeMenstrualFlowIfNeeded.skippedDisabled")
             return
         }
 
@@ -128,14 +227,38 @@ final class HealthKitManager {
             return
         }
 
+        let metadata: [String: Any] = [
+            HKMetadataKeyMenstrualCycleStart: isNewCycleStart,
+        ]
+
         let sample = HKCategorySample(
             type: menstrualFlowType,
             value: flow.healthKitValue,
             start: entry.date,
-            end: entry.date
+            end: entry.date,
+            metadata: metadata
         )
 
-        try? await store.save(sample)
+        do {
+            try await store.save(sample)
+            PredictionDebug.event(
+                "healthkit.write.menstrualFlow.completed",
+                metadata: [
+                    "date": entry.date.formatted(.dateTime.year().month().day()),
+                    "isNewCycleStart": isNewCycleStart ? "1" : "0",
+                ],
+                logger: PredictionLog.health
+            )
+        } catch {
+            PredictionDebug.event(
+                "healthkit.write.menstrualFlow.failed",
+                metadata: [
+                    "date": entry.date.formatted(.dateTime.year().month().day()),
+                ],
+                logger: PredictionLog.health,
+                level: .error
+            )
+        }
     }
 
     func prepareMenstrualFlowImport(existingEntries: [CycleEntry]) async -> ImportPreview? {
@@ -146,7 +269,7 @@ final class HealthKitManager {
 
         refreshAuthorizationState()
 
-        guard authorizationState == .authorized else {
+        guard canAttemptReadData else {
             return nil
         }
 
@@ -222,51 +345,78 @@ final class HealthKitManager {
         existingRecords: [CycleRecord],
         preview: ImportPreview
     ) -> Int {
-        guard preview.candidates.isEmpty == false else {
-            return 0
-        }
-
-        let calendar = Calendar.current
-        var existingEntriesByDate = PeriodTrackingReconciler.entriesByDay(existingEntries, calendar: calendar)
-
-        for candidate in preview.candidates {
-            if let existingEntry = existingEntriesByDate[candidate.date] {
-                if existingEntry.flow == nil {
-                    existingEntry.flow = candidate.flow
-                }
-
-                if candidate.details.isEmpty == false {
-                    existingEntry.notes = mergeImportedDetails(candidate.details, into: existingEntry.notes)
-                }
-
-                existingEntry.updatedAt = Date()
-                continue
+        PredictionDebug.measure(
+            "HealthKitManager.importMenstrualFlowEntries",
+            metadata: [
+                "candidates": "\(preview.candidates.count)",
+                "existingEntries": "\(existingEntries.count)",
+                "existingRecords": "\(existingRecords.count)",
+            ]
+        ) {
+            guard preview.candidates.isEmpty == false else {
+                return 0
             }
 
-            let entry = CycleEntry(date: candidate.date)
-            entry.flow = candidate.flow
-            entry.notes = candidate.details.isEmpty ? nil : candidate.details.joined(separator: " • ")
-            entry.createdAt = Date()
-            entry.updatedAt = Date()
-            modelContext.insert(entry)
-            existingEntriesByDate[candidate.date] = entry
+            let calendar = Calendar.current
+            var existingEntriesByDate = PeriodTrackingReconciler.entriesByDay(existingEntries, calendar: calendar)
+
+            for candidate in preview.candidates {
+                if let existingEntry = existingEntriesByDate[candidate.date] {
+                    if existingEntry.flow == nil {
+                        existingEntry.flow = candidate.flow
+                    }
+
+                    if candidate.details.isEmpty == false {
+                        existingEntry.notes = mergeImportedDetails(candidate.details, into: existingEntry.notes)
+                    }
+
+                    existingEntry.updatedAt = Date()
+                    continue
+                }
+
+                let entry = CycleEntry(date: candidate.date)
+                entry.flow = candidate.flow
+                entry.notes = candidate.details.isEmpty ? nil : candidate.details.joined(separator: " • ")
+                entry.createdAt = Date()
+                entry.updatedAt = Date()
+                modelContext.insert(entry)
+                existingEntriesByDate[candidate.date] = entry
+            }
+
+            importCycleRecords(
+                modelContext: modelContext,
+                existingEntries: existingEntries,
+                importedCandidates: preview.candidates,
+                existingRecords: existingRecords,
+                calendar: calendar
+            )
+
+            _ = PeriodTrackingReconciler().rebuildPredictionGroundTruth(
+                settings: settings,
+                modelContext: modelContext,
+                periodGapLimit: 2
+            )
+
+            try? modelContext.save()
+            let importedCount = preview.importableCount
+            PredictionDebug.event(
+                "import.completed",
+                metadata: [
+                    "source": "healthkit_menstrual_flow",
+                    "count": "\(importedCount)",
+                    "earliestDate": preview.earliestDate?.formatted(.dateTime.year().month().day()) ?? "-",
+                    "latestDate": preview.latestDate?.formatted(.dateTime.year().month().day()) ?? "-",
+                ],
+                logger: PredictionLog.health,
+                level: .info
+            )
+            PredictionDebug.snapshot(
+                source: "HealthKitManager.importMenstrualFlowEntries",
+                settings: settings,
+                records: currentRecords(from: modelContext) ?? existingRecords
+            )
+            return importedCount
         }
-
-        importCycleRecords(
-            modelContext: modelContext,
-            existingEntries: existingEntries,
-            importedCandidates: preview.candidates,
-            existingRecords: existingRecords,
-            calendar: calendar
-        )
-
-        if let latestPeriodStart = validatedLastPeriodStart(from: preview),
-           latestPeriodStart > calendar.startOfDay(for: settings.lastPeriodStartDate) {
-            settings.lastPeriodStartDate = latestPeriodStart
-        }
-
-        try? modelContext.save()
-        return preview.importableCount
     }
 
     func importWorkouts(
@@ -275,58 +425,196 @@ final class HealthKitManager {
         records: [CycleRecord],
         existingWorkouts: [WorkoutEntry]
     ) async -> Int {
-        refreshAuthorizationState()
+        await PredictionDebug.measure(
+            "HealthKitManager.importWorkouts",
+            metadata: [
+                "existingWorkouts": "\(existingWorkouts.count)",
+                "records": "\(records.count)",
+            ]
+        ) {
+            refreshAuthorizationState()
 
-        guard authorizationState == .authorized else {
-            return 0
-        }
-
-        let workouts = await fetchWorkouts()
-        guard workouts.isEmpty == false else {
-            return 0
-        }
-
-        let knownWorkoutIDs = Set(existingWorkouts.compactMap(\.healthKitUUID))
-        let calculator = CycleCalculator()
-        let cycleLength = calculator.effectiveCycleLength(settings: settings, records: records)
-        let periodDuration = calculator.effectivePeriodDuration(settings: settings, records: records)
-        var importedCount = 0
-
-        for workout in workouts {
-            let workoutID = workout.uuid.uuidString
-
-            guard knownWorkoutIDs.contains(workoutID) == false else {
-                continue
+            guard canAttemptReadData else {
+                return 0
             }
 
-            let cycleDay = calculator.cycleDay(
-                from: settings.lastPeriodStartDate,
-                cycleLength: cycleLength,
-                referenceDate: workout.startDate
-            )
-            let phase = calculator.phase(
-                cycleDay: cycleDay,
-                periodDuration: periodDuration,
-                cycleLength: cycleLength
-            )
+            let workouts = await fetchWorkouts()
+            guard workouts.isEmpty == false else {
+                return 0
+            }
 
-            let entry = WorkoutEntry(
-                date: workout.startDate,
-                workoutType: workout.workoutActivityType.displayName,
-                durationSeconds: workout.duration,
-                activeEnergyKcal: activeEnergy(for: workout),
-                avgHeartRate: averageHeartRate(for: workout),
-                cycleDay: cycleDay,
-                phaseRaw: phase.rawValue,
-                healthKitUUID: workoutID
-            )
+            let knownWorkoutIDs = Set(existingWorkouts.compactMap(\.healthKitUUID))
+            let calculator = CycleCalculator()
+            let cycleLength = calculator.effectiveCycleLength(settings: settings, records: records)
+            let periodDuration = calculator.effectivePeriodDuration(settings: settings, records: records)
+            var importedCount = 0
 
-            modelContext.insert(entry)
-            importedCount += 1
+            for workout in workouts {
+                let workoutID = workout.uuid.uuidString
+
+                guard knownWorkoutIDs.contains(workoutID) == false else {
+                    continue
+                }
+
+                let cycleDay = calculator.cycleDay(
+                    from: settings.lastPeriodStartDate,
+                    cycleLength: cycleLength,
+                    referenceDate: workout.startDate
+                )
+                let phase = calculator.phase(
+                    cycleDay: cycleDay,
+                    periodDuration: periodDuration,
+                    cycleLength: cycleLength
+                )
+
+                let entry = WorkoutEntry(
+                    date: workout.startDate,
+                    workoutType: workout.workoutActivityType.displayName,
+                    durationSeconds: workout.duration,
+                    activeEnergyKcal: activeEnergy(for: workout),
+                    avgHeartRate: averageHeartRate(for: workout),
+                    cycleDay: cycleDay,
+                    phaseRaw: phase.rawValue,
+                    healthKitUUID: workoutID
+                )
+
+                modelContext.insert(entry)
+                importedCount += 1
+            }
+
+            try? modelContext.save()
+            PredictionDebug.event(
+                "import.completed",
+                metadata: [
+                    "source": "healthkit_workouts",
+                    "count": "\(importedCount)",
+                    "fetched": "\(workouts.count)",
+                ],
+                logger: PredictionLog.health
+            )
+            return importedCount
         }
+    }
 
-        try? modelContext.save()
-        return importedCount
+    func importBodyMetrics(
+        modelContext: ModelContext,
+        settings: CycleSettings,
+        records: [CycleRecord],
+        existingMetrics: [BodyMetric]
+    ) async -> Int {
+        await PredictionDebug.measure(
+            "HealthKitManager.importBodyMetrics",
+            metadata: [
+                "existingMetrics": "\(existingMetrics.count)",
+                "records": "\(records.count)",
+            ]
+        ) {
+            refreshAuthorizationState()
+
+            guard canAttemptReadData else {
+                return 0
+            }
+
+            let samples = await fetchQuantitySamples(type: bodyMassType)
+            guard samples.isEmpty == false else {
+                return 0
+            }
+
+            let knownMetricIDs = Set(existingMetrics.compactMap(\.healthKitUUID))
+            let calendar = Calendar.current
+            var metricsBySignature: [String: BodyMetric] = [:]
+            for metric in existingMetrics {
+                guard let weight = metric.weight else {
+                    continue
+                }
+
+                metricsBySignature[bodyMetricSignature(for: metric.date, weight: weight, calendar: calendar)] = metric
+            }
+
+            let calculator = CycleCalculator()
+            let cycleLength = calculator.effectiveCycleLength(settings: settings, records: records)
+            let periodDuration = calculator.effectivePeriodDuration(settings: settings, records: records)
+            var importedCount = 0
+
+            for sample in samples {
+                let metricID = sample.uuid.uuidString
+
+                guard knownMetricIDs.contains(metricID) == false else {
+                    continue
+                }
+
+                let weight = sample.quantity.doubleValue(for: HKUnit.gramUnit(with: .kilo))
+                let signature = bodyMetricSignature(for: sample.startDate, weight: weight, calendar: calendar)
+
+                if let existingMetric = metricsBySignature[signature] {
+                    let preservedSource = existingMetric.source
+                    if existingMetric.healthKitUUID == nil {
+                        existingMetric.healthKitUUID = metricID
+                    }
+                    if existingMetric.sourceRaw == nil {
+                        existingMetric.source = preservedSource
+                    }
+                    continue
+                }
+
+                let cycleDay = calculator.cycleDay(
+                    from: settings.lastPeriodStartDate,
+                    cycleLength: cycleLength,
+                    referenceDate: sample.startDate
+                )
+                let phase = calculator.phase(
+                    cycleDay: cycleDay,
+                    periodDuration: periodDuration,
+                    cycleLength: cycleLength
+                )
+
+                let metric = BodyMetric(
+                    date: sample.startDate,
+                    weight: weight,
+                    healthKitUUID: metricID,
+                    sourceRaw: BodyMetricSource.appleHealth.rawValue,
+                    phaseRaw: phase.rawValue,
+                    cycleDay: cycleDay
+                )
+
+                modelContext.insert(metric)
+                metricsBySignature[signature] = metric
+                importedCount += 1
+            }
+
+            try? modelContext.save()
+            PredictionDebug.event(
+                "import.completed",
+                metadata: [
+                    "source": "healthkit_body_metrics",
+                    "count": "\(importedCount)",
+                    "fetched": "\(samples.count)",
+                ],
+                logger: PredictionLog.health
+            )
+            return importedCount
+        }
+    }
+
+    private var authorizationStateLabel: String {
+        switch authorizationState {
+        case .unknown:
+            "unknown"
+        case .unavailable:
+            "unavailable"
+        case .authorized:
+            "authorized"
+        case .denied:
+            "denied"
+        }
+    }
+
+    private func currentRecords(from modelContext: ModelContext) -> [CycleRecord]? {
+        try? modelContext.fetch(
+            FetchDescriptor<CycleRecord>(
+                sortBy: [SortDescriptor(\.startDate, order: .reverse)]
+            )
+        )
     }
 
     func fetchRecoverySnapshot(
@@ -335,18 +623,31 @@ final class HealthKitManager {
     ) async -> RecoverySnapshot? {
         refreshAuthorizationState()
 
-        guard authorizationState == .authorized else {
+        guard canAttemptReadData else {
             return nil
         }
+
+        let bpmUnit = HKUnit.count().unitDivided(by: .minute())
+        let msUnit = HKUnit.secondUnit(with: .milli)
 
         async let sleepHours = averageSleepHoursLast7Days()
         async let restingHeartRate = latestQuantityValue(
             type: restingHeartRateType,
-            unit: HKUnit.count().unitDivided(by: .minute())
+            unit: bpmUnit
         )
         async let hrv = latestQuantityValue(
             type: heartRateVariabilityType,
-            unit: HKUnit.secondUnit(with: .milli)
+            unit: msUnit
+        )
+        async let baselineRHR = medianQuantityOverDays(
+            type: restingHeartRateType,
+            unit: bpmUnit,
+            days: 30
+        )
+        async let baselineHRV = medianQuantityOverDays(
+            type: heartRateVariabilityType,
+            unit: msUnit,
+            days: 30
         )
         async let temperatureMetrics = temperatureMetrics(settings: settings, records: records)
 
@@ -357,7 +658,9 @@ final class HealthKitManager {
             restingHeartRate: await restingHeartRate,
             heartRateVariability: await hrv,
             temperatureDeltaCelsius: resolvedTemperature.delta,
-            isLutealTemperatureConfirmed: resolvedTemperature.confirmed
+            isLutealTemperatureConfirmed: resolvedTemperature.confirmed,
+            baselineHRV: await baselineHRV,
+            baselineRHR: await baselineRHR
         )
     }
 
@@ -527,6 +830,24 @@ final class HealthKitManager {
         return samples.first?.quantity.doubleValue(for: unit)
     }
 
+    /// Returns the median value across all samples in the last `days` days.
+    /// Returns nil when fewer than `minSamples` samples are available.
+    private func medianQuantityOverDays(
+        type: HKQuantityType?,
+        unit: HKUnit,
+        days: Int,
+        minSamples: Int = 7
+    ) async -> Double? {
+        let startDate = Calendar.current.date(byAdding: .day, value: -days, to: .now) ?? .now
+        let samples = await fetchQuantitySamples(type: type, startDate: startDate, endDate: .now)
+        guard samples.count >= minSamples else { return nil }
+        let values = samples.map { $0.quantity.doubleValue(for: unit) }.sorted()
+        let mid = values.count / 2
+        return values.count.isMultiple(of: 2)
+            ? (values[mid - 1] + values[mid]) / 2
+            : values[mid]
+    }
+
     private func averageSleepHoursLast7Days() async -> Double? {
         let calendar = Calendar.current
         let endDate = calendar.startOfDay(for: .now)
@@ -673,15 +994,19 @@ final class HealthKitManager {
         )
         .sorted()
 
-        guard uniqueDates.isEmpty == false else {
+        return latestRunStart(fromSortedDates: uniqueDates, calendar: calendar)
+    }
+
+    private func latestRunStart(fromSortedDates dates: [Date], calendar: Calendar) -> Date? {
+        guard let firstDate = dates.first else {
             return nil
         }
 
-        var currentRunStart = uniqueDates[0]
-        var latestRunStart = uniqueDates[0]
-        var previousDate = uniqueDates[0]
+        var currentRunStart = firstDate
+        var latestRunStart = firstDate
+        var previousDate = firstDate
 
-        for date in uniqueDates.dropFirst() {
+        for date in dates.dropFirst() {
             let gap = calendar.dateComponents([.day], from: previousDate, to: date).day ?? 0
 
             if gap > 2 {
@@ -695,17 +1020,10 @@ final class HealthKitManager {
         return latestRunStart
     }
 
-    private func validatedLastPeriodStart(from preview: ImportPreview) -> Date? {
-        let calendar = Calendar.current
-        let nonSpottingDates = preview.candidates.compactMap { candidate -> Date? in
-            guard let flow = candidate.flow, flow != .spotting else {
-                return nil
-            }
-
-            return calendar.startOfDay(for: candidate.date)
-        }
-
-        return nonSpottingDates.max()
+    private func bodyMetricSignature(for date: Date, weight: Double, calendar: Calendar) -> String {
+        let normalizedDate = calendar.startOfDay(for: date)
+        let roundedWeight = Int((weight * 10).rounded())
+        return "\(normalizedDate.timeIntervalSinceReferenceDate)|\(roundedWeight)"
     }
 
     private func cervicalMucusDescription(for healthKitValue: Int) -> String? {
@@ -758,6 +1076,64 @@ final class HealthKitManager {
         }
 
         return segments.joined(separator: " • ")
+    }
+
+    // MARK: - Workout Enrichment
+
+    /// Fetches the most recent HK workout and sets `pendingWorkoutEnrichment` if it's newer
+    /// than the last known workout. Called from the background observer on MainActor.
+    private func checkForNewWorkout() async {
+        let lastKnown = UserDefaults.standard.object(forKey: lastKnownWorkoutDateKey) as? Date ?? .distantPast
+        guard let latest = await fetchLatestHKWorkout() else { return }
+        guard latest.endDate > lastKnown else { return }
+
+        UserDefaults.standard.set(latest.endDate, forKey: lastKnownWorkoutDateKey)
+
+        let effortScore = await fetchWorkoutEffortScore(for: latest)
+        pendingWorkoutEnrichment = PendingWorkoutEnrichment(
+            id: latest.uuid,
+            workoutType: latest.workoutActivityType.displayName,
+            durationSeconds: latest.duration,
+            activeEnergyKcal: activeEnergy(for: latest),
+            suggestedRPE: effortScore,
+            date: latest.startDate
+        )
+    }
+
+    private func fetchLatestHKWorkout() async -> HKWorkout? {
+        await withCheckedContinuation { continuation in
+            let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
+            let query = HKSampleQuery(
+                sampleType: workoutType,
+                predicate: nil,
+                limit: 1,
+                sortDescriptors: [sort]
+            ) { _, samples, _ in
+                continuation.resume(returning: (samples as? [HKWorkout])?.first)
+            }
+            store.execute(query)
+        }
+    }
+
+    private func fetchWorkoutEffortScore(for workout: HKWorkout) async -> Int? {
+        guard let effortType = HKQuantityType.quantityType(forIdentifier: .workoutEffortScore) else { return nil }
+        let predicate = HKQuery.predicateForSamples(withStart: workout.startDate, end: workout.endDate)
+        return await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: effortType,
+                predicate: predicate,
+                limit: 1,
+                sortDescriptors: nil
+            ) { _, samples, _ in
+                if let sample = (samples as? [HKQuantitySample])?.first {
+                    let value = sample.quantity.doubleValue(for: .count())
+                    continuation.resume(returning: Int(value.rounded()))
+                } else {
+                    continuation.resume(returning: nil)
+                }
+            }
+            self.store.execute(query)
+        }
     }
 }
 

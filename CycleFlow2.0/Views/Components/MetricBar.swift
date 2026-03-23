@@ -9,13 +9,8 @@ struct MetricBar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(title)
-                    .font(.subheadline.weight(.medium))
-                Spacer()
-                Text("\(value)%")
-                    .font(.headline.weight(.bold))
-            }
+            Text(title)
+                .font(.subheadline.weight(.medium))
 
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {

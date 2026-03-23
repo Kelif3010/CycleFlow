@@ -25,4 +25,19 @@ final class CycleRecord {
         self.periodDuration = periodDuration
         self.source = source
     }
+
+    var isSeed: Bool {
+        source == "seed"
+    }
+
+    var predictionStateSignature: String {
+        [
+            id.uuidString,
+            "\(Calendar.current.startOfDay(for: startDate).timeIntervalSinceReferenceDate)",
+            "\(Calendar.current.startOfDay(for: endDate ?? startDate).timeIntervalSinceReferenceDate)",
+            "\(calculatedLength ?? 0)",
+            "\(periodDuration)",
+            source,
+        ].joined(separator: "|")
+    }
 }

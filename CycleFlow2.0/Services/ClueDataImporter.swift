@@ -71,6 +71,7 @@ struct ClueDataImporter {
         let createdRecordCount: Int
     }
 
+    @MainActor
     func prepareImport(
         from url: URL,
         existingEntries: [CycleEntry],
@@ -130,6 +131,7 @@ struct ClueDataImporter {
         )
     }
 
+    @MainActor
     func importData(
         modelContext: ModelContext,
         settings: CycleSettings,
@@ -137,66 +139,105 @@ struct ClueDataImporter {
         existingRecords: [CycleRecord],
         preview: ImportPreview
     ) -> ImportResult {
-        let calendar = Calendar.current
-        var existingEntriesByDate = PeriodTrackingReconciler.entriesByDay(existingEntries, calendar: calendar)
-        var existingRecordStartDates = Set(existingRecords.map { calendar.startOfDay(for: $0.startDate) })
+        PredictionDebug.measure(
+            "ClueDataImporter.importData",
+            metadata: [
+                "candidates": "\(preview.candidates.count)",
+                "recordCandidates": "\(preview.recordCandidates.count)",
+            ]
+        ) {
+            let calendar = Calendar.current
+            var existingEntriesByDate = PeriodTrackingReconciler.entriesByDay(existingEntries, calendar: calendar)
+            var existingRecordStartDates = Set(existingRecords.map { calendar.startOfDay(for: $0.startDate) })
 
-        var createdEntryCount = 0
-        var updatedEntryCount = 0
-        var createdRecordCount = 0
+            var createdEntryCount = 0
+            var updatedEntryCount = 0
+            var createdRecordCount = 0
 
-        for candidate in preview.candidates {
-            if let existingEntry = existingEntriesByDate[candidate.date] {
-                merge(candidate: candidate, into: existingEntry)
-                updatedEntryCount += 1
-                continue
+            for candidate in preview.candidates {
+                if let existingEntry = existingEntriesByDate[candidate.date] {
+                    merge(candidate: candidate, into: existingEntry)
+                    updatedEntryCount += 1
+                    continue
+                }
+
+                let entry = CycleEntry(date: candidate.date)
+                entry.flow = candidate.flow
+                entry.symptoms = candidate.symptoms
+                entry.mood = candidate.mood
+                entry.energyLevel = candidate.energyLevel
+                entry.notes = candidate.notes.isEmpty ? nil : candidate.notes.joined(separator: " • ")
+                entry.createdAt = Date()
+                entry.updatedAt = Date()
+                modelContext.insert(entry)
+                existingEntriesByDate[candidate.date] = entry
+                createdEntryCount += 1
             }
 
-            let entry = CycleEntry(date: candidate.date)
-            entry.flow = candidate.flow
-            entry.symptoms = candidate.symptoms
-            entry.mood = candidate.mood
-            entry.energyLevel = candidate.energyLevel
-            entry.notes = candidate.notes.isEmpty ? nil : candidate.notes.joined(separator: " • ")
-            entry.createdAt = Date()
-            entry.updatedAt = Date()
-            modelContext.insert(entry)
-            existingEntriesByDate[candidate.date] = entry
-            createdEntryCount += 1
-        }
+            for candidate in preview.recordCandidates {
+                let normalizedStartDate = calendar.startOfDay(for: candidate.startDate)
 
-        for candidate in preview.recordCandidates {
-            let normalizedStartDate = calendar.startOfDay(for: candidate.startDate)
+                guard existingRecordStartDates.contains(normalizedStartDate) == false else {
+                    continue
+                }
 
-            guard existingRecordStartDates.contains(normalizedStartDate) == false else {
-                continue
-            }
-
-            modelContext.insert(
-                CycleRecord(
-                    startDate: normalizedStartDate,
-                    endDate: candidate.endDate,
-                    calculatedLength: candidate.calculatedLength,
-                    periodDuration: candidate.periodDuration,
-                    source: "clue_import"
+                modelContext.insert(
+                    CycleRecord(
+                        startDate: normalizedStartDate,
+                        endDate: candidate.endDate,
+                        calculatedLength: candidate.calculatedLength,
+                        periodDuration: candidate.periodDuration,
+                        source: "clue_import"
+                    )
                 )
+                existingRecordStartDates.insert(normalizedStartDate)
+                createdRecordCount += 1
+            }
+
+            _ = PeriodTrackingReconciler().rebuildPredictionGroundTruth(
+                settings: settings,
+                modelContext: modelContext,
+                periodGapLimit: 2
             )
-            existingRecordStartDates.insert(normalizedStartDate)
-            createdRecordCount += 1
+
+            try? modelContext.save()
+
+            let result = ImportResult(
+                importedEntryCount: createdEntryCount + updatedEntryCount,
+                createdEntryCount: createdEntryCount,
+                updatedEntryCount: updatedEntryCount,
+                createdRecordCount: createdRecordCount
+            )
+
+            PredictionDebug.event(
+                "import.completed",
+                metadata: [
+                    "source": "clue",
+                    "importedEntries": "\(result.importedEntryCount)",
+                    "createdEntries": "\(result.createdEntryCount)",
+                    "updatedEntries": "\(result.updatedEntryCount)",
+                    "createdRecords": "\(result.createdRecordCount)",
+                    "earliestDate": preview.earliestDate?.formatted(.dateTime.year().month().day()) ?? "-",
+                    "latestDate": preview.latestDate?.formatted(.dateTime.year().month().day()) ?? "-",
+                ],
+                logger: PredictionLog.prediction,
+                level: .info
+            )
+            PredictionDebug.snapshot(
+                source: "ClueDataImporter.importData",
+                settings: settings,
+                records: currentRecords(from: modelContext) ?? existingRecords
+            )
+
+            return result
         }
+    }
 
-        if let latestPeriodStart = preview.suggestedLastPeriodStart,
-           latestPeriodStart > calendar.startOfDay(for: settings.lastPeriodStartDate) {
-            settings.lastPeriodStartDate = latestPeriodStart
-        }
-
-        try? modelContext.save()
-
-        return ImportResult(
-            importedEntryCount: createdEntryCount + updatedEntryCount,
-            createdEntryCount: createdEntryCount,
-            updatedEntryCount: updatedEntryCount,
-            createdRecordCount: createdRecordCount
+    private func currentRecords(from modelContext: ModelContext) -> [CycleRecord]? {
+        try? modelContext.fetch(
+            FetchDescriptor<CycleRecord>(
+                sortBy: [SortDescriptor(\.startDate, order: .reverse)]
+            )
         )
     }
 

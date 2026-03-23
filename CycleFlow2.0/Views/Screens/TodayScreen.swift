@@ -1,54 +1,134 @@
 import SwiftUI
+import SwiftData
 
 struct TodayScreen: View {
+    @Environment(\.modelContext) private var modelContext
+
     let settings: CycleSettings
     let records: [CycleRecord]
     let entries: [CycleEntry]
+    let healthKitManager: HealthKitManager
     let onLogPeriod: () -> Void
+    let onShowSettings: () -> Void
+
+    @Query(sort: \WorkoutEntry.date, order: .reverse) private var workouts: [WorkoutEntry]
+    @Query(sort: \BodyMetric.date, order: .reverse) private var metrics: [BodyMetric]
 
     @State private var viewModel = TodayViewModel()
     @State private var selectedPhase: CyclePhase?
+    @State private var showingWorkoutLog = false
+    @State private var showingWeightLog = false
+    @State private var showingCheckin = false
+    @State private var checkinDismissedThisSession = false
+    @State private var feedbackDismissedThisSession = false
+    @State private var isQuickLoggingPeriod = false
+    @State private var quickLogErrorMessage: String?
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    header
-                    PhaseHeroCard(
+                VStack(alignment: .leading, spacing: AppDesign.Spacing.sectionSpacing) {
+                    TodayHeroView(
                         phase: viewModel.currentPhase,
                         cycleDay: viewModel.cycleDay,
-                        summary: viewModel.currentPhase.heroSummary
+                        cycleLength: viewModel.cycleLength,
+                        isInPowerWindow: viewModel.isInPowerWindow,
+                        summary: viewModel.heroSummaryText,
+                        gymTip: viewModel.heroGymTipText
                     )
+                    .onTapGesture {
+                        selectedPhase = viewModel.currentPhase
+                    }
+                    .premiumEntrance()
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(
                         "\(viewModel.currentPhase.localizedName), \(String(localized: "today.hero.accessibility")) \(viewModel.cycleDay)"
                     )
 
-                    ForEach(settings.visibleTodaySections) { section in
-                        todaySectionView(section)
+                    if viewModel.shouldShowCheckin && !checkinDismissedThisSession {
+                        checkinCard
+                            .premiumEntrance(delay: 0.08)
                     }
 
-                    Button(action: onLogPeriod) {
-                        HStack {
-                            Image(systemName: "plus.circle.fill")
-                            Text(String(localized: "today.logButton"))
-                                .fontWeight(.semibold)
-                        }
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 18)
-                        .background(viewModel.currentPhase.accentColor, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    if let dailyDecision = viewModel.dailyDecision {
+                        TodayDecisionCard(
+                            decision: dailyDecision,
+                            phase: viewModel.currentPhase
+                        )
+                        .premiumEntrance(delay: 0.1)
                     }
-                    .accessibilityLabel(String(localized: "today.logButton"))
-                    .padding(.top, 4)
+
+                    if let workout = todayFeedbackWorkout, !feedbackDismissedThisSession {
+                        feedbackCard(for: workout)
+                            .premiumEntrance(delay: 0.11)
+                    }
+
+                    actionButtons
+                        .padding(.top, 2)
+                        .premiumEntrance(delay: 0.15)
+
+                    ForEach(Array(settings.visibleTodaySections.enumerated()), id: \.offset) { index, section in
+                        todaySectionView(section)
+                            .premiumEntrance(delay: 0.2 + Double(index) * 0.05)
+                    }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, AppDesign.Spacing.screenPadding)
                 .padding(.vertical, 16)
+            }
+            .background(Color(uiColor: .systemGroupedBackground))
+            .safeAreaInset(edge: .top, spacing: 0) {
+                HStack {
+                    Spacer()
+                    Button {
+                        onShowSettings()
+                    } label: {
+                        Image(systemName: "person.circle.fill")
+                            .font(.system(size: 26, weight: .medium))
+                            .foregroundStyle(viewModel.currentPhase.accentColor)
+                            .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
+                    }
+                    .buttonStyle(ScaleButtonStyle())
+                    .padding(.trailing, AppDesign.Spacing.screenPadding)
+                    .accessibilityLabel(String(localized: "today.settingsButton", defaultValue: "Einstellungen"))
+                }
+                .padding(.top, 10)
+                .padding(.bottom, 6)
+                .background(.clear)
             }
             .toolbar(.hidden, for: .navigationBar)
         }
         .task(id: refreshKey) {
-            viewModel.update(settings: settings, records: records, entries: entries)
+            PredictionDebug.event(
+                "today.task.triggered",
+                metadata: [
+                    "records": "\(records.count)",
+                    "entries": "\(entries.count)",
+                    "workouts": "\(workouts.count)",
+                    "metrics": "\(metrics.count)",
+                ],
+                logger: PredictionLog.lifecycle
+            )
+            // Step 1: immediate synchronous update (no HK latency)
+            PredictionDebug.measure("TodayScreen.task") {
+                viewModel.update(
+                    settings: settings,
+                    records: records,
+                    entries: entries,
+                    workouts: workouts,
+                    metrics: metrics
+                )
+            }
+            // Step 2: enrich with async recovery snapshot
+            let snapshot = await healthKitManager.fetchRecoverySnapshot(
+                settings: settings,
+                records: records
+            )
+            viewModel.applyRecoverySnapshot(
+                snapshot,
+                workouts: workouts,
+                metrics: metrics,
+                records: records
+            )
         }
         .sheet(item: $selectedPhase) { phase in
             PhaseDetailSheet(
@@ -57,16 +137,279 @@ struct TodayScreen: View {
                 isCurrentPhase: phase == viewModel.currentPhase
             )
         }
+        .sheet(isPresented: $showingWorkoutLog) {
+            WorkoutLogSheet(settings: settings, records: records, workouts: workouts)
+        }
+        .sheet(isPresented: $showingWeightLog) {
+            BodyWeightLogSheet(settings: settings, records: records)
+        }
+        .sheet(isPresented: $showingCheckin) {
+            MorningCheckinSheet(
+                onSave: { _ in
+                    viewModel.applyCheckin(workouts: workouts, metrics: metrics, records: records)
+                },
+                onSkip: {
+                    checkinDismissedThisSession = true
+                }
+            )
+        }
+        .alert(
+            String(localized: "sheet.save.failed.title", defaultValue: "Speichern fehlgeschlagen"),
+            isPresented: Binding(
+                get: { quickLogErrorMessage != nil },
+                set: { isPresented in
+                    if isPresented == false {
+                        quickLogErrorMessage = nil
+                    }
+                }
+            )
+        ) {
+            Button(String(localized: "common.ok", defaultValue: "OK"), role: .cancel) {
+                quickLogErrorMessage = nil
+            }
+        } message: {
+            Text(quickLogErrorMessage ?? "")
+        }
+        .onAppear {
+            PredictionDebug.counter("TodayScreen.appear")
+            AnalyticsService.shared.trackTodayOpened()
+            applyPendingFeedbackIfNeeded()
+        }
+        .predictionDebugRenderProbe("TodayScreen")
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(String(localized: "today.title"))
-                .font(.system(size: 36, weight: .bold, design: .rounded))
-            Text(String(localized: "today.subtitle"))
-                .font(.body.weight(.medium))
-                .foregroundStyle(.secondary)
+    private var checkinCard: some View {
+        Button {
+            showingCheckin = true
+        } label: {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(String(localized: "checkin.card.title", defaultValue: "Wie geht es dir heute?"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(String(localized: "checkin.card.subtitle", defaultValue: "Kurz einchecken — beeinflusst deinen Trainings-Tipp"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer()
+
+                Image(systemName: "sun.horizon.fill")
+                    .font(.title2)
+                    .foregroundStyle(viewModel.currentPhase.accentColor)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+            .overlay(alignment: .topTrailing) {
+                Button {
+                    checkinDismissedThisSession = true
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .padding(8)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "checkin.skip", defaultValue: "Überspringen"))
+            }
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "checkin.card.title", defaultValue: "Wie geht es dir heute?"))
+        .accessibilityHint(String(localized: "checkin.card.subtitle", defaultValue: "Kurz einchecken — beeinflusst deinen Trainings-Tipp"))
+    }
+
+    private var todayFeedbackWorkout: WorkoutEntry? {
+        let hour = Calendar.current.component(.hour, from: .now)
+        guard hour >= 17, hour < 23 else { return nil }
+        let today = Calendar.current.startOfDay(for: .now)
+        return workouts.first(where: {
+            Calendar.current.startOfDay(for: $0.date) == today && $0.decisionFeedback == nil
+        })
+    }
+
+    @ViewBuilder
+    private func feedbackCard(for workout: WorkoutEntry) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(localized: "feedback.card.title", defaultValue: "Training bewertet?"))
+                        .font(.subheadline.weight(.semibold))
+                    Text(String(localized: "feedback.card.subtitle", defaultValue: "War die Empfehlung passend?"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button {
+                    feedbackDismissedThisSession = true
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .padding(8)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "checkin.skip", defaultValue: "Überspringen"))
+            }
+            HStack(spacing: 8) {
+                ForEach(DecisionFeedbackKind.allCases) { kind in
+                    Button {
+                        workout.decisionFeedback = kind
+                        try? modelContext.save()
+                        feedbackDismissedThisSession = true
+                        viewModel.update(
+                            settings: settings,
+                            records: records,
+                            entries: entries,
+                            workouts: workouts,
+                            metrics: metrics
+                        )
+                    } label: {
+                        Label(kind.localizedName, systemImage: kind.icon)
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(16)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+        .accessibilityElement(children: .contain)
+    }
+
+    private var actionButtons: some View {
+        VStack(spacing: AppDesign.Spacing.elementSpacing) {
+            Button(action: {
+                showingWorkoutLog = true
+            }) {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "dumbbell.fill")
+                        Text(String(localized: "today.logWorkoutButton"))
+                            .fontWeight(.semibold)
+                        Spacer()
+                        if let dailyDecision = viewModel.dailyDecision {
+                            Image(systemName: symbolName(for: dailyDecision.kind))
+                                .font(.subheadline.weight(.bold))
+                        }
+                    }
+
+                    if let dailyDecision = viewModel.dailyDecision {
+                        Text(dailyDecision.kind.primaryActionHint)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(Color.white.opacity(0.82))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .foregroundStyle(Color.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 18)
+                .background(workoutButtonTint, in: RoundedRectangle(cornerRadius: AppDesign.Radius.button, style: .continuous))
+            }
+            .buttonStyle(ScaleButtonStyle())
+            .accessibilityLabel(String(localized: "today.logWorkoutButton"))
+            .accessibilityValue(viewModel.dailyDecision?.kind.primaryActionHint ?? "")
+
+            if shouldShowQuickPeriodActionCard {
+                quickPeriodActionCard
+            }
+
+            HStack(spacing: AppDesign.Spacing.elementSpacing) {
+                Button(action: {
+                    onLogPeriod()
+                }) {
+                    HStack {
+                        Image(systemName: shouldShowQuickPeriodActionCard ? "square.and.pencil" : "drop.fill")
+                        Text(periodDetailsButtonTitle)
+                            .fontWeight(.semibold)
+                    }
+                    .foregroundStyle(shouldShowQuickPeriodActionCard ? Color.primary : Color.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+                    .background(periodDetailsButtonBackground, in: RoundedRectangle(cornerRadius: AppDesign.Radius.button, style: .continuous))
+                }
+                .buttonStyle(ScaleButtonStyle())
+                .accessibilityLabel(periodDetailsButtonTitle)
+
+                Button(action: {
+                    showingWeightLog = true
+                }) {
+                    HStack {
+                        Image(systemName: "scalemass.fill")
+                        Text(String(localized: "today.logWeightButton", defaultValue: "Gewicht"))
+                            .fontWeight(.semibold)
+                    }
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: AppDesign.Radius.button, style: .continuous))
+                }
+                .buttonStyle(ScaleButtonStyle())
+                .accessibilityLabel(String(localized: "today.logWeightButton", defaultValue: "Gewicht loggen"))
+            }
+
+            if let weightSummary = viewModel.weightSummary {
+                BodyWeightContextCard(summary: weightSummary)
+            }
+        }
+    }
+
+    private var quickPeriodActionCard: some View {
+        Button {
+            if hasPeriodLoggedToday {
+                onLogPeriod()
+                return
+            }
+
+            Task {
+                await quickLogPeriodForToday()
+            }
+        } label: {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(quickPeriodCardTitle)
+                        .font(.headline.weight(.semibold))
+
+                    Text(quickPeriodCardSubtitle)
+                        .font(.subheadline)
+                        .foregroundStyle(hasPeriodLoggedToday ? Color.secondary : Color.white.opacity(0.82))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer()
+
+                if isQuickLoggingPeriod {
+                    ProgressView()
+                        .tint(hasPeriodLoggedToday ? Color.red : Color.white)
+                } else {
+                    Image(systemName: hasPeriodLoggedToday ? "checkmark.circle.fill" : "drop.circle.fill")
+                        .font(.title2.weight(.bold))
+                }
+            }
+            .foregroundStyle(hasPeriodLoggedToday ? Color.red : Color.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 18)
+            .background(
+                hasPeriodLoggedToday
+                    ? AnyShapeStyle(Color.red.opacity(0.08))
+                    : AnyShapeStyle(Color.red.gradient),
+                in: RoundedRectangle(cornerRadius: AppDesign.Radius.button, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: AppDesign.Radius.button, style: .continuous)
+                    .strokeBorder(hasPeriodLoggedToday ? Color.red.opacity(0.25) : Color.clear, lineWidth: 1)
+            )
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .disabled(isQuickLoggingPeriod)
+        .accessibilityLabel(quickPeriodCardTitle)
+        .accessibilityValue(quickPeriodCardSubtitle)
     }
 
     private var quickStats: some View {
@@ -98,7 +441,7 @@ struct TodayScreen: View {
     private func todaySectionView(_ section: TodaySection) -> some View {
         switch section {
         case .timeline:
-            CycleTimelineCard(
+            CycleTimelineView(
                 cycleDay: viewModel.cycleDay,
                 cycleLength: viewModel.cycleLength,
                 periodDuration: viewModel.periodDuration
@@ -111,6 +454,11 @@ struct TodayScreen: View {
             quickStats
         case .recentEntries:
             recentEntriesSection
+        case .nutrition:
+            NutritionTipCard(
+                phase: viewModel.currentPhase,
+                recommendation: viewModel.nutritionRecommendation
+            )
         }
     }
 
@@ -129,16 +477,20 @@ struct TodayScreen: View {
                 accentColor: viewModel.currentPhase.secondaryColor
             )
         }
-        .padding(20)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .padding(AppDesign.Spacing.cardPadding)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.03), lineWidth: 1)
+        }
     }
 
     private var phaseOverviewSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.elementSpacing) {
             Text(String(localized: "today.phases.title"))
                 .font(.title3.weight(.semibold))
 
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: AppDesign.Spacing.elementSpacing) {
                 ForEach(CyclePhase.allCases) { phase in
                     Button {
                         selectedPhase = phase
@@ -149,7 +501,7 @@ struct TodayScreen: View {
                             isCurrentPhase: phase == viewModel.currentPhase
                         )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(ScaleButtonStyle())
                 }
             }
         }
@@ -184,16 +536,57 @@ struct TodayScreen: View {
     }
 
     private var recentEntriesSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.elementSpacing) {
             Text(String(localized: "today.recentEntries"))
                 .font(.title3.weight(.semibold))
 
             if viewModel.recentEntries.isEmpty {
-                Text(String(localized: "today.noEntries"))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(18)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(String(localized: "today.zeroState.title", defaultValue: "Noch kein Eintrag"))
+                            .font(.headline.weight(.semibold))
+                        Text(String(localized: "today.zeroState.body", defaultValue: "Starte jetzt – ein erster Eintrag hilft der App, dich besser zu verstehen."))
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    HStack(spacing: 10) {
+                        Button {
+                            onLogPeriod()
+                        } label: {
+                            Label(
+                                String(localized: "today.zeroState.ctaPeriod", defaultValue: "Periode loggen"),
+                                systemImage: "drop.fill"
+                            )
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .background(.red, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        Button {
+                            showingWorkoutLog = true
+                        } label: {
+                            Label(
+                                String(localized: "today.zeroState.ctaWorkout", defaultValue: "Training"),
+                                systemImage: "dumbbell.fill"
+                            )
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .background(.ultraThinMaterial, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(AppDesign.Spacing.cardPadding)
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.04), lineWidth: 1)
+                }
             } else {
                 ForEach(viewModel.recentEntries) { entry in
                     HStack(alignment: .top, spacing: 14) {
@@ -224,112 +617,185 @@ struct TodayScreen: View {
                                 .background(.ultraThinMaterial, in: Capsule())
                         }
                     }
-                    .padding(18)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                }
-            }
-        }
-    }
-
-    private var refreshKey: String {
-        [
-            settings.calculationModeRaw,
-            settings.todaySectionOrderRaw.joined(separator: ","),
-            settings.hiddenTodaySectionIDsRaw.joined(separator: ","),
-            settings.lastPeriodStartDate.ISO8601Format(),
-            "\(settings.manualCycleLength ?? 0)",
-            "\(settings.manualPeriodDuration ?? 0)",
-            "\(records.count)",
-            "\(entries.count)",
-        ].joined(separator: "-")
-    }
-}
-
-private struct CycleTimelineCard: View {
-    let cycleDay: Int
-    let cycleLength: Int
-    let periodDuration: Int
-    private let calculator = CycleCalculator()
-
-    private var ovulationDay: Int {
-        calculator.predictedOvulationDay(for: cycleLength)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(String(localized: "today.timeline.title"))
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundStyle(.secondary)
-                .tracking(0.6)
-                .textCase(.uppercase)
-
-            GeometryReader { proxy in
-                let segmentCount = max(cycleLength, 1)
-                let spacing = CGFloat(3)
-                let totalSpacing = spacing * CGFloat(max(segmentCount - 1, 0))
-                let segmentWidth = max(4, (proxy.size.width - totalSpacing) / CGFloat(segmentCount))
-
-                HStack(spacing: spacing) {
-                    ForEach(1...segmentCount, id: \.self) { day in
-                        RoundedRectangle(cornerRadius: min(segmentWidth / 2, 6), style: .continuous)
-                            .fill(color(for: day))
-                            .frame(width: segmentWidth, height: 18)
-                            .overlay {
-                                if day == cycleDay {
-                                    RoundedRectangle(cornerRadius: min(segmentWidth / 2, 6), style: .continuous)
-                                        .stroke(.black.opacity(0.7), lineWidth: 1.25)
-                                        .overlay {
-                                            HStack(spacing: 2) {
-                                                Capsule()
-                                                    .fill(.white)
-                                                    .frame(width: 2.5, height: 10)
-                                                Capsule()
-                                                    .fill(.white)
-                                                    .frame(width: 2.5, height: 10)
-                                            }
-                                        }
-                                }
-                            }
+                    .padding(AppDesign.Spacing.cardPadding)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.03), lineWidth: 1)
                     }
                 }
             }
-            .frame(height: 18)
-
-            HStack(alignment: .firstTextBaseline) {
-                Text(String(format: String(localized: "today.timeline.start"), locale: .current, 1))
-                Spacer()
-                Text(String(format: String(localized: "today.timeline.ovulation"), locale: .current, ovulationDay))
-                    .multilineTextAlignment(.center)
-                Spacer()
-                Text(String(format: String(localized: "today.timeline.end"), locale: .current, cycleLength))
-                    .multilineTextAlignment(.trailing)
-            }
-            .font(.system(size: 12, weight: .medium, design: .rounded))
-            .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Color.white.opacity(0.88))
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(Color.black.opacity(0.04), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(0.04), radius: 10, x: 0, y: 3)
     }
 
-    private func color(for day: Int) -> Color {
-        switch day {
-        case 1...periodDuration:
-            return Color(red: 0.84, green: 0.32, blue: 0.50)
-        case ovulationDay...(ovulationDay + 2):
-            return Color(red: 0.80, green: 0.53, blue: 0.12)
-        case let value where value < ovulationDay:
-            return Color(red: 0.39, green: 0.62, blue: 0.14)
-        default:
-            return Color(red: 0.24, green: 0.55, blue: 0.89)
+    private var refreshKey: Int {
+        var hasher = Hasher()
+        hasher.combine(settings.dataIntegritySignature)
+        combineRecords(into: &hasher)
+        combineEntries(into: &hasher)
+        combineWorkouts(into: &hasher)
+        combineMetrics(into: &hasher)
+        return hasher.finalize()
+    }
+
+    private func combineRecords(into hasher: inout Hasher) {
+        hasher.combine(records.count)
+        for record in records {
+            hasher.combine(record.predictionStateSignature)
+        }
+    }
+
+    private func combineEntries(into hasher: inout Hasher) {
+        hasher.combine(entries.count)
+        for entry in entries {
+            hasher.combine(entry.predictionStateSignature)
+        }
+    }
+
+    private func combineWorkouts(into hasher: inout Hasher) {
+        hasher.combine(workouts.count)
+        for workout in workouts {
+            hasher.combine(workout.id)
+            hasher.combine(workout.date.timeIntervalSinceReferenceDate)
+            hasher.combine(workout.workoutType)
+            hasher.combine(workout.durationSeconds)
+            hasher.combine(workout.cycleDay)
+            hasher.combine(workout.phaseRaw)
+            hasher.combine(workout.rpe)
+            hasher.combine(workout.isPR)
+            hasher.combine(workout.feelRaw)
+            hasher.combine(workout.healthKitUUID)
+        }
+    }
+
+    private func combineMetrics(into hasher: inout Hasher) {
+        hasher.combine(metrics.count)
+        for metric in metrics {
+            hasher.combine(metric.id)
+            hasher.combine(metric.date.timeIntervalSinceReferenceDate)
+            hasher.combine(metric.weight)
+            hasher.combine(metric.isBloated)
+            hasher.combine(metric.healthKitUUID)
+            hasher.combine(metric.sourceRaw)
+        }
+    }
+
+    private var workoutButtonTint: Color {
+        guard let dailyDecision = viewModel.dailyDecision else {
+            return .accentColor
+        }
+
+        switch dailyDecision.kind {
+        case .push:
+            return viewModel.currentPhase == .ovulation ? CyclePhase.ovulation.accentColor : viewModel.currentPhase.accentColor
+        case .moderate:
+            return viewModel.currentPhase.accentColor
+        case .recovery:
+            return viewModel.currentPhase == .menstruation ? CyclePhase.menstruation.accentColor : CyclePhase.luteal.accentColor
+        }
+    }
+
+    private func symbolName(for kind: TodayViewModel.DailyDecision.Kind) -> String {
+        switch kind {
+        case .push:
+            return "bolt.fill"
+        case .moderate:
+            return "equal.circle.fill"
+        case .recovery:
+            return "figure.mind.and.body"
+        }
+    }
+
+    private var todayEntry: CycleEntry? {
+        let today = Calendar.current.startOfDay(for: .now)
+        return PeriodTrackingReconciler.entriesByDay(entries)[today]
+    }
+
+    private var hasPeriodLoggedToday: Bool {
+        todayEntry?.flow != nil
+    }
+
+    private var shouldShowQuickPeriodActionCard: Bool {
+        hasPeriodLoggedToday || viewModel.currentPhase == .menstruation || viewModel.daysUntilPeriod <= 1
+    }
+
+    private var quickPeriodCardTitle: String {
+        if hasPeriodLoggedToday {
+            return String(localized: "today.quickPeriod.loggedTitle", defaultValue: "Periode eingetragen")
+        }
+
+        return String(localized: "today.quickPeriod.title", defaultValue: "Periode heute")
+    }
+
+    private var quickPeriodCardSubtitle: String {
+        if hasPeriodLoggedToday {
+            return String(
+                localized: "today.quickPeriod.loggedSubtitle",
+                defaultValue: "Heute bereits gespeichert. Tippe, um Details hinzuzufügen."
+            )
+        }
+
+        return String(
+            localized: "today.quickPeriod.subtitle",
+            defaultValue: "Wenn deine Blutung heute begonnen hat, speichern wir sie mit einem Tap als mittel."
+        )
+    }
+
+    private var periodDetailsButtonTitle: String {
+        if shouldShowQuickPeriodActionCard {
+            return String(
+                localized: "today.logPeriodDetailsButton",
+                defaultValue: "Details hinzufügen"
+            )
+        }
+
+        return String(localized: "today.logPeriodButton")
+    }
+
+    private var periodDetailsButtonBackground: some ShapeStyle {
+        if shouldShowQuickPeriodActionCard {
+            return AnyShapeStyle(.thinMaterial)
+        }
+
+        return AnyShapeStyle(viewModel.currentPhase.accentColor)
+    }
+
+    @MainActor
+    private func applyPendingFeedbackIfNeeded() {
+        guard let kind = NotificationManager.shared.pendingFeedbackKind else { return }
+        NotificationManager.shared.pendingFeedbackKind = nil
+        guard let workout = todayFeedbackWorkout else { return }
+        workout.decisionFeedback = kind
+        try? modelContext.save()
+        feedbackDismissedThisSession = true
+    }
+
+    @MainActor
+    private func quickLogPeriodForToday() async {
+        guard isQuickLoggingPeriod == false else {
+            return
+        }
+
+        isQuickLoggingPeriod = true
+        quickLogErrorMessage = nil
+        defer { isQuickLoggingPeriod = false }
+
+        var draft = viewModel.makeDraft(from: entries)
+        draft.date = .now
+        draft.flow = .medium
+
+        do {
+            try await viewModel.save(
+                draft: draft,
+                modelContext: modelContext,
+                settings: settings,
+                records: records,
+                healthKitManager: healthKitManager
+            )
+            AppDesign.Haptics.commit()
+        } catch {
+            quickLogErrorMessage = SheetActionPerformer.errorMessage(for: error)
+            AppDesign.Haptics.error()
         }
     }
 }
@@ -366,12 +832,14 @@ private struct PhaseOverviewCard: View {
             MiniMetricRow(
                 title: String(localized: "today.energy"),
                 value: phase.energyScore,
+                qualitativeLabel: phase.energyLabel,
                 tint: phase.accentColor
             )
 
             MiniMetricRow(
                 title: String(localized: "today.strength"),
                 value: phase.strengthScore,
+                qualitativeLabel: phase.strengthLabel,
                 tint: phase.accentColor.opacity(0.72)
             )
         }
@@ -388,6 +856,7 @@ private struct PhaseOverviewCard: View {
 private struct MiniMetricRow: View {
     let title: String
     let value: Int
+    let qualitativeLabel: String
     let tint: Color
 
     var body: some View {
@@ -397,9 +866,9 @@ private struct MiniMetricRow: View {
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text("\(value)%")
+                Text(qualitativeLabel)
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(tint)
             }
 
             GeometryReader { proxy in
@@ -453,8 +922,8 @@ private struct PhaseDetailSheet: View {
                     }
 
                     VStack(alignment: .leading, spacing: 12) {
-                        PhaseDetailRow(title: String(localized: "today.energy"), value: "\(phase.energyScore)%")
-                        PhaseDetailRow(title: String(localized: "today.strength"), value: "\(phase.strengthScore)%")
+                        PhaseDetailRow(title: String(localized: "today.energy"), value: phase.energyLabel)
+                        PhaseDetailRow(title: String(localized: "today.strength"), value: phase.strengthLabel)
                     }
                     .padding(20)
                     .background(phase.secondaryColor.opacity(0.95), in: RoundedRectangle(cornerRadius: 24, style: .continuous))

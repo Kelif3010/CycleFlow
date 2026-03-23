@@ -206,11 +206,18 @@ enum TodaySection: String, Codable, CaseIterable, Identifiable {
     case metrics
     case quickStats
     case recentEntries
+    case nutrition
 
     var id: String { rawValue }
 
+    /// All sections in preferred display order (user can reorder/hide via settings).
     static var defaultOrder: [TodaySection] {
-        [.timeline, .phases, .metrics, .quickStats, .recentEntries]
+        [.recentEntries, .nutrition, .quickStats, .timeline, .phases, .metrics]
+    }
+
+    /// Sections hidden by default for a clean first-launch experience.
+    static var defaultHidden: [TodaySection] {
+        [.nutrition, .quickStats, .timeline, .phases, .metrics]
     }
 
     var localizedTitle: String {
@@ -225,6 +232,8 @@ enum TodaySection: String, Codable, CaseIterable, Identifiable {
             String(localized: "today.quickStats")
         case .recentEntries:
             String(localized: "today.recentEntries")
+        case .nutrition:
+            String(localized: "today.nutrition.title", defaultValue: "Ernährung")
         }
     }
 
@@ -240,6 +249,8 @@ enum TodaySection: String, Codable, CaseIterable, Identifiable {
             String(localized: "today.customize.quickStats")
         case .recentEntries:
             String(localized: "today.customize.recentEntries")
+        case .nutrition:
+            String(localized: "today.customize.nutrition", defaultValue: "Ernährungstipp für die aktuelle Zyklusphase")
         }
     }
 
@@ -255,6 +266,121 @@ enum TodaySection: String, Codable, CaseIterable, Identifiable {
             "gauge.with.dots.needle.33percent"
         case .recentEntries:
             "clock.arrow.circlepath"
+        case .nutrition:
+            "leaf.fill"
+        }
+    }
+}
+
+enum WorkoutType: String, Codable, CaseIterable, Identifiable {
+    case strength = "strength"
+    case cardio = "cardio"
+    case mobility = "mobility"
+    case cycling = "cycling"
+    case hiit = "hiit"
+    case other = "other"
+
+    var id: String { rawValue }
+
+    var localizedName: String {
+        switch self {
+        case .strength: String(localized: "workout.type.strength")
+        case .cardio: String(localized: "workout.type.cardio")
+        case .mobility: String(localized: "workout.type.mobility")
+        case .cycling: String(localized: "workout.type.cycling")
+        case .hiit: String(localized: "workout.type.hiit")
+        case .other: String(localized: "workout.type.other")
+        }
+    }
+
+    var emoji: String {
+        switch self {
+        case .strength: "🏋️"
+        case .cardio: "🏃"
+        case .mobility: "🧘"
+        case .cycling: "🚴"
+        case .hiit: "🔥"
+        case .other: "💪"
+        }
+    }
+}
+
+enum WorkoutFeel: String, Codable, CaseIterable, Identifiable {
+    case strong = "strong"
+    case normal = "normal"
+    case weak = "weak"
+
+    var id: String { rawValue }
+
+    var localizedName: String {
+        switch self {
+        case .strong: String(localized: "workout.feel.strong")
+        case .normal: String(localized: "workout.feel.normal")
+        case .weak: String(localized: "workout.feel.weak")
+        }
+    }
+}
+
+enum TrainingGoal: String, Codable, CaseIterable, Identifiable {
+    case strength = "strength"
+    case endurance = "endurance"
+    case generalFitness = "general_fitness"
+    case reentry = "reentry"
+
+    var id: String { rawValue }
+
+    var localizedName: String {
+        switch self {
+        case .strength: String(localized: "trainingGoal.strength.name", defaultValue: "Kraft & Aufbau")
+        case .endurance: String(localized: "trainingGoal.endurance.name", defaultValue: "Ausdauer & Cardio")
+        case .generalFitness: String(localized: "trainingGoal.generalFitness.name", defaultValue: "Allgemeine Fitness")
+        case .reentry: String(localized: "trainingGoal.reentry.name", defaultValue: "Wiedereinstieg")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .strength: "figure.strengthtraining.traditional"
+        case .endurance: "figure.run"
+        case .generalFitness: "sparkles"
+        case .reentry: "leaf"
+        }
+    }
+
+    var localizedDescription: String {
+        switch self {
+        case .strength:
+            String(localized: "trainingGoal.strength.desc", defaultValue: "Muskelaufbau, Grundübungen und progressive Belastung.")
+        case .endurance:
+            String(localized: "trainingGoal.endurance.desc", defaultValue: "Laufen, Radfahren, Schwimmen oder andere Ausdauersportarten.")
+        case .generalFitness:
+            String(localized: "trainingGoal.generalFitness.desc", defaultValue: "Abwechslung und Vielfalt — Kraft, Cardio und Beweglichkeit gemischt.")
+        case .reentry:
+            String(localized: "trainingGoal.reentry.desc", defaultValue: "Sanfter Einstieg oder Rückkehr nach einer Pause — in deinem Tempo.")
+        }
+    }
+}
+
+enum DecisionFeedbackKind: String, Codable, CaseIterable, Identifiable {
+    case tooEasy = "too_easy"
+    case justRight = "just_right"
+    case tooHard = "too_hard"
+
+    var id: String { rawValue }
+
+    var localizedName: String {
+        switch self {
+        case .tooEasy: String(localized: "feedback.kind.tooEasy", defaultValue: "Zu leicht")
+        case .justRight: String(localized: "feedback.kind.justRight", defaultValue: "Genau richtig")
+        case .tooHard: String(localized: "feedback.kind.tooHard", defaultValue: "Zu intensiv")
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .tooEasy: "chevron.down.circle"
+        case .justRight: "checkmark.circle"
+        case .tooHard: "flame.fill"
         }
     }
 }

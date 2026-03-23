@@ -3,9 +3,14 @@ import SwiftData
 
 struct PeriodTrackingReconciler {
     private let calendar = Calendar.current
-    private let samePeriodGapLimit = 6
+    private let samePeriodGapLimit = 2
     private let validCycleLengthRange = 21...45
     private let validPeriodDurationRange = 1...14
+
+    private struct PeriodRun {
+        let start: Date
+        let end: Date
+    }
 
     @discardableResult
     func upsertEntry(
@@ -33,9 +38,9 @@ struct PeriodTrackingReconciler {
         settings: CycleSettings,
         records: [CycleRecord],
         modelContext: ModelContext
-    ) {
+    ) -> Bool {
         guard entry.flow != nil else {
-            return
+            return false
         }
 
         let normalizedEntryDate = calendar.startOfDay(for: entry.date)
@@ -47,7 +52,7 @@ struct PeriodTrackingReconciler {
                 settings: settings,
                 modelContext: modelContext
             )
-            return
+            return true
         }
 
         let normalizedRecordStart = calendar.startOfDay(for: mostRecentRecord.startDate)
@@ -61,7 +66,7 @@ struct PeriodTrackingReconciler {
                 endDate: mostRecentRecord.endDate ?? normalizedEntryDate
             )
             settings.lastPeriodStartDate = normalizedEntryDate
-            return
+            return true
         }
 
         if normalizedEntryDate <= normalizedRecordEnd {
@@ -70,7 +75,7 @@ struct PeriodTrackingReconciler {
                 startDate: normalizedRecordStart,
                 endDate: mostRecentRecord.endDate ?? normalizedEntryDate
             )
-            return
+            return false
         }
 
         let gapFromCurrentEnd = dayGap(from: normalizedRecordEnd, to: normalizedEntryDate)
@@ -83,7 +88,7 @@ struct PeriodTrackingReconciler {
            validPeriodDurationRange.contains(totalDuration) {
             mostRecentRecord.endDate = normalizedEntryDate
             mostRecentRecord.periodDuration = totalDuration
-            return
+            return false
         }
 
         let cycleLength = dayGap(from: normalizedRecordStart, to: normalizedEntryDate)
@@ -96,8 +101,130 @@ struct PeriodTrackingReconciler {
             settings: settings,
             modelContext: modelContext
         )
+        return true
     }
 
+    @discardableResult
+    func rebuildPredictionGroundTruth(
+        settings: CycleSettings,
+        modelContext: ModelContext,
+        triggeringDate: Date? = nil,
+        periodGapLimit: Int? = nil
+    ) -> Bool {
+        PredictionDebug.measure(
+            "PeriodTrackingReconciler.rebuildPredictionGroundTruth",
+            metadata: [
+                "triggeringDate": triggeringDate?.formatted(.dateTime.year().month().day()) ?? "-",
+                "periodGapLimit": "\(periodGapLimit ?? samePeriodGapLimit)",
+            ]
+        ) {
+            let previousAnchor = calendar.startOfDay(for: settings.lastPeriodStartDate)
+            let effectiveGapLimit = periodGapLimit ?? samePeriodGapLimit
+            let allEntries = (try? entries(modelContext: modelContext)) ?? []
+            let allRecords = (try? records(modelContext: modelContext)) ?? []
+            let nonSeedRecords = allRecords.filter { $0.isSeed == false }
+            let existingSourceByStartDate = Dictionary(
+                nonSeedRecords.map {
+                    (calendar.startOfDay(for: $0.startDate), $0.source)
+                },
+                uniquingKeysWith: { current, _ in current }
+            )
+
+            for record in nonSeedRecords {
+                modelContext.delete(record)
+            }
+
+            let periodFlowDates = Array(
+                Set(
+                    allEntries.compactMap { entry -> Date? in
+                        guard entry.countsAsPeriodFlow else {
+                            return nil
+                        }
+
+                        return calendar.startOfDay(for: entry.date)
+                    }
+                )
+            )
+            .sorted()
+
+            guard periodFlowDates.isEmpty == false else {
+                let fallbackAnchor = fallbackAnchorDate(
+                    settings: settings,
+                    records: allRecords
+                )
+                settings.lastPeriodStartDate = fallbackAnchor
+                PredictionDebug.event(
+                    "rebuild.triggered",
+                    metadata: [
+                        "reason": "noPeriodFlowDates",
+                        "entries": "\(allEntries.count)",
+                        "records": "\(allRecords.count)",
+                        "previousAnchor": previousAnchor.formatted(.dateTime.year().month().day()),
+                        "activeAnchor": fallbackAnchor.formatted(.dateTime.year().month().day()),
+                    ],
+                    logger: PredictionLog.prediction,
+                    level: .notice
+                )
+                PredictionDebug.snapshot(
+                    source: "PeriodTrackingReconciler.rebuild.empty",
+                    settings: settings,
+                    records: allRecords
+                )
+                return false
+            }
+
+            let runs = periodRuns(from: periodFlowDates, gapLimit: effectiveGapLimit)
+
+            for (index, run) in runs.enumerated() {
+                let nextStartDate = runs.indices.contains(index + 1) ? runs[index + 1].start : nil
+                let cycleLength = nextStartDate.map { dayGap(from: run.start, to: $0) }
+                let normalizedStartDate = calendar.startOfDay(for: run.start)
+
+                modelContext.insert(
+                    CycleRecord(
+                        startDate: normalizedStartDate,
+                        endDate: run.end,
+                        calculatedLength: cycleLength.flatMap { validCycleLengthRange.contains($0) ? $0 : nil },
+                        periodDuration: periodDuration(startDate: run.start, endDate: run.end),
+                        source: existingSourceByStartDate[normalizedStartDate] ?? "manual"
+                    )
+                )
+            }
+
+            if let latestRunStart = runs.last?.start {
+                settings.lastPeriodStartDate = latestRunStart
+            }
+
+            let rebuiltRecords = (try? records(modelContext: modelContext)) ?? allRecords
+            PredictionDebug.event(
+                "rebuild.triggered",
+                metadata: [
+                    "entries": "\(allEntries.count)",
+                    "periodFlowDates": "\(periodFlowDates.count)",
+                    "runs": "\(runs.count)",
+                    "previousAnchor": previousAnchor.formatted(.dateTime.year().month().day()),
+                    "activeAnchor": calendar.startOfDay(for: settings.lastPeriodStartDate).formatted(.dateTime.year().month().day()),
+                    "triggeringDate": triggeringDate?.formatted(.dateTime.year().month().day()) ?? "-",
+                ],
+                logger: PredictionLog.prediction,
+                level: .info
+            )
+            PredictionDebug.snapshot(
+                source: "PeriodTrackingReconciler.rebuild",
+                settings: settings,
+                records: rebuiltRecords
+            )
+
+            guard let triggeringDate else {
+                return false
+            }
+
+            let normalizedTriggeringDate = calendar.startOfDay(for: triggeringDate)
+            return runs.contains { $0.start == normalizedTriggeringDate }
+        }
+    }
+
+    @MainActor
     static func entriesByDay(
         _ entries: [CycleEntry],
         calendar: Calendar = .current
@@ -122,6 +249,22 @@ struct PeriodTrackingReconciler {
             sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
         )
         return try modelContext.fetch(descriptor)
+    }
+
+    private func entries(modelContext: ModelContext) throws -> [CycleEntry] {
+        try modelContext.fetch(
+            FetchDescriptor<CycleEntry>(
+                sortBy: [SortDescriptor(\.date)]
+            )
+        )
+    }
+
+    private func records(modelContext: ModelContext) throws -> [CycleRecord] {
+        try modelContext.fetch(
+            FetchDescriptor<CycleRecord>(
+                sortBy: [SortDescriptor(\.startDate)]
+            )
+        )
     }
 
     private func materializedPrimaryEntry(
@@ -167,6 +310,20 @@ struct PeriodTrackingReconciler {
         )
     }
 
+    private func fallbackAnchorDate(
+        settings: CycleSettings,
+        records: [CycleRecord]
+    ) -> Date {
+        if let seedAnchor = records
+            .filter(\.isSeed)
+            .map({ calendar.startOfDay(for: $0.startDate) })
+            .max() {
+            return seedAnchor
+        }
+
+        return calendar.startOfDay(for: settings.createdAt)
+    }
+
     private func periodDuration(startDate: Date, endDate: Date) -> Int {
         let rawDuration = (calendar.dateComponents([.day], from: startDate, to: endDate).day ?? 0) + 1
         return min(validPeriodDurationRange.upperBound, max(validPeriodDurationRange.lowerBound, rawDuration))
@@ -174,6 +331,34 @@ struct PeriodTrackingReconciler {
 
     private func dayGap(from startDate: Date, to endDate: Date) -> Int {
         calendar.dateComponents([.day], from: startDate, to: endDate).day ?? 0
+    }
+
+    private func periodRuns(from periodFlowDates: [Date], gapLimit: Int) -> [PeriodRun] {
+        guard let firstDate = periodFlowDates.first else {
+            return []
+        }
+
+        let maxRunDuration = validPeriodDurationRange.upperBound
+
+        var runs: [PeriodRun] = []
+        var currentStart = firstDate
+        var currentEnd = firstDate
+
+        for date in periodFlowDates.dropFirst() {
+            let gap = dayGap(from: currentEnd, to: date)
+            let runLength = dayGap(from: currentStart, to: date) + 1
+
+            if gap <= gapLimit, runLength <= maxRunDuration {
+                currentEnd = date
+            } else {
+                runs.append(PeriodRun(start: currentStart, end: currentEnd))
+                currentStart = date
+                currentEnd = date
+            }
+        }
+
+        runs.append(PeriodRun(start: currentStart, end: currentEnd))
+        return runs
     }
 
     private func mergeContents(from source: CycleEntry, into target: CycleEntry) {
@@ -251,6 +436,7 @@ struct PeriodTrackingReconciler {
         return segments.joined(separator: " • ")
     }
 
+    @MainActor
     private static func preferredEntry(_ lhs: CycleEntry, _ rhs: CycleEntry) -> CycleEntry {
         let lhsScore = contentScore(for: lhs)
         let rhsScore = contentScore(for: rhs)
@@ -266,6 +452,7 @@ struct PeriodTrackingReconciler {
         return lhs.createdAt <= rhs.createdAt ? lhs : rhs
     }
 
+    @MainActor
     private static func contentScore(for entry: CycleEntry) -> Int {
         var score = 0
 

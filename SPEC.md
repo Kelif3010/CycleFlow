@@ -135,10 +135,12 @@ final class WorkoutEntry {
     var cycleDay: Int = 0
     var phaseRaw: String = CyclePhase.follicular.rawValue
     var healthKitUUID: String? = nil    // Für Deduplizierung
-
+    
     // CLA-Core Erweiterungen
     var rpe: Int? = nil                 // 1–10 (Rate of Perceived Exertion)
     var isPR: Bool = false              // Personal Record Flag
+    var prValue: Double? = nil          // Wert des PRs (z.B. Gewicht in kg)
+    var prUnit: String? = nil           // Einheit des PRs (z.B. "kg", "lbs")
     var notes: String? = nil
     var feelRaw: String? = nil          // "strong" | "weak" | "normal"
 }
@@ -148,12 +150,12 @@ final class BodyMetric {
     var id: UUID = UUID()
     var date: Date = Date()
     var weight: Double? = nil           // in kg
-    var isBloated: Bool = false         // Link zu Wassereinlagerungen
+    var isBloated: Bool = false         // subjektiver Hinweis auf Wasserretention
     var notes: String? = nil
+    var phaseRaw: String? = nil         // CyclePhase.rawValue Snapshot zum Messzeitpunkt
+    var cycleDay: Int? = nil            // Zyklustag Snapshot zum Messzeitpunkt
 }
-
-@Model
-final class CycleSettings {
+```
 
 ## 2. Zyklus-Algorithmus (CycleCalculator)
 

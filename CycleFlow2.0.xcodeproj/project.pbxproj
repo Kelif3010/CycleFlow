@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		BEE3B16F2F6D1E8E00F7D978 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BEE3B1502F6D1E4A00F7D978 /* WidgetKit.framework */; };
+		BEE3B1702F6D1E8E00F7D978 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BEE3B1522F6D1E4B00F7D978 /* SwiftUI.framework */; };
+		BEE3B17F2F6D1E9100F7D978 /* CycleFocusWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BEE3B16E2F6D1E8E00F7D978 /* CycleFocusWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		BEE3AD492F6967C000F7D978 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,12 +27,36 @@
 			remoteGlobalIDString = BEE3AD362F6967BD00F7D978;
 			remoteInfo = CycleFlow2.0;
 		};
+		BEE3B17D2F6D1E9100F7D978 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BEE3AD2F2F6967BD00F7D978 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BEE3B16D2F6D1E8E00F7D978;
+			remoteInfo = CycleFocusWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BEE3B1692F6D1E4E00F7D978 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BEE3B17F2F6D1E9100F7D978 /* CycleFocusWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		BEE3AD372F6967BD00F7D978 /* CycleFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CycleFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEE3AD482F6967C000F7D978 /* CycleFlow2.0Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CycleFlow2.0Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BEE3AD522F6967C000F7D978 /* CycleFlow2.0UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CycleFlow2.0UITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BEE3B1502F6D1E4A00F7D978 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		BEE3B1522F6D1E4B00F7D978 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		BEE3B16E2F6D1E8E00F7D978 /* CycleFocusWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CycleFocusWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -36,6 +66,13 @@
 				Info.plist,
 			);
 			target = BEE3AD362F6967BD00F7D978 /* CycleFlow2.0 */;
+		};
+		BEE3B1832F6D1E9100F7D978 /* Exceptions for "CycleFocusWidget" folder in "CycleFocusWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = BEE3B16D2F6D1E8E00F7D978 /* CycleFocusWidgetExtension */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -56,6 +93,19 @@
 		BEE3AD552F6967C000F7D978 /* CycleFlow2.0UITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = CycleFlow2.0UITests;
+			sourceTree = "<group>";
+		};
+		BEE3B1542F6D1E4B00F7D978 /* CycleFocusWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CycleFocusWidget;
+			sourceTree = "<group>";
+		};
+		BEE3B1712F6D1E8E00F7D978 /* CycleFocusWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				BEE3B1832F6D1E9100F7D978 /* Exceptions for "CycleFocusWidget" folder in "CycleFocusWidgetExtension" target */,
+			);
+			path = CycleFocusWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -82,6 +132,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BEE3B16B2F6D1E8E00F7D978 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BEE3B1702F6D1E8E00F7D978 /* SwiftUI.framework in Frameworks */,
+				BEE3B16F2F6D1E8E00F7D978 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -91,6 +150,9 @@
 				BEE3AD392F6967BD00F7D978 /* CycleFlow2.0 */,
 				BEE3AD4B2F6967C000F7D978 /* CycleFlow2.0Tests */,
 				BEE3AD552F6967C000F7D978 /* CycleFlow2.0UITests */,
+				BEE3B1542F6D1E4B00F7D978 /* CycleFocusWidget */,
+				BEE3B1712F6D1E8E00F7D978 /* CycleFocusWidget */,
+				BEE3B14F2F6D1E4A00F7D978 /* Frameworks */,
 				BEE3AD382F6967BD00F7D978 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -101,8 +163,18 @@
 				BEE3AD372F6967BD00F7D978 /* CycleFlow.app */,
 				BEE3AD482F6967C000F7D978 /* CycleFlow2.0Tests.xctest */,
 				BEE3AD522F6967C000F7D978 /* CycleFlow2.0UITests.xctest */,
+				BEE3B16E2F6D1E8E00F7D978 /* CycleFocusWidgetExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		BEE3B14F2F6D1E4A00F7D978 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				BEE3B1502F6D1E4A00F7D978 /* WidgetKit.framework */,
+				BEE3B1522F6D1E4B00F7D978 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -115,10 +187,12 @@
 				BEE3AD332F6967BD00F7D978 /* Sources */,
 				BEE3AD342F6967BD00F7D978 /* Frameworks */,
 				BEE3AD352F6967BD00F7D978 /* Resources */,
+				BEE3B1692F6D1E4E00F7D978 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				BEE3B17E2F6D1E9100F7D978 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				BEE3AD392F6967BD00F7D978 /* CycleFlow2.0 */,
@@ -176,6 +250,28 @@
 			productReference = BEE3AD522F6967C000F7D978 /* CycleFlow2.0UITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		BEE3B16D2F6D1E8E00F7D978 /* CycleFocusWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BEE3B1802F6D1E9100F7D978 /* Build configuration list for PBXNativeTarget "CycleFocusWidgetExtension" */;
+			buildPhases = (
+				BEE3B16A2F6D1E8E00F7D978 /* Sources */,
+				BEE3B16B2F6D1E8E00F7D978 /* Frameworks */,
+				BEE3B16C2F6D1E8E00F7D978 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BEE3B1712F6D1E8E00F7D978 /* CycleFocusWidget */,
+			);
+			name = CycleFocusWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = CycleFocusWidgetExtension;
+			productReference = BEE3B16E2F6D1E8E00F7D978 /* CycleFocusWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -197,6 +293,9 @@
 						CreatedOnToolsVersion = 26.3;
 						TestTargetID = BEE3AD362F6967BD00F7D978;
 					};
+					BEE3B16D2F6D1E8E00F7D978 = {
+						CreatedOnToolsVersion = 26.3;
+					};
 				};
 			};
 			buildConfigurationList = BEE3AD322F6967BD00F7D978 /* Build configuration list for PBXProject "CycleFlow2.0" */;
@@ -217,6 +316,7 @@
 				BEE3AD362F6967BD00F7D978 /* CycleFlow2.0 */,
 				BEE3AD472F6967C000F7D978 /* CycleFlow2.0Tests */,
 				BEE3AD512F6967C000F7D978 /* CycleFlow2.0UITests */,
+				BEE3B16D2F6D1E8E00F7D978 /* CycleFocusWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -237,6 +337,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		BEE3AD502F6967C000F7D978 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BEE3B16C2F6D1E8E00F7D978 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -267,6 +374,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BEE3B16A2F6D1E8E00F7D978 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -279,6 +393,11 @@
 			isa = PBXTargetDependency;
 			target = BEE3AD362F6967BD00F7D978 /* CycleFlow2.0 */;
 			targetProxy = BEE3AD532F6967C000F7D978 /* PBXContainerItemProxy */;
+		};
+		BEE3B17E2F6D1E9100F7D978 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BEE3B16D2F6D1E8E00F7D978 /* CycleFocusWidgetExtension */;
+			targetProxy = BEE3B17D2F6D1E9100F7D978 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -562,6 +681,68 @@
 			};
 			name = Release;
 		};
+		BEE3B1812F6D1E9100F7D978 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = CycleFocusWidget/CycleFocusWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = FNJJM26MWJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CycleFocusWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CycleFocusWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Ken.CycleFlow2.CycleFocusWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BEE3B1822F6D1E9100F7D978 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = CycleFocusWidget/CycleFocusWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = FNJJM26MWJ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CycleFocusWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = CycleFocusWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Ken.CycleFlow2.CycleFocusWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -597,6 +778,15 @@
 			buildConfigurations = (
 				BEE3AD642F6967C000F7D978 /* Debug */,
 				BEE3AD652F6967C000F7D978 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BEE3B1802F6D1E9100F7D978 /* Build configuration list for PBXNativeTarget "CycleFocusWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BEE3B1812F6D1E9100F7D978 /* Debug */,
+				BEE3B1822F6D1E9100F7D978 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

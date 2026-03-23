@@ -49,4 +49,22 @@ final class CycleEntry {
         get { moodRaw.flatMap { Mood(rawValue: $0) } }
         set { moodRaw = newValue?.rawValue }
     }
+
+    var countsAsPeriodFlow: Bool {
+        guard let flow else {
+            return false
+        }
+
+        return flow != .spotting
+    }
+
+    var predictionStateSignature: String {
+        [
+            id.uuidString,
+            "\(Calendar.current.startOfDay(for: date).timeIntervalSinceReferenceDate)",
+            flowRaw ?? "",
+            "\(updatedAt.timeIntervalSinceReferenceDate)",
+            notes ?? "",
+        ].joined(separator: "|")
+    }
 }

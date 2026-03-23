@@ -10,9 +10,24 @@ struct CycleFlowRootView: View {
     let records: [CycleRecord]
     let entries: [CycleEntry]
 
+    @Query(sort: \WorkoutEntry.date, order: .reverse) private var workouts: [WorkoutEntry]
+
     @State private var healthKitManager = HealthKitManager()
     @State private var todayViewModel = TodayViewModel()
     @State private var calendarResetToken = 0
+    @State private var showingSettings = false
+    #if DEBUG
+    @State private var showingPredictionDebug = false
+    #endif
+
+    /// Symptoms that appeared in any of the 3 most recent entries with symptoms — shown as hints in PeriodLogSheet
+    private var suggestedSymptoms: Set<Symptom> {
+        let recent = entries
+            .filter { $0.symptoms.isEmpty == false }
+            .sorted { $0.date > $1.date }
+            .prefix(3)
+        return Set(recent.flatMap(\.symptoms))
+    }
 
     private var currentPhase: CyclePhase {
         let calculator = CycleCalculator()
@@ -32,10 +47,15 @@ struct CycleFlowRootView: View {
                 TodayScreen(
                     settings: settings,
                     records: records,
-                    entries: entries
-                ) {
-                    viewModel.isPresentingPeriodSheet = true
-                }
+                    entries: entries,
+                    healthKitManager: healthKitManager,
+                    onLogPeriod: {
+                        viewModel.isPresentingPeriodSheet = true
+                    },
+                    onShowSettings: {
+                        showingSettings = true
+                    }
+                )
                 .tag(AppViewModel.Tab.today)
                 .tabItem {
                     Label(AppViewModel.Tab.today.title, systemImage: AppViewModel.Tab.today.symbolName)
@@ -58,16 +78,6 @@ struct CycleFlowRootView: View {
                     .tabItem {
                         Label(AppViewModel.Tab.insights.title, systemImage: AppViewModel.Tab.insights.symbolName)
                     }
-
-                SettingsScreen(
-                    settings: settings,
-                    entries: entries,
-                    healthKitManager: healthKitManager
-                )
-                    .tag(AppViewModel.Tab.settings)
-                    .tabItem {
-                        Label(AppViewModel.Tab.settings.title, systemImage: AppViewModel.Tab.settings.symbolName)
-                    }
             }
             .tint(currentPhase.accentColor)
             .scrollContentBackground(.hidden)
@@ -79,39 +89,92 @@ struct CycleFlowRootView: View {
                     }
                 }
             )
+
+            #if DEBUG
+            VStack {
+                Spacer()
+                HStack {
+                    Spacer()
+                    PredictionDebugLauncherButton {
+                        PredictionDebug.counter("CycleFlowRootView.debugPanel.open")
+                        showingPredictionDebug = true
+                    }
+                }
+            }
+            #endif
         }
         .sheet(isPresented: $viewModel.isPresentingPeriodSheet) {
-            PeriodLogSheet {
-                todayViewModel.makeDraft()
+            PeriodLogSheet(suggestedSymptoms: suggestedSymptoms) {
+                todayViewModel.makeDraft(from: entries)
             } onSave: { draft in
-                await todayViewModel.save(
+                try await todayViewModel.save(
                     draft: draft,
                     modelContext: modelContext,
                     settings: settings,
                     records: records,
                     healthKitManager: healthKitManager
                 )
+                AnalyticsService.shared.trackFirstPeriodLogged()
             }
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
         }
-        .task(id: refreshKey) {
-            todayViewModel.update(settings: settings, records: records, entries: entries)
-            if settings.healthKitSyncEnabled {
+        .sheet(isPresented: $showingSettings) {
+            SettingsScreen(
+                settings: settings,
+                entries: entries,
+                healthKitManager: healthKitManager
+            )
+        }
+        .sheet(item: $healthKitManager.pendingWorkoutEnrichment) { pending in
+            WorkoutCompletionSheet(
+                pending: pending,
+                existingWorkouts: workouts,
+                settings: settings,
+                records: records
+            )
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
+        #if DEBUG
+        .sheet(isPresented: $showingPredictionDebug) {
+            PredictionDebugPanelView()
+        }
+        #endif
+        .task(id: settings.healthKitSyncEnabled) {
+            PredictionDebug.counter("CycleFlowRootView.healthKit.task")
+            PredictionDebug.event(
+                "root.healthkit.task.triggered",
+                metadata: [
+                    "enabled": settings.healthKitSyncEnabled ? "1" : "0",
+                ],
+                logger: PredictionLog.lifecycle
+            )
+
+            guard settings.healthKitSyncEnabled else {
+                return
+            }
+
+            await PredictionDebug.measure("CycleFlowRootView.requestHealthAuthorization") {
                 await healthKitManager.requestAuthorizationIfNeeded()
             }
+            healthKitManager.startBackgroundObservers()
         }
-    }
-
-    private var refreshKey: String {
-        [
-            settings.calculationModeRaw,
-            settings.lastPeriodStartDate.ISO8601Format(),
-            "\(settings.manualCycleLength ?? 0)",
-            "\(settings.manualPeriodDuration ?? 0)",
-            "\(records.count)",
-            "\(entries.count)",
-        ].joined(separator: "-")
+        .onChange(of: NotificationManager.shared.pendingDeepLinkTarget) { _, target in
+            guard let target else { return }
+            switch target {
+            case .today:
+                viewModel.selectedTab = .today
+            case .periodLog:
+                viewModel.selectedTab = .today
+                viewModel.isPresentingPeriodSheet = true
+            }
+            NotificationManager.shared.pendingDeepLinkTarget = nil
+        }
+        .onAppear {
+            PredictionDebug.counter("CycleFlowRootView.appear")
+        }
+        .predictionDebugRenderProbe("CycleFlowRootView")
     }
 }
 
