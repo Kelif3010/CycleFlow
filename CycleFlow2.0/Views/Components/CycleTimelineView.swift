@@ -37,19 +37,23 @@ struct CycleTimelineView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 4) {
                         ForEach(1...cycleLength, id: \.self) { day in
-                            TimelineSegment(
-                                day: day,
-                                isToday: day == cycleDay,
-                                isSelected: day == selectedDay,
-                                phase: calculator.phase(cycleDay: day, periodDuration: periodDuration, cycleLength: cycleLength),
-                                isPowerWindow: calculator.isPowerWindow(cycleDay: day, cycleLength: cycleLength)
-                            )
-                            .id(day)
-                            .onTapGesture {
+                            Button {
                                 withAnimation(.spring(duration: 0.3)) {
                                     selectedDay = day
                                 }
+                            } label: {
+                                TimelineSegment(
+                                    day: day,
+                                    isToday: day == cycleDay,
+                                    isSelected: day == selectedDay,
+                                    phase: calculator.phase(cycleDay: day, periodDuration: periodDuration, cycleLength: cycleLength),
+                                    isPowerWindow: calculator.isPowerWindow(cycleDay: day, cycleLength: cycleLength)
+                                )
+                                .contentShape(Rectangle())
                             }
+                            .id(day)
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text("Tag \(day) auswählen"))
                         }
                     }
                     .padding(.vertical, 8)
