@@ -10,8 +10,20 @@ struct CalendarScreen: View {
 
     @Query(sort: \WorkoutEntry.date, order: .reverse) private var workouts: [WorkoutEntry]
 
+    private enum SelectedDaySheet: Identifiable {
+        case edit(CalendarViewModel.CalendarDay)
+        case summary(CalendarViewModel.CalendarDay)
+        case preview(CalendarViewModel.CalendarDay)
+
+        var id: Date {
+            switch self {
+            case .edit(let d), .summary(let d), .preview(let d): return d.date
+            }
+        }
+    }
+
     @State private var viewModel = CalendarViewModel()
-    @State private var selectedDay: CalendarViewModel.CalendarDay?
+    @State private var selectedDaySheet: SelectedDaySheet?
     @State private var showingDatePicker = false
     @State private var navigatingForward = true
     @AccessibilityFocusState private var focusedDay: Date?
@@ -45,30 +57,58 @@ struct CalendarScreen: View {
 
         NavigationStack {
             ZStack(alignment: .top) {
-                Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+                AppDesign.Palette.screenBackground.ignoresSafeArea()
                 
                 VStack(spacing: 0) {
-                    // Centered Header with DatePicker Trigger
-                    Button(action: {
-                        withAnimation(.spring(duration: 0.4)) {
-                            showingDatePicker.toggle()
+                    // Centered Header with DatePicker Trigger + Prev/Next for VoiceOver
+                    HStack(spacing: 0) {
+                        Button {
+                            changeMonth(by: -1)
+                        } label: {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
                         }
-                    }) {
-                        HStack(spacing: 10) {
-                            Text(viewModel.monthAnchor.formatted(.dateTime.month(.wide)))
-                            Text(viewModel.monthAnchor.formatted(.dateTime.year()))
-                            
-                            Image(systemName: "chevron.down.circle.fill")
-                                .font(.system(size: 16))
-                                .foregroundStyle(.secondary.opacity(showingDatePicker ? 1.0 : 0.5))
-                                .rotationEffect(.degrees(showingDatePicker ? 180 : 0))
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Vorheriger Monat")
+
+                        Button(action: {
+                            withAnimation(.spring(duration: 0.4)) {
+                                showingDatePicker.toggle()
+                            }
+                        }) {
+                            HStack(spacing: 10) {
+                                Text(viewModel.monthAnchor.formatted(.dateTime.month(.wide)))
+                                Text(viewModel.monthAnchor.formatted(.dateTime.year()))
+
+                                Image(systemName: "chevron.down.circle.fill")
+                                    .font(.system(size: 16))
+                                    .foregroundStyle(.secondary.opacity(showingDatePicker ? 1.0 : 0.5))
+                                    .rotationEffect(.degrees(showingDatePicker ? 180 : 0))
+                            }
+                            .font(.system(size: 24, weight: .bold, design: .rounded))
+                            .padding(.vertical, 16)
+                            .frame(maxWidth: .infinity)
+                            .background(AppDesign.Palette.screenBackground)
                         }
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
-                        .padding(.vertical, 16)
-                        .frame(maxWidth: .infinity)
-                        .background(Color(uiColor: .systemGroupedBackground))
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Monat wählen: \(viewModel.monthAnchor.formatted(.dateTime.month(.wide))) \(viewModel.monthAnchor.formatted(.dateTime.year()))")
+                        .accessibilityHint("Doppeltippen um Monats-Picker zu öffnen")
+
+                        Button {
+                            changeMonth(by: 1)
+                        } label: {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Nächster Monat")
                     }
-                    .buttonStyle(.plain)
                     .zIndex(10)
 
                     // Main Content (No ScrollView)
@@ -90,7 +130,7 @@ struct CalendarScreen: View {
                             LazyVGrid(columns: columns, spacing: 8) {
                                 ForEach(calendarDays) { day in
                                     CalendarDayCell(day: day, focusedDay: $focusedDay) {
-                                        selectedDay = day
+                                        routeTap(day)
                                     }
                                 }
                             }
@@ -183,20 +223,27 @@ struct CalendarScreen: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
-        .sheet(item: $selectedDay) { day in
-            let focusedDayID = day.id
-            DayDetailSheet(
-                day: day,
-                existingEntry: entry(for: day),
-                settings: settings,
-                healthKitManager: healthKitManager
-            )
+        .sheet(item: $selectedDaySheet) { sheet in
+            switch sheet {
+            case .edit(let day):
+                let focusedDayID = day.id
+                DayDetailSheet(
+                    day: day,
+                    existingEntry: entry(for: day),
+                    settings: settings,
+                    healthKitManager: healthKitManager
+                )
                 .onDisappear {
                     Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(100))
                         focusedDay = focusedDayID
                     }
                 }
+            case .summary(let day):
+                DaySummarySheet(day: day, settings: settings, healthKitManager: healthKitManager)
+            case .preview(let day):
+                PhasePreviewSheet(day: day, settings: settings)
+            }
         }
         .onChange(of: resetToTodayToken) { _, _ in
             PredictionDebug.counter("CalendarScreen.resetToToday")
@@ -208,6 +255,18 @@ struct CalendarScreen: View {
             PredictionDebug.counter("CalendarScreen.appear")
         }
         .predictionDebugRenderProbe("CalendarScreen")
+    }
+
+    private func routeTap(_ day: CalendarViewModel.CalendarDay) {
+        let today = Calendar.current.startOfDay(for: Date())
+        let dayStart = Calendar.current.startOfDay(for: day.date)
+        if dayStart < today {
+            selectedDaySheet = .summary(day)
+        } else if dayStart > today {
+            selectedDaySheet = .preview(day)
+        } else {
+            selectedDaySheet = .edit(day)
+        }
     }
 
     private func changeMonth(by value: Int) {
