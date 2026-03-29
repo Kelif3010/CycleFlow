@@ -2,55 +2,55 @@
 
 > **Projekt:** CycleFlow 2.0 — Vollständiges UI/UX Audit
 > **Gestartet:** 2026-03-29
-> **Fortschritt:** Phase 1 abgeschlossen ✅ | Phase 2 bereit 🔄
+> **Fortschritt:** Phase 1 ✅ | Phase 2 laufend 🔄 (Runde 1-4 abgeschlossen)
 
 ---
 
-## Status: Phase 1 ✅ — Phase 2 bereit 🔄
+## Status: Runde 1-4 ✅ — Runde 5 als nächstes 🔄
 
-**Fortschritt:** 0/48 View-Dateien analysiert (0%)
-**Gesamt Issues:** 0 gefunden
+**Fortschritt:** 23/48 View-Dateien analysiert (48%)
+**Gesamt Issues:** 76 gefunden
 
 ---
 
 ## Ordner-Status
 
-### Runde 1: Design-System Fundament (4 Dateien) — 0/4 ⏳
+### Runde 1: Design-System Fundament (4 Dateien) — 4/4 ✅
 
-- [ ] `GlassModifier.swift` — Pending
-- [ ] `SheetComponents.swift` — Pending
-- [ ] `AppDesign.swift` — Pending
-- [ ] `CyclePhase+Visuals.swift` — Pending
+- [x] `GlassModifier.swift` — ✅ Score 9.5/10 · 1 Issue (Low)
+- [x] `SheetComponents.swift` — ✅ Score 6.5/10 · 9 Issues (3 Critical!)
+- [x] `AppDesign.swift` — ✅ Score 9/10 · 1 Issue (Medium)
+- [x] `CyclePhase+Visuals.swift` — ✅ Score 7.5/10 · 3 Issues (2 High)
 
-### Runde 2: Screens (7 Dateien) — 0/7 ⏳
+### Runde 2: Screens (7 Dateien) — 7/7 ✅
 
-- [ ] `ContentView.swift` — Pending
-- [ ] `CycleFlowRootView.swift` — Pending
-- [ ] `TodayScreen.swift` — Pending
-- [ ] `CalendarScreen.swift` — Pending
-- [ ] `InsightsScreen.swift` — Pending
-- [ ] `OnboardingView.swift` — Pending
-- [ ] `SettingsScreen.swift` — Pending
+- [x] `ContentView.swift` — ✅ Score 9/10 · 0 Issues
+- [x] `CycleFlowRootView.swift` — ✅ Score 8.5/10 · 1 Issue (Low)
+- [x] `TodayScreen.swift` — ✅ Score 7.5/10 · 5 Issues (1 High)
+- [x] `CalendarScreen.swift` — ✅ Score 6/10 · 11 Issues (2 Critical!)
+- [x] `InsightsScreen.swift` — ✅ Score 5.5/10 · 10 Issues (3 Critical!)
+- [x] `OnboardingView.swift` — ✅ Score 7/10 · 7 Issues (4 High)
+- [x] `SettingsScreen.swift` — ✅ Score 8.5/10 · 2 Issues (Medium)
 
-### Runde 3: Kritische Components (8 Dateien) — 0/8 ⏳
+### Runde 3: Kritische Components (8 Dateien) — 8/8 ✅
 
-- [ ] `AnimatedPhaseBackground.swift` — Pending
-- [ ] `TodayHeroView.swift` — Pending
-- [ ] `TodayRecommendationCarousel.swift` — Pending
-- [ ] `CalendarDayCell.swift` — Pending
-- [ ] `CycleTimelineView.swift` — Pending
-- [ ] `PhaseBadge.swift` — Pending
-- [ ] `MetricBar.swift` — Pending
-- [ ] `WorkoutHeatmapView.swift` — Pending
+- [x] `AnimatedPhaseBackground.swift` — ✅ Score 10/10 · 0 Issues 🏆
+- [x] `TodayHeroView.swift` — ✅ Score 5/10 · 8 Issues (1 Critical!)
+- [x] `TodayRecommendationCarousel.swift` — ✅ Score 8.5/10 · 2 Issues (Medium)
+- [x] `CalendarDayCell.swift` — ✅ Score 7.5/10 · 4 Issues (Medium)
+- [x] `CycleTimelineView.swift` — ✅ Score 6/10 · 7 Issues (1 Critical!)
+- [x] `PhaseBadge.swift` — ✅ Score 9.5/10 · 0 Issues 🏆
+- [x] `MetricBar.swift` — ✅ Score 7/10 · 3 Issues (High)
+- [x] `WorkoutHeatmapView.swift` — ✅ Score 5.5/10 · 9 Issues (2 Critical!)
 
-### Runde 4: Primäre Sheets (6 Dateien) — 0/6 ⏳
+### Runde 4: Primäre Sheets (6 Dateien) — 6/6 ✅
 
-- [ ] `MorningCheckinSheet.swift` — Pending
-- [ ] `PeriodLogSheet.swift` — Pending
-- [ ] `WorkoutLogSheet.swift` — Pending
-- [ ] `DayDetailSheet.swift` — Pending
-- [ ] `PaywallSheet.swift` — Pending
-- [ ] `HealthPermissionPrimerSheet.swift` — Pending
+- [x] `MorningCheckinSheet.swift` — ✅ Score 7.5/10 · 3 Issues (High)
+- [x] `PeriodLogSheet.swift` — ✅ Score 8.5/10 · 4 Issues (2 High)
+- [x] `WorkoutLogSheet.swift` — ✅ Score 7.5/10 · 6 Issues (4 High)
+- [x] `DayDetailSheet.swift` — ✅ Score 8.5/10 · 4 Issues (Medium)
+- [x] `PaywallSheet.swift` — ✅ Score 7.5/10 · 3 Issues (High)
+- [x] `HealthPermissionPrimerSheet.swift` — ✅ Score 8/10 · 4 Issues (1 High)
 
 ### Runde 5: Secondary Components (6 Dateien) — 0/6 ⏳
 
@@ -89,31 +89,38 @@
 
 ---
 
-## Gefundene Issues (läuft mit)
+## Gefundene Issues (Gesamt-Stand)
 
-### 🔴 Critical: 0
-*(Noch keine Phase 2 Issues)*
+### 🔴 Critical: 12
 
-### 🟡 High: 0
-*(Noch keine Phase 2 Issues)*
+| # | Datei | Zeile | Issue | WCAG SC |
+|---|-------|-------|-------|---------|
+| C1 | SheetComponents.swift | 80 | Close-Button kein accessibilityLabel (alle 25 Sheets!) | 4.1.2 (A) |
+| C2 | SheetComponents.swift | 252-268 | Minus/Plus kein accessibilityLabel | 4.1.2 (A) |
+| C3 | SheetComponents.swift | 262 | Slider kein accessibilityLabel/-Value | 1.3.1 (A) |
+| C4 | TodayHeroView.swift | 61-67 | PhaseMesh: kein Reduce-Motion-Check | 2.3.3 |
+| C5 | CalendarScreen.swift | 135-146 | DragGesture: VoiceOver-unzugänglich | 2.1.1 (A) |
+| C6 | CalendarScreen.swift | 64-82 | Monat-Button: kein accessibilityLabel | 4.1.2 (A) |
+| C7 | InsightsScreen.swift | 494 | 8pt Schrift — unter Minimum | 1.4.4 (AA) |
+| C8 | InsightsScreen.swift | 463 | 9pt Schrift — unter Minimum | 1.4.4 (AA) |
+| C9 | InsightsScreen.swift | 815 | 8pt Schrift in insightStatColumn | 1.4.4 (AA) |
+| C10 | WorkoutHeatmapView.swift | 99 | 9pt Wochentag-Labels — unter Minimum | 1.4.4 (AA) |
+| C11 | WorkoutHeatmapView.swift | 107-122 | Grid via onTapGesture: VoiceOver-unzugänglich | 2.1.1 (A) |
+| C12 | CycleTimelineView.swift | 48-52 | Timeline via onTapGesture: VoiceOver-unzugänglich | 2.1.1 (A) |
 
-### 🟢 Medium: 0
-*(Noch keine Phase 2 Issues)*
+### 🟡 High: 26
 
-### ⚪ Low: 0
-*(Noch keine Phase 2 Issues)*
+*(Vollständige Liste in AUDIT_RESULTS.md)*
 
-**Total:** 0 Issues | 0 Dateien analysiert
+### 🟢 Medium: 24
 
----
+*(Vollständige Liste in AUDIT_RESULTS.md)*
 
-## Issue-Log (wird in Phase 2 befüllt)
+### ⚪ Low: 14
 
-> Format: `[Priorität] [Datei:Zeile] — Beschreibung | Fix | WCAG SC`
+*(Vollständige Liste in AUDIT_RESULTS.md)*
 
-```
-Noch keine Issues — Phase 2 nicht gestartet
-```
+**Total:** 76 Issues | 23 Dateien analysiert
 
 ---
 
@@ -122,24 +129,25 @@ Noch keine Issues — Phase 2 nicht gestartet
 | Metrik | Wert |
 |--------|------|
 | Dateien total | 48 View-Dateien |
-| Analysiert | 0 |
-| Ausstehend | 48 |
-| Critical Issues | 0 |
-| High Issues | 0 |
-| Medium Issues | 0 |
-| Low Issues | 0 |
-| Fix-Rate | — |
+| Analysiert | 23 |
+| Ausstehend | 25 |
+| Critical Issues | 12 |
+| High Issues | 26 |
+| Medium Issues | 24 |
+| Low Issues | 14 |
+| Gesamt Issues | 76 |
 
 ---
 
 ## Letzte Aktivität
 
 ```
-2026-03-29 — Phase 1 abgeschlossen
-  ✅ PROJECT_STRUCTURE.md erstellt
-  ✅ VIEW_HIERARCHY.md erstellt
-  ✅ TASKS.md erstellt
-  ✅ AUDIT_CHECKLIST_TEMPLATE.md erstellt
-  ✅ AUDIT_PROGRESS.md erstellt
-  → Phase 2 bereit: Starte mit Runde 1 (Design-System Fundament)
+2026-03-29 — Runde 1-4 abgeschlossen
+  ✅ Runde 1 (4 Dateien): GlassModifier, SheetComponents, AppDesign, CyclePhase+Visuals
+  ✅ Runde 2 (7 Dateien): Alle Screens
+  ✅ Runde 3 (8 Dateien): Alle Components
+  ✅ Runde 4 (6 Dateien): Alle primären Sheets
+  → Runde 5 als nächstes: Secondary Components
+  → 12 Critical Issues identifiziert
+  → 3 Dateien mit Score < 6: InsightsScreen (5.5), TodayHeroView (5), WorkoutHeatmapView (5.5)
 ```
