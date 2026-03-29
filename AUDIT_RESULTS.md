@@ -8,11 +8,13 @@
 
 | Priorität | Anzahl |
 |-----------|--------|
-| 🔴 Critical | 12 |
-| 🟡 High | 26 |
-| 🟢 Medium | 24 |
-| ⚪ Low | 14 |
-| **Gesamt** | **76** |
+| 🔴 Critical | 20 |
+| 🟡 High | 61 |
+| 🟢 Medium | 39 |
+| ⚪ Low | 21 |
+| **Gesamt** | **150** |
+
+*Stand nach Runde 6 (35/48 Dateien analysiert)*
 
 ---
 
@@ -1489,3 +1491,551 @@ Image(systemName: authorizationState == .denied ? "gearshape.2.fill" : "heart.te
 **L12. Zeilen 51, 107: cornerRadius 20 und 16 nicht Design-Token**
 
 ### Code Quality Score: 8.5/10
+
+---
+
+# RUNDE 6: Insights Sheets Teil 1
+
+---
+
+## PhaseInsightDetailSheet.swift — 565 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 12
+
+### Meta:
+- Typ: Sheet (Premium Insight)
+- Dependencies: AppViewModel, Charts
+- Verwendet von: InsightsScreen (Phase-Detail Tap)
+
+### Gefundene Issues:
+
+#### 🔴 Critical: 2
+
+**C13. Zeilen 274, 282, 307, 396, 417, 484, 509, 546: Mehrere sub-11pt Fonts — WCAG 1.4.4 (AA)**
+- Code (Zeile 274): `.font(.system(size: 9, weight: .bold, design: .rounded))` — Kategorie-Badge
+- Code (Zeile 282): `.font(.system(size: 9, weight: .semibold))` — Kategorie-Label
+- Code (Zeile 307): `.font(.system(size: 9, weight: .bold, design: .rounded))` — Badge-Label
+- Code (Zeile 396): `.font(.system(size: 10, weight: .semibold, design: .rounded))` — Metric-Wert
+- Code (Zeile 417): `.font(.system(size: 10, weight: .bold, design: .rounded))` — Metric-Label
+- Code (Zeile 484): `.font(.system(size: 9, weight: .semibold, design: .rounded))` — Activity-Tag
+- Code (Zeile 509): `.font(.system(size: 9, weight: .bold, design: .rounded))` — Workout-Label
+- Code (Zeile 546): `.font(.system(size: 9, weight: .semibold))` — kleines Label
+- WCAG: 1.4.4 (AA) — Resize Text. Minimum lesbare Größe: 11pt (`.caption2`)
+- Fix: Alle < 11pt auf `.font(.caption2)` erhöhen. Badges mit `.minimumScaleFactor(0.85)` komprimieren statt zu schrumpfen
+
+```swift
+// Vorher:
+.font(.system(size: 9, weight: .bold, design: .rounded))
+// Nachher:
+.font(.caption2).fontWeight(.bold).fontDesign(.rounded)
+```
+
+**C14. Zeilen 71-73, 128-152, 170-183: Massive hartkodierte deutsche String-Generierung — nicht lokalisiert**
+- Code (Zeile 71-73):
+```swift
+let dir = diff > 0 ? "höher" : "niedriger"
+text: "Deine HRV ist in dieser Phase durchschnittlich \(diff) ms \(dir) als in der \(best.0.localizedName)."
+```
+- Code (Zeile 128-131): `editorialTitle` hartkodiert:
+```swift
+case .menstruation: return "Regeneration"
+case .follicular: return "Aufbau-Phase"
+case .ovulation: return "Peak-Woche"
+case .luteal: return "Fokus-Phase"
+```
+- Code (Zeile 170-183): `expertTipTitle` und `expertTipBody` vollständig hartkodiert in Deutsch
+- Problem: Nicht-lokalisierbare Strings in einer lokalisierten App; kein `String(localized:)` oder `LocalizedStringKey`
+- WCAG: 3.1.1 (A) — Language of Page
+- Fix: Alle hardcodierten Strings in `Localizable.xcstrings` auslagern und `String(localized:)` verwenden
+
+#### 🟡 High: 5
+
+**H39. Zeilen 32-40, 400, 484, 509: Hartkodierte englische Strings ("Activities", "WORKOUTS")**
+- Code (Zeile 484): `Text("Activities")` — hartkodiert Englisch
+- Code (Zeile 509): `Text("WORKOUTS")` — hartkodiert Englisch
+- Code (Zeile 400): `Button("Fertig")` — hartkodiert Deutsch
+- Code: `accentColor = Color(red: 0.98, green: 0.78, blue: 0.28)` statt `phase.accentColor`
+- Fix: `String(localized: "activities_label")` etc.; `phase.accentColor` für dynamische Farbe nutzen
+
+**H40. Zeilen 46-50: Duplizierte `accentColor`-Definition — ignoriert Design-Token**
+- Code:
+```swift
+private var accentColor: Color {
+    switch phase {
+    case .menstruation: return Color(red: 0.96, green: 0.48, blue: 0.48)
+    case .follicular: return Color(red: 0.38, green: 0.80, blue: 0.62)
+    // ...
+    }
+}
+```
+- Problem: `CyclePhase+Visuals.swift` hat bereits `phase.accentColor` — diese lokale Redefinition weicht davon ab und erzeugt Inkonsistenz
+- Fix: `private var accentColor: Color { phase.accentColor }` — oder ganz entfernen und direkt `phase.accentColor` nutzen
+
+**H41. Zeile 216: `Chart` ohne Accessibility-Deskriptoren — WCAG 2.1.1 (A)**
+- Code: `Chart { ... }` ohne `.accessibilityLabel` oder `.accessibilityChartDescriptor`
+- Problem: Blinde Nutzer erhalten keine Information über Chart-Daten
+- Fix: `.accessibilityLabel("HRV-Verlauf: \(phase.localizedName)")` + `AXChartDescriptorRepresentable` für vollständige Accessibility
+
+**H42. Zeile 562-565: Health-Signal-Karten nicht für VoiceOver kombiniert**
+- Code: `VStack { Text(item.title); Text(item.body) }` ohne `.accessibilityElement(children: .combine)`
+- Fix: `.accessibilityElement(children: .combine)` auf den äußeren Container
+
+**H43. Zeile 320-340: MetricTile Icon + Label + Wert nicht kombiniert**
+- Code: `VStack { Image(...); Text(label); Text(value) }` ohne Kombination
+- Problem: VoiceOver liest 3 separate Elemente statt ein semantisch kohärentes Metric-Tile
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("\(label): \(value)")`
+
+#### 🟢 Medium: 3
+
+**M24. Zeilen 396, 417: Fixed Fonts für Metric-Werte — kein Dynamic Type**
+- Code: `.font(.system(size: 10, weight: .semibold, design: .rounded))` (nach Erhöhung auf min. 11pt: trotzdem kein Dynamic Type)
+- Fix: `.font(.caption2).fontWeight(.semibold).fontDesign(.rounded)`
+
+**M25. Zeile 272: Badge-Container mit `frame(width: 60)` — Truncation-Risiko bei langen Strings**
+- Code: `.frame(width: 60, alignment: .center)`
+- Fix: `.frame(maxWidth: 80)` + `.minimumScaleFactor(0.85)` + `.lineLimit(1)`
+
+**M26. Zeile 215: Phase-Gradient ohne Accessibility-Beschreibung**
+- Code: Dekorativer Gradient-Background ohne `.accessibilityHidden(true)`
+- Fix: `.accessibilityHidden(true)` auf dekorative Grafik-Elemente
+
+#### ⚪ Low: 2
+
+**L13. Zeilen 220, 350: cornerRadius 28, 20, 16 — nicht Design-Token**
+- Fix: `AppDesign.Radius.card` (24) / `AppDesign.Radius.element` (12) verwenden
+
+**L14. Zeile 396: Spacing 6 und 4 — nicht Design-Token**
+- Fix: `AppDesign.Spacing.elementSpacing` (12) oder 8pt-Grid konsistent einhalten
+
+### Code Quality Score: 3/10
+
+---
+
+## PhasePreviewSheet.swift — 277 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 4
+
+### Meta:
+- Typ: Sheet (Phasen-Vorschau)
+- Dependencies: AppViewModel
+- Verwendet von: InsightsScreen
+
+### Gefundene Issues:
+
+#### 🟡 High: 2
+
+**H44. Zeile 46: Fixed Font `.system(size: 28, weight: .bold, design: .rounded)` — kein Dynamic Type**
+- Code: `.font(.system(size: 28, weight: .bold, design: .rounded))`
+- Kontext: Phasenname-Headline
+- Fix:
+```swift
+.font(.title.bold()).fontDesign(.rounded)
+```
+
+**H45. Zeile 86-106: `tendencyTile` — Icon + Label + Subtitle nicht für VoiceOver kombiniert**
+- Code: `VStack { Image(systemName: ...); Text(label); Text(subtitle) }` ohne `.accessibilityElement`
+- Problem: VoiceOver liest Icon separat (kein `.accessibilityHidden`), dann Label, dann Subtitle — 3 separate Elemente
+- Fix:
+```swift
+VStack { ... }
+.accessibilityElement(children: .combine)
+.accessibilityLabel("\(label): \(subtitle)")
+```
+
+#### 🟢 Medium: 1
+
+**M27. Zeile 86-106: `tendencyTile` — Icon ist SF Symbol, kein `.accessibilityHidden(true)`**
+- Code: `Image(systemName: tendency.icon)` ohne Accessibility-Behandlung
+- Problem: Icon ist dekorativ (Text daneben kommuniziert die Information), aber wird von VoiceOver gelesen
+- Fix: `.accessibilityHidden(true)` auf `Image(systemName:)`
+
+#### ⚪ Low: 1
+
+**L15. Zeilen 91, 101: cornerRadius 26 und 18 — nicht Design-Token**
+- Fix: `AppDesign.Radius.hero` (36) oder `AppDesign.Radius.card` (24) oder `AppDesign.Radius.element` (12) je nach Kontext
+
+### Code Quality Score: 8.5/10
+
+---
+
+## GewichtTrendSheet.swift — 406 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 12
+
+### Meta:
+- Typ: Sheet (Gewichtstrend-Insight, Premium)
+- Dependencies: AppViewModel, Charts
+- Verwendet von: InsightsScreen
+
+### Gefundene Issues:
+
+#### 🔴 Critical: 2
+
+**C15. Zeilen 106, 171, 181, 192, 301: Mehrere sub-11pt Fonts — WCAG 1.4.4 (AA)**
+- Code (Zeile 106): `.font(.system(size: 10, weight: .semibold, design: .rounded))` — Stat-Karte Wert
+- Code (Zeile 171): `.font(.system(size: 9, weight: .medium))` — Chart Y-Achse
+- Code (Zeile 181): `.font(.system(size: 9, weight: .medium))` — Chart X-Achse  
+- Code (Zeile 192): `.font(.system(size: 8, weight: .bold))` — Phasen-Label im Chart **8pt = schwerster Verstoß**
+- Code (Zeile 301): `.font(.system(size: 10, weight: .medium))` — Delta-Label
+- WCAG: 1.4.4 (AA) — alle unter Minimum (11pt = `.caption2`)
+- Fix: Alle auf mind. `.font(.caption2)` erhöhen; Chart-Achsen können mit `.chartXAxis` und `.chartYAxis` konfiguriert werden
+
+```swift
+// Zeile 192 — Vorher:
+.font(.system(size: 8, weight: .bold))
+// Nachher:
+.font(.caption2).fontWeight(.bold)
+// Oder Chart-Label-Styling via:
+.chartXAxis {
+    AxisMarks { _ in
+        AxisValueLabel().font(.caption2)
+    }
+}
+```
+
+**C16. Nahezu alle UI-Strings hartkodiert — kein `String(localized:)` — WCAG 3.1.1**
+- Beispiele:
+```swift
+.navigationTitle("Gewichtstrend")           // Zeile ~10
+Button("Fertig")                            // Zeile ~20
+Text("AKTUELLES GEWICHT")                   // Zeile ~95
+Text("Trend-Analyse")                       // Zeile ~115
+Text("Letzte 30 Tage")                      // Zeile ~120
+Text("Gemessen")                            // Zeile ~145
+Text("Wassereinlagerung")                   // Zeile ~160
+Text("Phasen-Vergleich")                    // Zeile ~190
+Text("Wichtig zu wissen")                   // Zeile ~250
+Text("Heutiges Gewicht loggen")             // Zeile ~380
+```
+- Problem: App kann nicht lokalisiert werden; 100% Deutsch hartkodiert
+- Fix: Alle Strings in `Localizable.xcstrings` + `String(localized: "key")` bzw. `LocalizedStringKey`
+
+#### 🟡 High: 5
+
+**H46. Zeile 131: Hartkodierter formatierter Trend-String mit Prozent**
+- Code: `Text(String(format: "%+.1f kg vs. Vormonat", trend))`
+- Problem: Nicht lokalisiert, nicht formatiert per `MeasurementFormatter`
+- Fix:
+```swift
+Text("weight_vs_last_month \(trend, format: .number.sign(strategy: .always()).precision(.fractionLength(1))) kg")
+```
+
+**H47. Zeile 168-200: `Chart` ohne Accessibility-Deskriptoren — WCAG 2.1.1 (A)**
+- Code: `Chart { ... }` — kein `.accessibilityLabel`, kein `AXChartDescriptorRepresentable`
+- Fix: `.accessibilityLabel(String(localized: "weight_trend_chart_label"))`
+
+**H48. Zeile 192: Phasen-Labels im Chart — nur Farbe zur Phasen-Unterscheidung — WCAG 1.4.1**
+- Code: `Text(phaseShortName(phase)).foregroundStyle(phase.accentColor)` — nur Farbe differenziert Phasen
+- Problem: Farbblinde Nutzer können Phasen nicht unterscheiden
+- Fix: Phasenanfangsbuchstabe + Farbe, oder Tooltip/Annotation mit Phasennamen
+
+**H49. Zeilen 290-320: Statistik-Karten nicht für VoiceOver kombiniert**
+- Code: `VStack { Text(title); Text(value); Text(unit) }` ohne Kombination
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("\(title): \(value) \(unit)")`
+
+**H50. Zeile 380: `Button("Heutiges Gewicht loggen")` — hartkodiert + kein Minimum-Touch-Target geprüft**
+- Problem: Button-Text hartkodiert; kleinere Geräte (SE) könnten Truncation zeigen
+- Fix: `String(localized: "log_weight_today")` + `.lineLimit(1).minimumScaleFactor(0.85)`
+
+#### 🟢 Medium: 3
+
+**M28. Zeile 250-280: Info-Karte "Wichtig zu wissen" — gesamter Inhalt hartkodiert Deutsch**
+- Code: Mehrere `Text("...")` mit langen deutschen Erklärungstexten
+- Fix: Auslagern in Localizable.xcstrings
+
+**M29. Zeile 106: Stat-Karte `.frame(width: 100)` — Truncation bei Dynamic Type XL**
+- Code: `.frame(width: 100)` für Wert-Container
+- Fix: `.frame(minWidth: 80, maxWidth: 120)`
+
+**M30. Zeile 192: `phaseShortName()` gibt Abkürzungen zurück — nicht für VoiceOver geeignet**
+- Code: `phaseShortName` liefert z.B. `"Men."`, `"Fol."` etc.
+- Fix: Separate `accessibilityLabel` mit vollem Phasennamen für VoiceOver
+
+#### ⚪ Low: 2
+
+**L16. Zeilen 95, 115: cornerRadius 16, 12 inkonsistent — teils Design-Token, teils nicht**
+- Fix: Einheitlich `AppDesign.Radius.element` (12) verwenden
+
+**L17. Zeilen 105-110: Spacing 8, 4, 6 — nicht Design-Token**
+- Fix: 8pt-Grid: nur 8, 12, 16, 20, 24pt Spacing-Werte
+
+### Code Quality Score: 3/10
+
+---
+
+## HRVTrendSheet.swift — 316 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 10
+
+### Meta:
+- Typ: Sheet (HRV-Trend-Insight, Premium)
+- Dependencies: AppViewModel, Charts
+- Verwendet von: InsightsScreen
+
+### Gefundene Issues:
+
+#### 🔴 Critical: 2
+
+**C17. Zeilen 185, 193, 201, 216: Sub-11pt Fonts — WCAG 1.4.4 (AA)**
+- Code (Zeile 185): `.font(.system(size: 8, weight: .medium))` — "Basis"-Annotation **8pt**
+- Code (Zeile 193): `.font(.system(size: 9, weight: .medium))` — Y-Achse
+- Code (Zeile 201): `.font(.system(size: 9, weight: .medium))` — X-Achse
+- Code (Zeile 216): `.font(.system(size: 10, weight: .semibold))` — Legende
+- WCAG: 1.4.4 (AA) — Minimum 11pt
+- Fix: Alle auf `.font(.caption2)` (11pt) erhöhen
+
+**C18. Nahezu alle UI-Strings hartkodiert — kein `String(localized:)` — WCAG 3.1.1**
+- Hartkodierte Strings (Auswahl):
+```swift
+.navigationTitle("HRV & Zyklus")
+Button("Fertig")
+Text("HRV & ZYKLUS")
+Text("Letzter Messwert")
+Text("Verlauf")
+Text("Letzte 60 Tage")
+Text("Basis")
+Text("HRV nach Phase")
+Text("Was sagt deine HRV?")
+```
+- Fix: Alle in `Localizable.xcstrings` auslagern
+
+#### 🟡 High: 4
+
+**H51. Zeile 244: Hartkodierter dynamischer deutscher Insight-Satz**
+- Code:
+```swift
+Text("Deine HRV ist in der \(best.localizedName) am höchsten — typisch für steigendes Östrogen.")
+```
+- Problem: String-Interpolation in hartkodiertem Satz → nicht lokalisierbar
+- Fix:
+```swift
+Text("hrv_highest_in_phase \(best.localizedName)")
+// In Localizable.xcstrings:
+// "hrv_highest_in_phase %@" = "Deine HRV ist in der %@ am höchsten — typisch für steigendes Östrogen."
+```
+
+**H52. Zeile 175-210: `Chart` ohne Accessibility-Deskriptoren — WCAG 2.1.1 (A)**
+- Code: `Chart { ... }` ohne `.accessibilityLabel` oder `AXChartDescriptorRepresentable`
+- Fix: `.accessibilityLabel(String(localized: "hrv_trend_chart_label"))`
+
+**H53. Zeile 216-225: Phasen-Legende — nur Farbe zur Phasen-Unterscheidung — WCAG 1.4.1**
+- Code: `Circle().fill(phase.accentColor)` als einziger Phasen-Indikator in der Legende
+- Problem: Farbblinde Nutzer können Phasen nicht unterscheiden
+- Fix: `Label(phase.localizedName, systemImage: phase.sfSymbol)` statt nur farbigem Circle
+
+**H54. Zeile 258-290: Info-Karte komplett hartkodiert Deutsch**
+- Code: Mehrzeiliger Info-Text ohne Lokalisierung
+- Fix: `String(localized: "hrv_info_card_text")`
+
+#### 🟢 Medium: 3
+
+**M31. Zeile 185: "Basis"-Annotation-Label dekorativ oder informatisch?**
+- Problem: Wenn informatisch → auf mind. `.caption2` erhöhen (→ bereits als C17 erfasst); dekorativ → `.accessibilityHidden(true)`
+- Needs user verification: Ist die Basis-Linie für Accessibility-Nutzer relevant?
+
+**M32. Zeile 175: Chart ohne Phasen-Overlay-Accessibility**
+- Code: Farbige Phasen-Rechtecke im Chart als dekorative Background-Marks ohne `.accessibilityHidden(true)`
+- Fix: `.accessibilityHidden(true)` auf dekorative Chart-Marks
+
+**M33. Zeile 126: Wert-Display `Text("\(latestHRV, format: .number.precision(...))ms")` — Einheit hartkodiert**
+- Fix: Einheit via `MeasurementFormatter` oder lokalisierter String `"hrv_unit_ms"` = `"ms"`
+
+#### ⚪ Low: 1
+
+**L18. Zeilen 140, 165: cornerRadius 20 und 16 — nicht Design-Token**
+- Fix: `AppDesign.Radius.element` (12) oder `AppDesign.Radius.card` (24)
+
+### Code Quality Score: 3.5/10
+
+---
+
+## ZykluslängenTrendSheet.swift — 518 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 13
+
+### Meta:
+- Typ: Sheet (Zykluslängen-Trend-Insight, Premium)
+- Dependencies: AppViewModel, Charts
+- Verwendet von: InsightsScreen
+
+### Gefundene Issues:
+
+#### 🔴 Critical: 2
+
+**C19. Zeilen 209, 244, 271, 291, 398, 399: Mehrere sub-11pt Fonts — WCAG 1.4.4 (AA)**
+- Code (Zeile 209): `.font(.system(size: 10, weight: .medium))` — Datum-Label
+- Code (Zeile 244): `.font(.system(size: 9, weight: .semibold))` — Balken-Label
+- Code (Zeile 271): `.font(.system(size: 9, weight: .bold, design: .rounded))` — "REGELMÄSSIGKEIT"
+- Code (Zeile 291): `.font(.system(size: 9, weight: .bold, design: .rounded))` — "VARIATION"
+- Code (Zeilen 398-399): `.font(.system(size: 9, weight: .medium))` — Statistik-Header
+- WCAG: 1.4.4 (AA) — alle unter 11pt-Minimum
+- Fix: Alle auf `.font(.caption2)` erhöhen
+
+**C20. Zeilen 36-44: Alle `regularityLabel`-Strings hartkodiert Deutsch**
+- Code:
+```swift
+private var regularityLabel: String {
+    guard let sd = standardDeviation else { return "Noch wenig Daten" }
+    if sd <= 2 { return "Sehr regelmäßig" }
+    if sd <= 4 { return "Leicht variabel" }
+    return "Variabel"
+}
+```
+- Plus: `navigationTitle("Zykluslängen-Trend")`, `Button("Fertig")`, alle Section-Titles hartkodiert
+- WCAG: 3.1.1 (A)
+- Fix: Alle in `Localizable.xcstrings` auslagern
+
+#### 🟡 High: 5
+
+**H55. Zeilen 60-95: `trendInsightText()` erzeugt hartkodierte deutsche Sätze**
+- Code:
+```swift
+return "Dein Zyklus war in den letzten \(recent.count) Perioden konstant bei \(minL) Tagen."
+return "Dein Zyklus hat sich von \(older)- auf \(recent)-Tage-Zyklen verändert."
+```
+- Problem: String-Interpolation in hartkodiertem Satz → nicht lokalisierbar
+- Fix:
+```swift
+String(localized: "cycle_stable_trend \(recent.count) \(minL)")
+// "cycle_stable_trend %lld %lld" = "Dein Zyklus war in den letzten %lld Perioden konstant bei %lld Tagen."
+```
+
+**H56. Zeile 439-442: Status-Dot — nur Farbe, kein Text — WCAG 1.4.1 (A)**
+- Code:
+```swift
+Circle()
+    .fill(statusColor)
+    .frame(width: 8, height: 8)
+```
+- Problem: Status wird ausschließlich über Farbe kommuniziert; kein `.accessibilityLabel` und kein begleitender Text
+- WCAG: 1.4.1 (A) — Use of Color
+- Fix:
+```swift
+Circle()
+    .fill(statusColor)
+    .frame(width: 8, height: 8)
+    .accessibilityLabel(statusLabelText)  // z.B. "Regelmäßig", "Variabel"
+// ODER: Circle + Text("●") mit color + Text(statusLabel)
+```
+
+**H57. Zeile 200-250: `Chart` ohne Accessibility-Deskriptoren — WCAG 2.1.1 (A)**
+- Code: `Chart { ... }` ohne `.accessibilityLabel`
+- Fix: `.accessibilityLabel(String(localized: "cycle_length_chart_label"))`
+
+**H58. Zeilen 265-295: Statistik-Kacheln (REGELMÄSSIGKEIT, VARIATION) nicht kombiniert**
+- Code: `VStack { Text(header); Text(value); Text(unit) }` ohne `.accessibilityElement`
+- Fix: `.accessibilityElement(children: .combine)` + beschreibendes `.accessibilityLabel`
+
+**H59. Zeile 395-430: Perioden-Liste — Row-Elemente nicht kombiniert**
+- Code: `HStack { Text(index); Text(date); Spacer(); Text(length) }` ohne Kombination
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("Periode \(index): \(date), \(length) Tage")`
+
+#### 🟢 Medium: 4
+
+**M34. Zeile 209: Datum-Label im Chart `DateFormatStyle` ohne Locale-Awareness**
+- Code: `.formatted(.dateTime.month(.abbreviated).day())` — direkt, ohne expliziten Locale
+- Problem: Kann je nach Gerät-Locale inkonsistent sein
+- Needs user verification: Testen ob Datum auf English-Gerät korrekt bleibt
+
+**M35. Zeile 244: Balken-Label mit `.lineLimit(1)` + fester Breite — Truncation-Risiko**
+- Code: `.frame(width: 20)` + `.lineLimit(1)` für Tages-Label
+- Fix: `.minimumScaleFactor(0.8)` hinzufügen
+
+**M36. Zeile 271: `.frame(width: 80)` für "REGELMÄSSIGKEIT" — Truncation bei Lokalisierung**
+- Problem: Wenn String nach Lokalisierung länger wird → Truncation
+- Fix: `.frame(maxWidth: 100)`
+
+**M37. Zeilen 200-250: Farbige Phasen-Annotation im Chart ohne `.accessibilityHidden(true)`**
+- Code: Dekorative Hintergrund-Rechtecke im Chart
+- Fix: `.accessibilityHidden(true)` auf dekorative Chart-Annotations
+
+#### ⚪ Low: 2
+
+**L19. Zeilen 265, 290: cornerRadius 20, 16 — nicht Design-Token**
+- Fix: `AppDesign.Radius.element` (12) oder `AppDesign.Radius.card` (24)
+
+**L20. Zeilen 80-95: Magic Numbers in Regularity-Thresholds (2.0, 4.0) — keine Konstanten**
+- Code: `if sd <= 2 { ... } if sd <= 4 { ... }`
+- Fix: Konstanten definieren: `static let regularCycleThreshold: Double = 2.0`
+
+### Code Quality Score: 4/10
+
+---
+
+## WorkoutHistorySheet.swift — 298 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 5
+
+### Meta:
+- Typ: Sheet (Workout-Verlauf)
+- Dependencies: AppViewModel, SwiftData
+- Verwendet von: InsightsScreen / TodayScreen
+
+### Stärken:
+- ✅ `WorkoutHistoryRow` mit `.accessibilityElement(children: .combine)` + `.accessibilityLabel` — Vorzeige-Implementierung
+- ✅ Gute Lokalisierung mit `String(localized:)` an den meisten Stellen
+- ✅ Semantische Fonts (`.headline`, `.caption`) in den Rows
+
+### Gefundene Issues:
+
+#### 🟡 High: 2
+
+**H60. Zeile 76: `.scrollEdgeEffectStyle(.soft, for: .top)` ohne `#available(iOS 26, *)` Guard**
+- Code:
+```swift
+.scrollEdgeEffectStyle(.soft, for: .top)
+```
+- Problem: API ist iOS 26+; kein Availability-Check → Compile-Error / Runtime-Crash auf iOS < 26
+- Fix:
+```swift
+.applyIf(true) { view in
+    if #available(iOS 26, *) {
+        view.scrollEdgeEffectStyle(.soft, for: .top)
+    } else {
+        view
+    }
+}
+// ODER via ViewModifier:
+// Siehe GlassModifier-Pattern in diesem Projekt
+```
+
+**H61. Zeile 105: `Text("\(cycleWorkoutCount)")` mit `.font(.system(size: 50, weight: .bold, design: .rounded))` — kein Dynamic Type**
+- Code: `.font(.system(size: 50, weight: .bold, design: .rounded))`
+- Kontext: Große Hero-Zahl für Workout-Count
+- Fix:
+```swift
+.font(.system(size: 50, weight: .bold, design: .rounded))
+.dynamicTypeSize(.large ... .accessibility2)  // Begrenzen statt unbegrenzt wachsen
+// ODER:
+.font(.largeTitle.bold()).fontDesign(.rounded)
+```
+
+#### 🟢 Medium: 2
+
+**M38. Zeilen 228-230: `dayLabel()` — "Heute, " und "Gestern, " hartkodiert**
+- Code:
+```swift
+if cal.isDateInToday(date) { return "Heute, \(dayPart)" }
+else if cal.isDateInYesterday(date) { return "Gestern, \(dayPart)" }
+```
+- Problem: Hartkodierte deutsche Labels; nicht lokalisierbar
+- Fix:
+```swift
+if cal.isDateInToday(date) {
+    return "\(String(localized: "label_today")), \(dayPart)"
+} else if cal.isDateInYesterday(date) {
+    return "\(String(localized: "label_yesterday")), \(dayPart)"
+}
+```
+
+**M39. Zeile 137: `withAnimation` in Filter-Button ohne Reduce-Motion-Check**
+- Code: `withAnimation(.easeInOut) { selectedType = type }`
+- Fix: `withAnimation(reduceMotion ? nil : .easeInOut) { selectedType = type }`
+
+#### ⚪ Low: 1
+
+**L21. Zeilen 145, 165: cornerRadius 20 und 22 — nicht Design-Token**
+- Fix: `AppDesign.Radius.card` (24) oder `AppDesign.Radius.element` (12)
+
+### Code Quality Score: 8.5/10
+

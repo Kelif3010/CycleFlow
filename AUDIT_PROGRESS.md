@@ -2,14 +2,14 @@
 
 > **Projekt:** CycleFlow 2.0 — Vollständiges UI/UX Audit
 > **Gestartet:** 2026-03-29
-> **Fortschritt:** Phase 1 ✅ | Phase 2 laufend 🔄 (Runde 1-4 abgeschlossen)
+> **Fortschritt:** Phase 1 ✅ | Phase 2 laufend 🔄 (Runde 1-6 abgeschlossen)
 
 ---
 
-## Status: Runde 1-5 ✅ — Runde 6 als nächstes 🔄
+## Status: Runde 1-6 ✅ — Runde 7 als nächstes 🔄
 
-**Fortschritt:** 29/48 View-Dateien analysiert (60%)
-**Gesamt Issues:** 94 gefunden
+**Fortschritt:** 35/48 View-Dateien analysiert (73%)
+**Gesamt Issues:** 150 gefunden
 
 ---
 
@@ -61,14 +61,14 @@
 - [x] `DaySummarySheet.swift` — ✅ Score 7.5/10 · 7 Issues (2 High)
 - [x] `BodyWeightLogSheet.swift` — ✅ Score 8.5/10 · 3 Issues (Medium)
 
-### Runde 6: Insights Sheets Teil 1 (6 Dateien) — 0/6 ⏳
+### Runde 6: Insights Sheets Teil 1 (6 Dateien) — 6/6 ✅
 
-- [ ] `PhaseInsightDetailSheet.swift` — Pending
-- [ ] `PhasePreviewSheet.swift` — Pending
-- [ ] `GewichtTrendSheet.swift` — Pending
-- [ ] `HRVTrendSheet.swift` — Pending
-- [ ] `ZykluslängenTrendSheet.swift` — Pending
-- [ ] `WorkoutHistorySheet.swift` — Pending
+- [x] `PhaseInsightDetailSheet.swift` — ✅ Score 3/10 · 12 Issues (2 Critical!)
+- [x] `PhasePreviewSheet.swift` — ✅ Score 8.5/10 · 4 Issues (2 High)
+- [x] `GewichtTrendSheet.swift` — ✅ Score 3/10 · 12 Issues (2 Critical!)
+- [x] `HRVTrendSheet.swift` — ✅ Score 3.5/10 · 10 Issues (2 Critical!)
+- [x] `ZykluslängenTrendSheet.swift` — ✅ Score 4/10 · 13 Issues (2 Critical!)
+- [x] `WorkoutHistorySheet.swift` — ✅ Score 8.5/10 · 5 Issues (2 High)
 
 ### Runde 7: Insights Sheets Teil 2 (6 Dateien) — 0/6 ⏳
 
@@ -91,7 +91,7 @@
 
 ## Gefundene Issues (Gesamt-Stand)
 
-### 🔴 Critical: 12
+### 🔴 Critical: 20
 
 | # | Datei | Zeile | Issue | WCAG SC |
 |---|-------|-------|-------|---------|
@@ -107,20 +107,28 @@
 | C10 | WorkoutHeatmapView.swift | 99 | 9pt Wochentag-Labels — unter Minimum | 1.4.4 (AA) |
 | C11 | WorkoutHeatmapView.swift | 107-122 | Grid via onTapGesture: VoiceOver-unzugänglich | 2.1.1 (A) |
 | C12 | CycleTimelineView.swift | 48-52 | Timeline via onTapGesture: VoiceOver-unzugänglich | 2.1.1 (A) |
+| C13 | PhaseInsightDetailSheet.swift | 274,282,307,396,417,484,509,546 | 8-10pt Fonts — unter Minimum | 1.4.4 (AA) |
+| C14 | PhaseInsightDetailSheet.swift | 71-183 | Massive hartkodierte Strings + dynamische Satzgenerierung | 3.1.1 (A) |
+| C15 | GewichtTrendSheet.swift | 106,171,181,192,301 | 8-10pt Fonts — 8pt schwerster Verstoß | 1.4.4 (AA) |
+| C16 | GewichtTrendSheet.swift | passim | Alle UI-Strings hartkodiert, kein String(localized:) | 3.1.1 (A) |
+| C17 | HRVTrendSheet.swift | 185,193,201,216 | 8-10pt Fonts | 1.4.4 (AA) |
+| C18 | HRVTrendSheet.swift | passim | Alle UI-Strings hartkodiert | 3.1.1 (A) |
+| C19 | ZykluslängenTrendSheet.swift | 209,244,271,291,398,399 | 9-10pt Fonts | 1.4.4 (AA) |
+| C20 | ZykluslängenTrendSheet.swift | 36-44,passim | regularityLabel + alle Strings hartkodiert | 3.1.1 (A) |
 
-### 🟡 High: 26
+### 🟡 High: 61
 
-*(Vollständige Liste in AUDIT_RESULTS.md)*
+*(Vollständige Liste in AUDIT_RESULTS.md — H1 bis H61)*
 
-### 🟢 Medium: 24
+### 🟢 Medium: 39
 
-*(Vollständige Liste in AUDIT_RESULTS.md)*
+*(Vollständige Liste in AUDIT_RESULTS.md — M1 bis M39)*
 
-### ⚪ Low: 14
+### ⚪ Low: 21
 
-*(Vollständige Liste in AUDIT_RESULTS.md)*
+*(Vollständige Liste in AUDIT_RESULTS.md — L1 bis L21)*
 
-**Total:** 76 Issues | 23 Dateien analysiert
+**Total:** 150 Issues (nach Runde 6) | 35 Dateien analysiert
 
 ---
 
@@ -129,25 +137,28 @@
 | Metrik | Wert |
 |--------|------|
 | Dateien total | 48 View-Dateien |
-| Analysiert | 29 |
-| Ausstehend | 19 |
-| Critical Issues | 12 |
-| High Issues | 31 |
-| Medium Issues | 30 |
+| Analysiert | 35 |
+| Ausstehend | 13 |
+| Critical Issues | 20 |
+| High Issues | 61 |
+| Medium Issues | 39 |
 | Low Issues | 21 |
-| Gesamt Issues | 94 |
+| Gesamt Issues | 150 |
 
 ---
 
 ## Letzte Aktivität
 
 ```
-2026-03-29 — Runde 1-4 abgeschlossen
+2026-03-29 — Runde 1-6 abgeschlossen
   ✅ Runde 1 (4 Dateien): GlassModifier, SheetComponents, AppDesign, CyclePhase+Visuals
   ✅ Runde 2 (7 Dateien): Alle Screens
   ✅ Runde 3 (8 Dateien): Alle Components
   ✅ Runde 4 (6 Dateien): Alle primären Sheets
-  → Runde 5 als nächstes: Secondary Components
-  → 12 Critical Issues identifiziert
-  → 3 Dateien mit Score < 6: InsightsScreen (5.5), TodayHeroView (5), WorkoutHeatmapView (5.5)
+  ✅ Runde 5 (6 Dateien): Secondary Components
+  ✅ Runde 6 (6 Dateien): Insights Sheets Teil 1
+  → Runde 7 als nächstes: Insights Sheets Teil 2
+  → 20 Critical Issues identifiziert
+  → Schlechteste Dateien: PhaseInsightDetailSheet (3/10), GewichtTrendSheet (3/10), HRVTrendSheet (3.5/10), ZykluslängenTrendSheet (4/10)
+  → Haupt-Pattern: Massiv hartkodierte Strings in allen Insight-Sheets + sub-11pt Fonts in Charts
 ```
