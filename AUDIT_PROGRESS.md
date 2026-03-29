@@ -6,10 +6,10 @@
 
 ---
 
-## Status: Runde 1-4 ✅ — Runde 5 als nächstes 🔄
+## Status: Runde 1-5 ✅ — Runde 6 als nächstes 🔄
 
-**Fortschritt:** 23/48 View-Dateien analysiert (48%)
-**Gesamt Issues:** 76 gefunden
+**Fortschritt:** 29/48 View-Dateien analysiert (60%)
+**Gesamt Issues:** 94 gefunden
 
 ---
 
@@ -52,14 +52,14 @@
 - [x] `PaywallSheet.swift` — ✅ Score 7.5/10 · 3 Issues (High)
 - [x] `HealthPermissionPrimerSheet.swift` — ✅ Score 8/10 · 4 Issues (1 High)
 
-### Runde 5: Secondary Components (6 Dateien) — 0/6 ⏳
+### Runde 5: Secondary Components (6 Dateien) — 6/6 ✅
 
-- [ ] `PhaseHeroCard.swift` — Pending
-- [ ] `TodayDecisionCard.swift` — Pending
-- [ ] `NutritionTipCard.swift` — Pending
-- [ ] `BodyWeightContextCard.swift` — Pending
-- [ ] `DaySummarySheet.swift` — Pending
-- [ ] `BodyWeightLogSheet.swift` — Pending
+- [x] `PhaseHeroCard.swift` — ✅ Score 8.5/10 · 3 Issues (1 High)
+- [x] `TodayDecisionCard.swift` — ✅ Score 8.5/10 · 3 Issues (1 High)
+- [x] `NutritionTipCard.swift` — ✅ Score 9.5/10 · 1 Issue (Low) 🏆
+- [x] `BodyWeightContextCard.swift` — ✅ Score 9/10 · 1 Issue (High)
+- [x] `DaySummarySheet.swift` — ✅ Score 7.5/10 · 7 Issues (2 High)
+- [x] `BodyWeightLogSheet.swift` — ✅ Score 8.5/10 · 3 Issues (Medium)
 
 ### Runde 6: Insights Sheets Teil 1 (6 Dateien) — 0/6 ⏳
 
@@ -129,13 +129,13 @@
 | Metrik | Wert |
 |--------|------|
 | Dateien total | 48 View-Dateien |
-| Analysiert | 23 |
-| Ausstehend | 25 |
+| Analysiert | 29 |
+| Ausstehend | 19 |
 | Critical Issues | 12 |
-| High Issues | 26 |
-| Medium Issues | 24 |
-| Low Issues | 14 |
-| Gesamt Issues | 76 |
+| High Issues | 31 |
+| Medium Issues | 30 |
+| Low Issues | 21 |
+| Gesamt Issues | 94 |
 
 ---
 

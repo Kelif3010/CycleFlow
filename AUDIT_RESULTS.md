@@ -1329,3 +1329,163 @@ Image(systemName: authorizationState == .denied ? "gearshape.2.fill" : "heart.te
 **L7. Zeilen 49, 58: cornerRadius 20 nicht Design-Token**
 - Code: `RoundedRectangle(cornerRadius: 20, style: .continuous)` für Buttons
 - Fix: `AppDesign.Radius.card` (24) verwenden
+
+---
+
+# RUNDE 5: Secondary Components
+
+---
+
+## PhaseHeroCard.swift — 71 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 3
+
+### Gefundene Issues:
+
+#### 🟡 High: 1
+
+**H34. Zeile 40: Fixed Font `.system(size: 36, ...)` — kein Dynamic Type**
+- Code: `Text(phase.localizedName).font(.system(size: 36, weight: .bold, design: .rounded))`
+- Problem: Phase-Name im Hero-Card skaliert nicht
+- Fix: `.font(.system(size: 36, weight: .bold, design: .rounded).relativeTo(.largeTitle))`
+
+#### 🟢 Medium: 1
+
+**M16. Zeilen 22-36: Dekorative Overlay-Elemente ohne `.accessibilityHidden(true)`**
+- Code: `ZStack { Circle()...; Circle()...; Image(systemName: phase.symbolName)... }`
+- Problem: Dekorative Kreise und großes Phase-Icon werden von VoiceOver navigiert
+- Fix: `.accessibilityHidden(true)` auf den äußeren `ZStack`
+
+#### ⚪ Low: 1
+
+**L8. Zeilen 10, 58: cornerRadius 34 und 20 nicht Design-Token**
+- Fix: `AppDesign.Radius.hero` (36) und `.card` (24)
+
+### Code Quality Score: 8.5/10
+
+---
+
+## TodayDecisionCard.swift — 216 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 3
+
+### Meta:
+- Hervorragende Accessibility: `.accessibilityElement(children: .ignore)` + vollständiges `accessibilityLabel` ✅
+- `.accessibilityHidden(true)` auf dekorativen Elementen ✅
+
+### Gefundene Issues:
+
+#### 🟡 High: 1
+
+**H35. Zeile 28: Fixed Font `.system(size: 30, ...)` — kein Dynamic Type**
+- Code: `Text(decision.kind.localizedTitle).font(.system(size: 30, weight: .bold, design: .rounded))`
+- Fix: `.font(.system(size: 30, weight: .bold, design: .rounded).relativeTo(.title))`
+
+#### 🟢 Medium: 2
+
+**M17. Zeile 76: `.background(.white.opacity(0.55), ...)` — hardcoded Weiß**
+- Problem: Im Dark Mode zu hell
+- Fix: `.background(Color.primary.opacity(0.07), in: Capsule())`
+
+**M18. Zeile 149: `.background(.white.opacity(0.35), ...)` — hardcoded Weiß**
+- Fix: `.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))`
+
+### Code Quality Score: 8.5/10 — Accessibility Muster-Implementierung ✅
+
+---
+
+## NutritionTipCard.swift — 151 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 1
+
+### Meta:
+- Vollständige Accessibility: `.accessibilityLabel`, `.accessibilityValue`, `.accessibilityHint` ✅
+- Design-System-konform, Lokalisierung vollständig ✅
+
+### Gefundene Issues:
+
+#### ⚪ Low: 1
+
+**L9. Zeile 129: `fork.knife` Icon in NutritionTipRow dekorativ, nicht versteckt**
+- Fix: `.accessibilityHidden(true)` auf das Image
+
+### Code Quality Score: 9.5/10 🏆
+
+---
+
+## BodyWeightContextCard.swift — 141 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 1
+
+### Meta:
+- Hervorragende Accessibility: `.accessibilityElement(children: .ignore)` + vollständiges `accessibilityLabel` ✅
+
+### Gefundene Issues:
+
+#### 🟡 High: 1
+
+**H36. Zeile 32: Fixed Font `.system(size: 28, ...)` — kein Dynamic Type**
+- Code: `.font(.system(size: 28, weight: .bold, design: .rounded))` für Gewichtswert
+- Fix: `.font(.system(size: 28, weight: .bold, design: .rounded).relativeTo(.title2))`
+
+### Code Quality Score: 9/10
+
+---
+
+## DaySummarySheet.swift — 444 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 7
+
+### Gefundene Issues:
+
+#### 🟡 High: 2
+
+**H37. Zeile 158: Fixed Font `.system(size: 26, ...)` — kein Dynamic Type**
+- Code: `Text(day.phase.localizedName).font(.system(size: 26, weight: .bold, design: .rounded))`
+- Fix: `.font(.title2.weight(.bold))`
+
+**H38. Zeile 226: Fixed Font `.system(size: 28, weight: .black, ...)` — Schlaf-Hero**
+- Fix: `.font(.system(size: 28, weight: .black, design: .rounded).relativeTo(.title2))`
+
+#### 🟢 Medium: 3
+
+**M19. Zeilen 289-297: Energie-Dots — nur Farbe, kein Accessibility-Value (WCAG 1.4.1)**
+- Code: `ForEach(1...5) { Circle().fill(i <= energy ? accentColor : gray) }`
+- Fix: `.accessibilityValue("\(energy) von 5")` auf den HStack
+
+**M20. Zeile 259: Fixed Font `.system(size: 20, ...)` — HRV-Wert**
+- Fix: `.font(.title3.weight(.bold))`
+
+**M21. Zeile 186: `Label("PR", ...)` — Abkürzung nicht beschreibend**
+- Fix: `Label(String(localized: "day.summary.pr", defaultValue: "Persönlicher Rekord"), systemImage: "trophy.fill")`
+
+#### ⚪ Low: 2
+
+**L10. Zeile 364: `"· RPE \(rpe)"` — Abkürzung nicht lokalisiert**
+**L11. Zeile 416: cornerRadius 18 nicht Design-Token**
+
+### Code Quality Score: 7.5/10
+
+---
+
+## BodyWeightLogSheet.swift — 148 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 3
+
+### Gefundene Issues:
+
+#### 🟢 Medium: 2
+
+**M22. Zeile 34: Phase-Emoji ohne `.accessibilityHidden(true)`**
+- Code: `Text(phase.emoji).font(.system(size: 32)).frame(width: 40)`
+- Problem: Emoji dekorativ; `Text(phase.localizedName)` auf Zeile 39 kommuniziert die Phase bereits
+- Fix: `.accessibilityHidden(true)` auf `Text(phase.emoji)`
+
+**M23. Zeile 83: `withAnimation` — kein Reduce-Motion-Check**
+- Fix: `withAnimation(reduceMotion ? nil : .default) { ... }`
+
+#### ⚪ Low: 1
+
+**L12. Zeilen 51, 107: cornerRadius 20 und 16 nicht Design-Token**
+
+### Code Quality Score: 8.5/10
