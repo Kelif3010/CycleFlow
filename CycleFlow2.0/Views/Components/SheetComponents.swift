@@ -83,11 +83,13 @@ struct SheetContainer<Content: View>: View {
                         .symbolRenderingMode(.hierarchical)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "common.close", defaultValue: "Schließen"))
+                .accessibilityHint(String(localized: "common.close.hint", defaultValue: "Sheet schließen"))
             }
             .padding(.horizontal, AppDesign.Spacing.sectionSpacing)
             .padding(.top, AppDesign.Spacing.sectionSpacing)
             .padding(.bottom, AppDesign.Spacing.elementSpacing)
-            .background(.background)
+            .background(AppDesign.Palette.screenBackground)
             
             // Scrollable Content
             ScrollView {
@@ -99,7 +101,7 @@ struct SheetContainer<Content: View>: View {
                 .padding(.bottom, 80) 
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(AppDesign.Palette.screenBackground)
             .safeAreaInset(edge: .bottom) {
                 // Sticky Action Button
                 VStack {
@@ -257,11 +259,16 @@ struct LargeValueInput: View {
                         .background(Color.secondary.opacity(0.1), in: Circle())
                 }
                 .buttonStyle(ScaleButtonStyle())
+                .accessibilityLabel(String(localized: "common.decrease", defaultValue: "Verringern"))
                 
                 // Slider
                 Slider(value: $value, in: range, step: step)
                     .tint(color)
-                
+                    .accessibilityLabel(unit)
+                    .accessibilityValue(
+                        "\(Int(value.rounded())) \(unit)"
+                    )
+
                 Button {
                     if value < range.upperBound { value += step }
                 } label: {
@@ -271,6 +278,7 @@ struct LargeValueInput: View {
                         .background(Color.secondary.opacity(0.1), in: Circle())
                 }
                 .buttonStyle(ScaleButtonStyle())
+                .accessibilityLabel(String(localized: "common.increase", defaultValue: "Erhöhen"))
             }
         }
     }
