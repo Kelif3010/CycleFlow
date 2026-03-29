@@ -2,14 +2,14 @@
 
 > **Projekt:** CycleFlow 2.0 — Vollständiges UI/UX Audit
 > **Gestartet:** 2026-03-29
-> **Fortschritt:** Phase 1 ✅ | Phase 2 laufend 🔄 (Runde 1-6 abgeschlossen)
+> **Fortschritt:** Phase 1 ✅ | Phase 2 laufend 🔄 (Runde 1-7 abgeschlossen)
 
 ---
 
-## Status: Runde 1-6 ✅ — Runde 7 als nächstes 🔄
+## Status: Runde 1-7 ✅ — Runde 8 als nächstes 🔄
 
-**Fortschritt:** 35/48 View-Dateien analysiert (73%)
-**Gesamt Issues:** 150 gefunden
+**Fortschritt:** 41/48 View-Dateien analysiert (85%)
+**Gesamt Issues:** 209 gefunden
 
 ---
 
@@ -70,14 +70,14 @@
 - [x] `ZykluslängenTrendSheet.swift` — ✅ Score 4/10 · 13 Issues (2 Critical!)
 - [x] `WorkoutHistorySheet.swift` — ✅ Score 8.5/10 · 5 Issues (2 High)
 
-### Runde 7: Insights Sheets Teil 2 (6 Dateien) — 0/6 ⏳
+### Runde 7: Insights Sheets Teil 2 (6 Dateien) — 6/6 ✅
 
-- [ ] `StimmungsverlaufSheet.swift` — Pending
-- [ ] `MusterDetailSheet.swift` — Pending
-- [ ] `RegenMusterSheet.swift` — Pending
-- [ ] `PRAnalyseSheet.swift` — Pending
-- [ ] `PerformanceProfilSheet.swift` — Pending
-- [ ] `TrainingPlanSheet.swift` — Pending
+- [x] `StimmungsverlaufSheet.swift` — ✅ Score 8/10 · 4 Issues (1 High)
+- [x] `MusterDetailSheet.swift` — ✅ Score 3/10 · 14 Issues (2 Critical!)
+- [x] `RegenMusterSheet.swift` — ✅ Score 6/10 · 12 Issues (1 Critical)
+- [x] `PRAnalyseSheet.swift` — ✅ Score 2.5/10 · 12 Issues (2 Critical!)
+- [x] `PerformanceProfilSheet.swift` — ✅ Score 3/10 · 13 Issues (2 Critical!)
+- [x] `TrainingPlanSheet.swift` — ✅ Score 8.5/10 · 4 Issues (1 High)
 
 ### Runde 8: Supplementary Sheets (5 Dateien) — 0/5 ⏳
 
@@ -91,7 +91,7 @@
 
 ## Gefundene Issues (Gesamt-Stand)
 
-### 🔴 Critical: 20
+### 🔴 Critical: 27
 
 | # | Datei | Zeile | Issue | WCAG SC |
 |---|-------|-------|-------|---------|
@@ -115,20 +115,27 @@
 | C18 | HRVTrendSheet.swift | passim | Alle UI-Strings hartkodiert | 3.1.1 (A) |
 | C19 | ZykluslängenTrendSheet.swift | 209,244,271,291,398,399 | 9-10pt Fonts | 1.4.4 (AA) |
 | C20 | ZykluslängenTrendSheet.swift | 36-44,passim | regularityLabel + alle Strings hartkodiert | 3.1.1 (A) |
+| C21 | MusterDetailSheet.swift | 82,103,154,157,160,240,257,285 | 9-10pt Fonts | 1.4.4 (AA) |
+| C22 | MusterDetailSheet.swift | passim | Alle Strings hartkodiert + contextText + tipCards | 3.1.1 (A) |
+| C23 | RegenMusterSheet.swift | 101,198 | 10pt Fonts | 1.4.4 (AA) |
+| C24 | PRAnalyseSheet.swift | 113,175,193,235,263,269,293,363,374 | 7-10pt Fonts — 7pt absoluter Tiefpunkt! | 1.4.4 (AA) |
+| C25 | PRAnalyseSheet.swift | passim | Alle Strings hartkodiert inkl. prBiologyText | 3.1.1 (A) |
+| C26 | PerformanceProfilSheet.swift | 140,263,285,375 | 7-9pt Fonts | 1.4.4 (AA) |
+| C27 | PerformanceProfilSheet.swift | passim | Alle Strings hartkodiert + Satz-Generierung | 3.1.1 (A) |
 
-### 🟡 High: 61
+### 🟡 High: 90
 
-*(Vollständige Liste in AUDIT_RESULTS.md — H1 bis H61)*
+*(Vollständige Liste in AUDIT_RESULTS.md — H1 bis H90)*
 
-### 🟢 Medium: 39
+### 🟢 Medium: 56
 
-*(Vollständige Liste in AUDIT_RESULTS.md — M1 bis M39)*
+*(Vollständige Liste in AUDIT_RESULTS.md — M1 bis M56)*
 
-### ⚪ Low: 21
+### ⚪ Low: 27
 
-*(Vollständige Liste in AUDIT_RESULTS.md — L1 bis L21)*
+*(Vollständige Liste in AUDIT_RESULTS.md — L1 bis L27)*
 
-**Total:** 150 Issues (nach Runde 6) | 35 Dateien analysiert
+**Total:** 209 Issues (nach Runde 7) | 41 Dateien analysiert
 
 ---
 
@@ -137,28 +144,31 @@
 | Metrik | Wert |
 |--------|------|
 | Dateien total | 48 View-Dateien |
-| Analysiert | 35 |
-| Ausstehend | 13 |
-| Critical Issues | 20 |
-| High Issues | 61 |
-| Medium Issues | 39 |
-| Low Issues | 21 |
-| Gesamt Issues | 150 |
+| Analysiert | 41 |
+| Ausstehend | 7 |
+| Critical Issues | 27 |
+| High Issues | 90 |
+| Medium Issues | 56 |
+| Low Issues | 27 |
+| Gesamt Issues | 209 |
 
 ---
 
 ## Letzte Aktivität
 
 ```
-2026-03-29 — Runde 1-6 abgeschlossen
+2026-03-29 — Runde 1-7 abgeschlossen
   ✅ Runde 1 (4 Dateien): GlassModifier, SheetComponents, AppDesign, CyclePhase+Visuals
   ✅ Runde 2 (7 Dateien): Alle Screens
   ✅ Runde 3 (8 Dateien): Alle Components
   ✅ Runde 4 (6 Dateien): Alle primären Sheets
   ✅ Runde 5 (6 Dateien): Secondary Components
   ✅ Runde 6 (6 Dateien): Insights Sheets Teil 1
-  → Runde 7 als nächstes: Insights Sheets Teil 2
-  → 20 Critical Issues identifiziert
-  → Schlechteste Dateien: PhaseInsightDetailSheet (3/10), GewichtTrendSheet (3/10), HRVTrendSheet (3.5/10), ZykluslängenTrendSheet (4/10)
-  → Haupt-Pattern: Massiv hartkodierte Strings in allen Insight-Sheets + sub-11pt Fonts in Charts
+  ✅ Runde 7 (6 Dateien): Insights Sheets Teil 2
+  → Runde 8 als nächstes: Supplementary Sheets (5 Dateien)
+  → 27 Critical Issues identifiziert
+  → ABSOLUTER TIEFPUNKT: PRAnalyseSheet.swift + PerformanceProfilSheet.swift haben 7pt-Fonts
+  → Schlechteste Datei: PRAnalyseSheet (2.5/10), MusterDetailSheet (3/10), PerformanceProfilSheet (3/10)
+  → Beste Datei: TrainingPlanSheet (8.5/10) — Vorzeige-Lokalisierung ✅
+  → Haupt-Pattern: Alle Premium-Insight-Sheets komplett ohne Lokalisierung + sub-11pt bis 7pt Fonts
 ```

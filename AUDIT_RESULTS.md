@@ -8,13 +8,13 @@
 
 | Priorität | Anzahl |
 |-----------|--------|
-| 🔴 Critical | 20 |
-| 🟡 High | 61 |
-| 🟢 Medium | 39 |
-| ⚪ Low | 21 |
-| **Gesamt** | **150** |
+| 🔴 Critical | 27 |
+| 🟡 High | 90 |
+| 🟢 Medium | 56 |
+| ⚪ Low | 27 |
+| **Gesamt** | **209** |
 
-*Stand nach Runde 6 (35/48 Dateien analysiert)*
+*Stand nach Runde 7 (41/48 Dateien analysiert)*
 
 ---
 
@@ -2036,6 +2036,490 @@ if cal.isDateInToday(date) {
 
 **L21. Zeilen 145, 165: cornerRadius 20 und 22 — nicht Design-Token**
 - Fix: `AppDesign.Radius.card` (24) oder `AppDesign.Radius.element` (12)
+
+### Code Quality Score: 8.5/10
+
+
+---
+
+# RUNDE 7: Insights Sheets Teil 2
+
+---
+
+## StimmungsverlaufSheet.swift — 271 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 4
+
+### Meta:
+- Typ: Sheet (Stimmungsverlauf-Insight)
+- Dependencies: MorningCheckinViewModel, Charts
+- Verwendet von: InsightsScreen
+
+### Stärken:
+- ✅ Sehr gute Lokalisierung mit `String(localized:)` überall
+- ✅ Semantische Fonts: `.caption2`, `.caption`, `.subheadline`, `.headline`
+- ✅ `ContentUnavailableView` für Empty-State
+- ✅ `fixedSize(horizontal: false, vertical: true)` korrekt eingesetzt
+
+### Gefundene Issues:
+
+#### 🟡 High: 1
+
+**H62. Zeilen 222-248: `energyLabel()` und `sleepLabel()` — hartkodierte deutsche Chart-Labels**
+- Code:
+```swift
+case 1: return "Erschöpft"
+case 2: return "Müde"
+case 3: return "Ok"
+// ...
+case 1: return "Schlecht"
+case 5: return "Gut"
+```
+- Problem: Chart-Achsen-Labels vollständig hartkodiert; nicht lokalisierbar
+- Fix: In `Localizable.xcstrings` auslagern und `String(localized: "energy.label.exhausted")` etc. nutzen
+
+#### 🟢 Medium: 2
+
+**M40. Zeilen 60-95, 109-136: Charts ohne Accessibility-Deskriptoren — WCAG 2.1.1 (A)**
+- Code: `Chart { PointMark... LineMark... }` + `Chart { BarMark... }` — kein `.accessibilityLabel`
+- Problem: Blinde Nutzer können Chartdaten nicht lesen
+- Fix:
+```swift
+Chart(last28Records) { ... }
+    .accessibilityLabel(String(localized: "stimmung.energy.chart.label"))
+```
+
+**M41. Zeilen 65, 114: Farbe allein kommuniziert Energie-Level — WCAG 1.4.1 (A)**
+- Code: `PointMark.foregroundStyle(energyColor(record.data.energyLevel).gradient)` — nur Farbe differenziert Level
+- Problem: Farbblinde Nutzer können Energie-Level nicht am Dot-Farbverlauf ablesen
+- Needs user verification: Sind Achsen-Labels ausreichend als Alternative? (`.chartYAxis` mit Labels ist vorhanden — vertretbar wenn Labels leicht lesbar sind)
+
+#### ⚪ Low: 1
+
+**L22. Zeilen 209, 264: cornerRadius 18 — nicht Design-Token**
+- Fix: `AppDesign.Radius.card` (24) oder `AppDesign.Radius.element` (12)
+
+### Code Quality Score: 8/10
+
+---
+
+## MusterDetailSheet.swift — 475 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 14
+
+### Meta:
+- Typ: Sheet (Symptom-Muster-Detail, Premium)
+- Dependencies: InsightsViewModel
+- Verwendet von: InsightsScreen
+
+### Gefundene Issues:
+
+#### 🔴 Critical: 2
+
+**C21. Zeilen 82, 154, 157, 160, 240, 248, 257, 285: Mehrere 9-10pt Fonts — WCAG 1.4.4 (AA)**
+- Code (Zeile 82): `.font(.system(size: 9, weight: .bold))` — Phase-Chip Label
+- Code (Zeile 103): `.font(.system(size: 10, weight: .medium))` — Zyklus-Zähler
+- Code (Zeile 154): `.font(.system(size: 9, weight: .medium))` — "TAG 1"
+- Code (Zeile 157): `.font(.system(size: 9, weight: .bold))` — "(PEAK)" Label
+- Code (Zeile 160): `.font(.system(size: 9, weight: .medium))` — "TAG N" Label
+- Code (Zeile 240): `.font(.system(size: 9, weight: .bold))` — "PEAK-FENSTER"
+- Code (Zeile 248): `.font(.system(size: 10, weight: .semibold))` — Phasenname
+- Code (Zeile 257): `.font(.system(size: 9, weight: .bold))` — "EINTRÄGE"
+- Code (Zeile 264): `.font(.system(size: 10))` — "geloggte Tage"
+- Code (Zeile 285): `.font(.system(size: 9, weight: .bold))` — "EXPERT-RAT"
+- WCAG: 1.4.4 (AA) — alle unter 11pt-Minimum
+- Fix: Alle auf `.font(.caption2)` erhöhen
+
+**C22. Nahezu alle Strings hartkodiert — kein `String(localized:)` — WCAG 3.1.1**
+- Hartkodierte Strings:
+  - `navigationTitle("Muster-Analyse")`
+  - `Button("Fertig")`
+  - `Text("Auftreten im Zyklus")`
+  - `Text("TAG 1")`, `Text("TAG \(N)")`, `Text("(PEAK)")`
+  - `Text("Fakten")`
+  - `Text("PEAK-FENSTER")`, `Text("EINTRÄGE")`
+  - `Text("Empfehlungen")`, `Text("EXPERT-RAT")`
+  - `Text("von \(pattern.totalCycles)\nZyklen")`
+  - `Text("geloggte Tage")`
+  - `Text("Analysiert aus \(totalEntries) Einträgen über \(cycleCount) Zyklen.")`
+- Fix: Alle in `Localizable.xcstrings` auslagern
+
+#### 🟡 High: 7
+
+**H63. Zeilen 90, 100, 126: Fixed Fonts für Headline und Hero-Zahlen — kein Dynamic Type**
+- Code:
+  - `.font(.system(size: 26, weight: .heavy, design: .rounded))` — Muster-Titel
+  - `.font(.system(size: 36, weight: .bold, design: .rounded))` — Zyklus-Zähler
+  - `.font(.system(size: 22, weight: .bold, design: .rounded))` — Bento-Stat
+- Fix: `.font(.title2.bold()).fontDesign(.rounded)` etc.
+
+**H64. Zeile 362-381: `contextText` — vollständig hartkodierter Deutsch-Text (Symptom-Beschreibungen)**
+- Code: 8 separate hartkodierte mehrzeilige deutsche Erklärungstexte per Symptom-Typ
+- Problem: Kein `String(localized:)` — App lässt sich nicht lokalisieren
+- Fix: `String(localized: "symptom.context.\(symptom.rawValue)")` für jeden Typ
+
+**H65. Zeile 390-464: `tipCards` — vollständig hartkodierter Deutsch-Text (Empfehlungen)**
+- Code: 8 Symptom-Typen × 2 TipCards = 16 hartkodierte Title+Body-Strings
+- Fix: Alle in `Localizable.xcstrings` mit Keys wie `"tip.cramps.warmth.title"`, `"tip.cramps.warmth.body"` etc.
+
+**H66. Zeilen 172-200: `cycleBarChart` — benutzerdefinierter Chart ohne Accessibility**
+- Code: `GeometryReader { HStack { ForEach(1...total) { RoundedRectangle... } } }` — keine Accessibility
+- Problem: VoiceOver kann Chart-Inhalte nicht lesen
+- Fix: `.accessibilityLabel("cycle_chart_label")` + `.accessibilityValue("Peak: Tag \(peakStart)–\(peakEnd)")` auf Container
+
+**H67. Zeile 281-290: `empfehlungenSection` Header — Icon + Title nicht kombiniert**
+- Code: `HStack { Text("Empfehlungen"); Spacer(); Text("EXPERT-RAT") }` — zwei separate VoiceOver-Elemente
+- Fix: `.accessibilityElement(children: .combine)`
+
+**H68. Zeile 293-321: Tip-Cards Icon + Title + Body nicht kombiniert**
+- Code: `HStack { ZStack { Circle; Image }; VStack { Text(title); Text(body) } }` ohne Kombination
+- Fix: `.accessibilityElement(children: .combine)` auf jede Tip-Card HStack
+
+**H69. Zeile 328-344: `quoteFooter` — hartkodierter deutscher Zitat-Text**
+- Code: `Text("Dein Körper spricht zu dir. Diese Einblicke basieren ausschließlich auf deinen eigenen Einträgen — kein Algorithmus, keine Hochrechnung.")`
+- Fix: `String(localized: "muster.quote_footer")`
+
+#### 🟢 Medium: 4
+
+**M42. Zeilen 205-272: `bentoStats` — alle drei Statistik-Kacheln nicht für VoiceOver kombiniert**
+- Code: `VStack { ZStack {...}; Spacer(); VStack { Text(count); Text("Zyklen") } }` ohne Kombination
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("Matching Cycles: \(pattern.matchingCycles) von \(pattern.totalCycles)")`
+
+**M43. Zeile 63-138: `heroSection` — dekoratives Ambient-Glow-Rechteck ohne `.accessibilityHidden(true)`**
+- Code: `RoundedRectangle(cornerRadius: 28).fill(LinearGradient...).blur(radius: 1)` — dekorativ
+- Fix: `.accessibilityHidden(true)` auf dekorativen Background
+
+**M44. Zeile 115-129: Icon-Kreis + Analyse-Subtitle nicht kombiniert**
+- Code: `HStack { ZStack { Circle; Image }; Text("Analysiert aus...") }` ohne Kombination
+- Fix: `.accessibilityElement(children: .combine)` + Icon `.accessibilityHidden(true)`
+
+**M45. Zeilen 67, 133, 168, 234, 252, 269: Inkonsistente cornerRadius-Werte (28, 24, 20, 22, 6)**
+- Fix: Design-Token `AppDesign.Radius.hero` (36), `.card` (24), `.element` (12) einheitlich verwenden
+
+#### ⚪ Low: 1
+
+**L23. Zeilen 116-123, 297: Dekorative Icon-Kreise ohne `.accessibilityHidden(true)`**
+- Code: `ZStack { Circle().fill(phaseColor.opacity(0.14)); Image(systemName: symptomSymbol) }` — Icon hier dekorativ (Text daneben)
+- Fix: `.accessibilityHidden(true)` auf den ZStack-Container
+
+### Code Quality Score: 3/10
+
+---
+
+## RegenMusterSheet.swift — 252 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 12
+
+### Meta:
+- Typ: Sheet (Regenerations-Muster, Premium)
+- Dependencies: SwiftData `@Query`, DailyHealthContext
+- Verwendet von: InsightsScreen
+
+### Gefundene Issues:
+
+#### 🔴 Critical: 1
+
+**C23. Zeilen 101, 198: Sub-11pt Fonts — WCAG 1.4.4 (AA)**
+- Code (Zeile 101): `.font(.system(size: 10, weight: .bold, design: .rounded))` — Hero-Label "DEIN ERHOLUNGS-RHYTHMUS"
+- Code (Zeile 198): `.font(.system(size: 10, weight: .semibold))` — Metric-Icon
+- WCAG: 1.4.4 (AA) — unter 11pt-Minimum
+- Fix: `.font(.caption2).fontWeight(.bold).fontDesign(.rounded)` / `.font(.caption2).fontWeight(.semibold)`
+
+#### 🟡 High: 8
+
+**H70. Zeilen 42-47: `comparisonInsight` — hartkodierte deutsche Satz-Generierung**
+- Code:
+```swift
+return "In deiner \(phase.localizedName) schläfst du durchschnittlich am längsten — \(timeStr) pro Nacht."
+return "Deine HRV ist in der \(phase.localizedName) am höchsten — durchschnittlich \(Int(val.rounded())) ms."
+```
+- Problem: Nicht lokalisierbar
+- Fix:
+```swift
+String(localized: "regen.insight.best_sleep \(phase.localizedName) \(timeStr)")
+```
+
+**H71. Zeile 76, 80: `navigationTitle("Regeneration")` und `Button("Fertig")` — hartkodiert**
+- Fix: `String(localized: "regen.title", defaultValue: "Regeneration")` + `String(localized: "common.done")`
+
+**H72. Zeilen 100-109: heroSection — alle Texte hartkodiert**
+- Hartkodiert: `"DEIN ERHOLUNGS-RHYTHMUS"`, `"Regeneration"`, `"Basiert auf \(totalDaysWithData) Tagen mit Apple Health Daten."`
+- Fix: `String(localized: "regen.hero.subtitle")`, `String(localized: "regen.hero.datacount \(totalDaysWithData)")`
+
+**H73. Zeile 122: `Text("Regeneration nach Phase")` — hartkodiert**
+- Fix: `String(localized: "regen.section.by_phase")`
+
+**H74. Zeilen 159-184: `phaseRegenCard` metric Labels "Schlaf", "HRV", "Ruhepuls" — hartkodiert**
+- Code: `metricRow(icon: ..., label: "Schlaf", ...)` etc.
+- Fix: `String(localized: "metric.sleep")`, `String(localized: "metric.hrv")`, `String(localized: "metric.resting_hr")`
+
+**H75. Zeilen 56-61: `noDataView` — Label und description hartkodiert**
+- Code: `Label("Noch keine Daten", ...)`, `Text("Verbinde Apple Health...")`
+- Fix: `String(localized: "regen.noData.title")` etc.
+
+**H76. Zeilen 239-247: `infoCard` — Title + Body hartkodiert Deutsch**
+- Code: `Text("Warum schwankt mein Schlaf?")` + mehrzeiliger Erklärungstext
+- Fix: `String(localized: "regen.info.title")` + `String(localized: "regen.info.body")`
+
+**H77. Zeilen 147-193: `phaseRegenCard` — Phase-Header + 3 Metric-Rows nicht für VoiceOver kombiniert**
+- Code: `VStack { HStack { Circle; Text(phase.localizedName) }; metricRow(...); metricRow(...); metricRow(...) }` ohne Kombination
+- Problem: VoiceOver liest 4 separate Elemente pro Phase-Karte
+- Fix: `.accessibilityElement(children: .combine)` auf die VStack-Karte + kombiniertes `.accessibilityLabel("Schlaf: ..., HRV: ..., Ruhepuls: ...")`
+
+#### 🟢 Medium: 2
+
+**M46. Zeilen 149-155: Phase-Farbpunkt in Phase-Karte ohne Accessibility-Behandlung**
+- Code: `Circle().fill(phase.accentColor).frame(width: 8, height: 8)` — dekorativ (Name steht daneben)
+- Fix: `.accessibilityHidden(true)` auf den Circle
+
+**M47. Zeile 198: Metric-Icon ohne `.accessibilityHidden(true)`**
+- Code: `Image(systemName: icon).font(.system(size: 10, weight: .semibold))` — Icon dekorativ (Label daneben)
+- Fix: `.accessibilityHidden(true)`
+
+#### ⚪ Low: 1
+
+**L24. Zeilen 188, 192, 232: cornerRadius 20 — nicht Design-Token**
+- Fix: `AppDesign.Radius.card` (24) oder `AppDesign.Radius.element` (12)
+
+### Code Quality Score: 6/10
+
+---
+
+## PRAnalyseSheet.swift — 483 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 12
+
+### Meta:
+- Typ: Sheet (PR-Analyse, Premium)
+- Dependencies: WorkoutEntry
+- Verwendet von: InsightsScreen
+
+### Gefundene Issues:
+
+#### 🔴 Critical: 2
+
+**C24. Zeilen 113, 175, 193, 235, 263, 269, 293, 363, 374, 413: Massiv sub-11pt Fonts — WCAG 1.4.4 (AA)**
+- Code (Zeile 113): `.font(.system(size: 10, weight: .bold))` — "POWER-ZEIT"
+- Code (Zeile 175): `.font(.system(size: 10, weight: .bold))` — Bar-Count Label
+- Code (Zeile 193): `.font(.system(size: 9, weight: ...))`  — Monats-Label im Verlauf-Chart
+- Code (Zeile 235): `.font(.system(size: 9, weight: .heavy))` — "OVULATION (PEAK)"
+- Code (Zeile 263): **`.font(.system(size: 7, weight: .bold, design: .rounded))`** — Phase-Kurzname **7pt = ABSOLUTER TIEFPUNKT**
+- Code (Zeile 269): `.font(.system(size: 9, weight: .bold))` — Phase-Label
+- Code (Zeile 293): `.font(.system(size: 8, weight: .bold))` — phaseCountCard Phasenname — **8pt**
+- Code (Zeile 363): `.font(.system(size: 9))` — "Normal Ø" Vergleichstext
+- Code (Zeile 374): `.font(.system(size: 9, weight: .medium, design: .rounded))` — RPETile Phase
+- Code (Zeile 413): `.font(.system(size: 9, weight: .bold, design: .rounded))` — Bar-Count
+- WCAG: 1.4.4 (AA) — 7pt ist der niedrigste Wert in der gesamten Applikation
+- Fix: Alle auf mind. `.font(.caption2)` erhöhen; `phaseShortName` mit Abkürzungen überdenken
+
+**C25. Nahezu alle Strings hartkodiert — kein `String(localized:)` — WCAG 3.1.1**
+- Hartkodiert:
+  - `navigationTitle("PR-Analyse")`, `Button("Fertig")`
+  - `Text("POWER-ZEIT")`, `Text("diesen Zyklus")`
+  - `Text("Deine Ovulationsphase zeigt ihre Wirkung. Die meisten PRs fallen in die \(best.localizedName).")`
+  - `Text("PR-Verlauf")`, `Text("PRs nach Phase")`, `Text("OVULATION (PEAK)")`
+  - `Text("Belastungs-Metriken")`, `Text("Maximales RPE")`, `Text("Ø RPE bei PRs")`, `Text("Normal Ø")`
+  - `Text("Kürzliche Rekorde")`, `Text("Training")` (Fallback), `Text("Warum das funktioniert")`
+  - `prRateLabel`: `"Hoch"`, `"Mittel"`, `"Gering"`
+  - `prBiologyText()` — vollständige Paragraphen pro Phase (8 hardkodierte Textblöcke)
+
+#### 🟡 High: 6
+
+**H78. Zeile 119-125: `PerformanceHeroSection.title/insight` und Zeile 128: Hartkodierte deutsche Sätze**
+- Code:
+```swift
+Text("Deine Ovulationsphase zeigt ihre Wirkung. Die meisten PRs fallen in die \(best.localizedName).")
+```
+- Fix: `String(localized: "pr.hero.insight \(best.localizedName)")`
+
+**H79. Zeile 471-482: `prBiologyText()` — vollständige Biologie-Textblöcke hartkodiert**
+- Code: 4 Switch-Cases mit je einem langen deutschen Erklärungs-Paragraph
+- Problem: Nicht lokalisierbar, nicht wartbar
+- Fix: Auslagern in Localizable.xcstrings mit Keys `"pr.biology.ovulation"` etc.
+
+**H80. Zeilen 162-205: `verlaufSection` Custom-Chart — kein Accessibility**
+- Code: `GeometryReader { HStack { ForEach(bars) { VStack { Text; ZStack { Rectangle; Rectangle } } } } }` — keine Accessibility-Modifikatoren
+- Problem: Chart völlig unzugänglich für VoiceOver
+- Fix: Container `.accessibilityLabel("PR-Verlauf der letzten 6 Monate")` + je Bar `.accessibilityLabel("\(monthLabel): \(bar.count) PRs")`
+
+**H81. Zeilen 383-420: `kuerzlicheRekorde` Workout-Rows nicht kombiniert**
+- Code: `HStack { ZStack; VStack { Text(type); HStack { Text(date); Text(rpe) } }; Spacer; Text(phase) }` ohne Kombination
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("\(workout.workoutType), \(date), Phase: \(phase.localizedName)")`
+
+**H82. Zeile 232-263: `erfolgsquoteSection` — Ovulation-Block nicht kombiniert**
+- Code: `ZStack { Image; HStack { VStack { Text("OVULATION (PEAK)"); HStack { Text(count); Text("PRs") } }; Spacer; ZStack { Circle; Image } } }` ohne Kombination
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("Ovulation: \(ovCount) PRs")`
+
+**H83. Zeile 119, 122: Fixed Fonts `.system(size: 42, weight: .heavy)` — kein Dynamic Type**
+- Code: `Text("\(totalPRs) neue PRs").font(.system(size: 42, weight: .heavy, design: .rounded))`
+- Fix: `.font(.largeTitle.weight(.heavy)).fontDesign(.rounded)`
+
+#### 🟢 Medium: 3
+
+**M48. Zeile 217, 250: `comparisonCard` — hardcoded `Color.purple` statt Design-System-Farbe**
+- Code: `Circle().fill(Color.purple.opacity(0.15))`
+- Problem: Hardcoded Systemfarbe ignoriert Dark-Mode-Kontext und Design-System
+- Fix: `phase.accentColor` oder `AppDesign.Palette` Farbe
+
+**M49. Zeile 288-307: `phaseCountCard` — trendIcon allein kommuniziert Trend ohne Text — WCAG 1.4.1**
+- Code: `Image(systemName: count > 0 ? "arrow.up" : "minus")` — nur Icon kommuniziert Trend
+- Fix: Entweder kombiniertes `.accessibilityLabel` oder `Text(count > 0 ? "↑" : "—")` mit Accessibility-Value
+
+**M50. Zeilen 203, 259, 283: Inkonsistente cornerRadius-Werte (22, 20, 18)**
+- Fix: `AppDesign.Radius.card` (24) oder `AppDesign.Radius.element` (12)
+
+#### ⚪ Low: 1
+
+**L25. Zeile 402-405: `"· RPE \(rpe)"` — Abkürzung ohne VoiceOver-Expansion**
+- Code: `Text("· RPE \(rpe)")` — VoiceOver liest "R P E" statt "Rate of Perceived Exertion"
+- Fix: `.accessibilityLabel("Anstrengungsgrad: \(rpe) von 10")`
+
+### Code Quality Score: 2.5/10
+
+---
+
+## PerformanceProfilSheet.swift — 410 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 13
+
+### Meta:
+- Typ: Sheet (Performance-Profil, Premium)
+- Dependencies: SwiftData `@Query`, WorkoutEntry
+- Verwendet von: InsightsScreen
+
+### Gefundene Issues:
+
+#### 🔴 Critical: 2
+
+**C26. Zeilen 140, 263, 285, 375: Sub-11pt Fonts inkl. 7pt Extremwert — WCAG 1.4.4 (AA)**
+- Code (Zeile 140): `.font(.system(size: 9, weight: .bold, design: .rounded))` — "PERFORMANCE PROFIL" Eyebrow
+- Code (Zeile 263): **`.font(.system(size: 7, weight: .bold, design: .rounded))`** — Phase-Kurzname unter Balkendiagramm **7pt**
+- Code (Zeile 285): `.font(.system(size: 9, weight: .bold, design: .rounded))` — Bar-Count-Label
+- Code (Zeile 375): `.font(.system(size: 9, weight: .medium, design: .rounded))` — RPETile Phasename
+- WCAG: 1.4.4 (AA) — 7pt und 9pt unter Minimum
+- Fix: Alle auf `.font(.caption2)` erhöhen; `phaseShortName()` liefert zu lange Abkürzungen für kleine Frames → Layout überdenken
+
+**C27. Alle UI-Strings hartkodiert — kein `String(localized:)` — WCAG 3.1.1**
+- Hartkodiert:
+  - `navigationTitle("Performance-Profil")`, `Button("Fertig")`
+  - `"Noch keine Trainings"`, description
+  - `"PERFORMANCE PROFIL"`, `"Dein Performance-Fenster"`, `"Dein Kraft-Fenster: \(p.localizedName)"`
+  - `"Markiere Workouts als PR um dein Performance-Fenster zu entdecken."`
+  - `"Du trainierst in der \(p.localizedName) am intensivsten — ..."`, `"In der \(p.localizedName) hast du die meisten PRs..."`
+  - `"Trainings nach Phase"`, `"Kraft vs. Ausdauer"`, `LegendDot(label: "Kraft")`, `LegendDot(label: "Ausdauer")`
+  - `"Ø Belastung (RPE) nach Phase"`, `"Warum variiert deine Leistung?"` + infoCard Body
+
+#### 🟡 High: 6
+
+**H84. Zeilen 97-104: `phaseShortName()` liefert hartkodierte englisch-gemischte Abkürzungen**
+- Code:
+```swift
+case .menstruation: return "MENSTR."
+case .follicular:   return "FOLLIKEL"
+case .ovulation:    return "OVUL."
+case .luteal:       return "LUTEAL"
+```
+- Problem: Mix aus abgekürztem und vollständigem Phasennamen; VoiceOver liest "OVUL." als "O-V-U-L" Buchstaben; nicht lokalisiert
+- Fix: Vollständige Phasennamen verwenden + `.accessibilityLabel(phase.localizedName)` auf Labels setzen; in Localizable.xcstrings auslagern
+
+**H85. Zeilen 217-228: `BarChartSection` Custom-Chart ohne Accessibility**
+- Code: `HStack { ForEach { PhaseBarColumn } }` — vollständig benutzerdefinierter Chart ohne Accessibility-Modifikatoren
+- Problem: VoiceOver erhält keine Chart-Daten
+- Fix: Container `.accessibilityLabel("Trainings nach Phase")` + je Phase `.accessibilityLabel("\(phase.localizedName): \(kraftCount) Kraft, \(ausdauerCount) Ausdauer")`
+
+**H86. Zeilen 119-129: `PerformanceHeroSection` — hartkodierte deutsche Satz-Generierung**
+- Code:
+```swift
+return "Du trainierst in der \(p.localizedName) am intensivsten — \(kCount) Kraft-Einheiten mit Ø RPE \(String(format: "%.1f", rpe))."
+return "In der \(p.localizedName) hast du die meisten persönlichen Rekorde gesetzt."
+```
+- Fix: `String(localized: "performance.insight.most_intense \(p.localizedName) \(kCount) \(rpe)")`
+
+**H87. Zeilen 232-244: `LegendDot` — Farbpunkt + Label nicht für VoiceOver kombiniert**
+- Code: `HStack { Circle().fill(color); Text(label) }` ohne `.accessibilityElement(children: .combine)`
+- Problem: VoiceOver liest leeren Circle + Label getrennt
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("\(label) Legende")`
+
+**H88. Zeilen 397-409: `InfoCard` — vollständig hartkodierter Deutsch-Text**
+- Code: `Text("Warum variiert deine Leistung?")` + langer Erklärungstext
+- Fix: `String(localized: "performance.info.title")` + `String(localized: "performance.info.body")`
+
+**H89. Zeilen 300-337: `FeaturedPRCardSection` — hartkodierte Strings + weißer Text auf Gradient**
+- Code: `.foregroundStyle(.white)`, `.foregroundStyle(.white.opacity(0.85))` auf goldenem Gradient
+- Problem: Kontrast weißer Text auf hellem Gold-Gradient ggf. < 4.5:1; Strings hartkodiert
+- Needs user verification: Kontrast-Ratio messen (weißer Text auf `CyclePhase.ovulation.accentColor`)
+- Fix: `.foregroundStyle(.white)` ggf. auf dunkleren Goldton, Strings lokalisieren
+
+#### 🟢 Medium: 4
+
+**M51. Zeile 263: `SingleBar` zeigt Count-Zahl ohne Kombination mit Bar für VoiceOver**
+- Code: `VStack { Text(count); RoundedRectangle... }` ohne Kombination
+- Fix: Gesamter `PhaseBarColumn` als kombiniertes `.accessibilityElement`
+
+**M52. Zeilen 373-389: `RPETile` — Phasename + RPE-Wert nicht kombiniert**
+- Code: `VStack { Text(phase.localizedName); Text(rpeText) }` ohne `.accessibilityElement(children: .combine)`
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("\(phase.localizedName) Ø RPE: \(rpeText)")`
+
+**M53. Zeile 386-389: `RPETile` background ohne `.clipShape` — nutzt `.background()` + `.clipShape()` getrennt**
+- Code: `.background(AppDesign.Palette.cardBackground).clipShape(RoundedRectangle(...))`
+- Fix: `.background(AppDesign.Palette.cardBackground, in: RoundedRectangle(...))` — konsistenter Pattern
+
+**M54. Zeile 383-338: `FeaturedPRCardSection` — dekorativer `Image(systemName: "bolt.fill")` nicht hidden**
+- Code: `Image(systemName: "bolt.fill").foregroundStyle(gold.opacity(0.06))` — dekorativ
+- Fix: `.accessibilityHidden(true)`
+
+#### ⚪ Low: 1
+
+**L26. Zeilen 178, 234, 252, 269, 307: cornerRadius 20, 22, 20, 20, 20 — nicht Design-Token**
+- Fix: `AppDesign.Radius.card` (24) oder `AppDesign.Radius.element` (12)
+
+### Code Quality Score: 3/10
+
+---
+
+## TrainingPlanSheet.swift — 322 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 4
+
+### Meta:
+- Typ: Sheet (Training-Plan, empfohlen vom Today-Screen)
+- Dependencies: TodayViewModel, WorkoutLogSheet
+- Verwendet von: TodayScreen / TodayDecisionCard
+
+### Stärken:
+- ✅ Exzellente Lokalisierung durchgängig: `String(localized: "key", defaultValue: "...")` überall
+- ✅ Semantische Fonts: `.font(.caption.weight(.bold))`, `.font(.subheadline.weight(.semibold))`, `.font(.headline.weight(.semibold))`
+- ✅ `Label(localized:, systemImage:)` für CTA-Button korrekt
+- ✅ `fixedSize(horizontal: false, vertical: true)` korrekt verwendet
+- ✅ `ButtonStyle(ScaleButtonStyle())` für gute taktile Interaktion
+
+### Gefundene Issues:
+
+#### 🟡 High: 1
+
+**H90. Zeile 78: Fixed Font `.system(size: 28, weight: .bold, design: .rounded)` — kein Dynamic Type**
+- Code: `Text(dailyDecision.kind.headline).font(.system(size: 28, weight: .bold, design: .rounded))`
+- Kontext: Haupt-Headline im trainingHero
+- Fix:
+```swift
+.font(.title.bold()).fontDesign(.rounded)
+```
+
+#### 🟢 Medium: 2
+
+**M55. Zeile 106: trainingHero cornerRadius 30 — nicht Design-Token**
+- Code: `RoundedRectangle(cornerRadius: 30, style: .continuous)`
+- Fix: `AppDesign.Radius.hero` (36) oder `AppDesign.Radius.card` (24) je nach gewünschter Abrundung
+
+**M56. Zeile 246: logCTASection Button cornerRadius 18 — nicht Design-Token**
+- Code: `RoundedRectangle(cornerRadius: 18, style: .continuous)`
+- Fix: `AppDesign.Radius.element` (12) oder `AppDesign.Radius.card` (24)
+
+#### ⚪ Low: 1
+
+**L27. Zeile 154-158: `dailyDecision.kind.workoutSuggestion(...)` und `.coachTip` — Lokalisierung unklar**
+- Problem: Diese Properties kommen aus dem ViewModel-Modell — unklar ob sie `String(localized:)` verwenden
+- Needs user verification: In `TodayViewModel.DailyDecision.Kind` prüfen ob `workoutSuggestion`, `coachTip`, `primaryActionHint`, `headline`, `heroSummary` lokalisiert sind
 
 ### Code Quality Score: 8.5/10
 
