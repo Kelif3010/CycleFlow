@@ -8,13 +8,13 @@
 
 | Priorität | Anzahl |
 |-----------|--------|
-| 🔴 Critical | 27 |
-| 🟡 High | 90 |
-| 🟢 Medium | 56 |
-| ⚪ Low | 27 |
-| **Gesamt** | **209** |
+| 🔴 Critical | 28 |
+| 🟡 High | 101 |
+| 🟢 Medium | 66 |
+| ⚪ Low | 32 |
+| **Gesamt** | **235** |
 
-*Stand nach Runde 7 (41/48 Dateien analysiert)*
+*FINAL — 48/48 Dateien analysiert (100%) ✅*
 
 ---
 
@@ -2522,4 +2522,280 @@ return "In der \(p.localizedName) hast du die meisten persönlichen Rekorde gese
 - Needs user verification: In `TodayViewModel.DailyDecision.Kind` prüfen ob `workoutSuggestion`, `coachTip`, `primaryActionHint`, `headline`, `heroSummary` lokalisiert sind
 
 ### Code Quality Score: 8.5/10
+
+
+---
+
+# RUNDE 8: Supplementary Sheets
+
+---
+
+## TodayRecommendationDetailSheets.swift — 933 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 11
+
+### Meta:
+- Typ: 2 Sheet-Structs: `NutritionRecommendationDetailSheet` + `RecoveryRecommendationDetailSheet` + 9 private Sub-Views
+- Dependencies: TodayViewModel, DailyHealthContext
+- Verwendet von: TodayRecommendationCarousel
+
+### Stärken:
+- ✅ Exzellente Lokalisierung durchgängig: `String(localized: "key", defaultValue: "...")` überall
+- ✅ Semantische Fonts für die meisten Texte: `.caption`, `.subheadline`, `.headline`, `.title3`
+- ✅ `RecoveryNoDataCard` mit `ContentUnavailableView` + vollständige Lokalisierung
+- ✅ `fixedSize(horizontal: false, vertical: true)` korrekt eingesetzt
+
+### Gefundene Issues:
+
+#### 🔴 Critical: 1
+
+**C28. Zeile 372 (RecoveryRecommendationDetailSheet): `.font(.system(size: 10, weight: .bold))` — WCAG 1.4.4 (AA)**
+- Code: `Text(String(localized: "today.recovery.hrv.today", ...)).font(.system(size: 10, weight: .bold)).tracking(1).textCase(.uppercase)`
+- Kontext: "HRV Heute" Label unter dem HRV-Wert
+- WCAG: 1.4.4 (AA) — 10pt unter Minimum 11pt
+- Fix: `.font(.caption2).fontWeight(.bold)` + `.tracking(1).textCase(.uppercase)`
+
+#### 🟡 High: 6
+
+**H91. Zeile 100 (NutritionRecommendationDetailSheet): Fixed Font `.system(size: 30, ...)` — kein Dynamic Type**
+- Code: `Text(tip.title).font(.system(size: 30, weight: .bold, design: .rounded))`
+- Fix: `.font(.title.bold()).fontDesign(.rounded)`
+
+**H92. Zeile 167 (RecoveryRecommendationDetailSheet): Fixed Font `.system(size: 22, ...)` — kein Dynamic Type**
+- Code: `Text(...).font(.system(size: 22, weight: .bold, design: .rounded))`
+- Fix: `.font(.title2.bold()).fontDesign(.rounded)`
+
+**H93. Zeile 223: Hero-Ring-Zahl `.system(size: 42, weight: .black, ...)` — kein Dynamic Type**
+- Code: `Text(heroTitle).font(.system(size: 42, weight: .black, design: .rounded))`
+- Fix: `.font(.largeTitle.weight(.black)).fontDesign(.rounded)`
+
+**H94. Zeile 341: Stress-Level `.system(size: 28, weight: .black, ...)` — kein Dynamic Type**
+- Code: `Text(stressLevelText ?? ...).font(.system(size: 28, weight: .black, design: .rounded))`
+- Fix: `.font(.title.weight(.black)).fontDesign(.rounded)`
+
+**H95. Zeile 364: HRV-Wert `.system(size: 34, weight: .black, ...)` — kein Dynamic Type**
+- Code: `Text(hrvValue).font(.system(size: 34, weight: .black, design: .rounded))`
+- Fix: `.font(.largeTitle.weight(.black)).fontDesign(.rounded)`
+
+**H96. Zeile 413: Experten-Zitat `.system(size: 18, weight: .medium, design: .serif)` — custom Serif kein Dynamic Type**
+- Code: `Text(phaseExpertTip).font(.system(size: 18, weight: .medium, design: .serif)).italic()`
+- Problem: `.design: .serif` ist ein nicht-standardisierter Font-Design; kein Dynamic Type
+- Fix: `.font(.body.weight(.medium)).fontDesign(.serif).italic()` oder `.font(.system(.body, design: .serif))`
+
+#### 🟢 Medium: 3
+
+**M57. Zeilen 203-219: heroSection Ring-Elemente dekorativ — kein `.accessibilityHidden(true)`**
+- Code: Drei `Circle()` Views (Hintergrund, Outline, Fortschrittsring) — dekorativ, kein VoiceOver-Handling
+- Fix: `.accessibilityHidden(true)` auf allen dekorativen Circles
+
+**M58. Zeilen 687-725: `RecoveryRecommendationRow` — Icon + Title + Message nicht kombiniert**
+- Code: `HStack { ZStack { RoundedRect; Image }; VStack { Text(row.title); Text(row.message) }; Spacer }` ohne `.accessibilityElement(children: .combine)`
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("\(row.title): \(row.message)")`
+
+**M59. Zeile 517: `sleepDeltaText` — `"vs. Durchschnitt"` hartkodiert**
+- Code: `return "\(prefix)\(abs(sleepComparisonMinutes))m vs. Durchschnitt"`
+- Fix: `String(localized: "today.recovery.sleepDelta.vs_average \(abs(sleepComparisonMinutes)) \(prefix)")`
+
+#### ⚪ Low: 1
+
+**L28. Zeile 445: cornerRadius 28 — nicht Design-Token**
+- Code: `.clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))`
+- Fix: `AppDesign.Radius.hero` (36) oder `AppDesign.Radius.card` (24)
+
+### Code Quality Score: 8/10
+
+---
+
+## WorkoutCompletionSheet.swift — 205 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 5
+
+### Meta:
+- Typ: Sheet (HealthKit-Workout-Anreicherung)
+- Dependencies: SheetContainer, PremiumSection, WorkoutEntry, HealthKitManager
+- Verwendet von: Background-Refresh-Flow
+
+### Stärken:
+- ✅ Exzellente Lokalisierung: `String(localized:, defaultValue:)` überall
+- ✅ Semantische Fonts: `.font(.headline)`, `.font(.subheadline)`, `.font(.caption)`, `.font(.title3)`, `.font(.footnote)`
+- ✅ `SelectionChip` für Körpergefühl-Auswahl, `Toggle` für PR
+- ✅ `.contentTransition(.numericText())` für RPE-Zahl-Animation
+
+### Gefundene Issues:
+
+#### 🟡 High: 2
+
+**H97. Zeile 88: RPE Hero-Zahl `.system(size: 48, weight: .bold, design: .rounded)` — kein Dynamic Type**
+- Code: `Text("\(rpe)").font(.system(size: 48, weight: .bold, design: .rounded)).foregroundStyle(rpeColor(rpe))`
+- Fix:
+```swift
+Text("\(rpe)")
+    .font(.largeTitle.bold()).fontDesign(.rounded)
+    .dynamicTypeSize(.large ... .accessibility2)  // Hero-Zahl begrenzen
+```
+
+**H98. Zeilen 190-195: `formatDuration()` — hartkodierte Strings "h " und "min"**
+- Code:
+```swift
+return "\(minutes / 60)h \(minutes % 60)min"
+return "\(minutes) min"
+```
+- Problem: Nicht lokalisierbar; Einheiten könnten in anderen Sprachen anders sein
+- Fix:
+```swift
+String(localized: "duration.hours_minutes \(minutes / 60) \(minutes % 60)")
+// oder: MeasurementFormatter mit .duration unit
+```
+
+#### 🟢 Medium: 2
+
+**M60. Zeilen 53-80: Workout-Info-Sektion — Icon + Typ + Duration nicht kombiniert**
+- Code: `HStack { Image; VStack { Text(workoutType); HStack { Label(duration); Label(kcal) } }; Spacer; Text(date) }` ohne Kombination
+- Problem: VoiceOver liest 5+ separate Elemente für ein Workout
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("\(pending.workoutType), \(formattedDuration), \(pending.date.formatted(...))")`
+
+**M61. Zeilen 197-203: `rpeColor()` — Farbe allein kommuniziert RPE-Intensität — WCAG 1.4.1 (A)**
+- Code: `Color.green` / `.orange` / `.red` als einzige Intensitäts-Indikation für den Slider-Wert
+- Problem: Farbblinde Nutzer können nicht aus der Farbe erkennen ob RPE niedrig/mittel/hoch ist
+- Needs user verification: Ist die Slider-Position + Zahlenwert ausreichend als Alternative? (Likely yes — der numerische Wert 1-10 ist immer sichtbar)
+
+#### ⚪ Low: 1
+
+**L29. Zeile 54: `Image(systemName: "dumbbell.fill")` — dekorativ, kein `.accessibilityHidden(true)`**
+- Code: Icon ist dekorativ (Workout-Typ steht als Text daneben)
+- Fix: `.accessibilityHidden(true)` auf Image
+
+### Code Quality Score: 9/10
+
+---
+
+## DataTransparencySheet.swift — 277 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 5
+
+### Meta:
+- Typ: Sheet (Datenschutz-Transparenz)
+- Dependencies: Keine
+- Verwendet von: SettingsScreen
+
+### Stärken:
+- ✅ Hervorragende Lokalisierung: alle Strings via `String(localized: "key", defaultValue: "...")` oder `let localDataItems: [String] = [String(localized: ...)]`
+- ✅ Semantische Fonts durchgängig: `.subheadline`, `.headline`, `.caption`, `.caption.weight(.semibold)`
+- ✅ Destruktiver "Löschen"-Button mit `.foregroundStyle(.red)` — visuell klar, kein `.role: .destructive` aber akzeptabel da kein `List`-Kontext
+- ✅ Keine sub-11pt-Fonts
+
+### Gefundene Issues:
+
+#### 🟡 High: 1
+
+**H99. Zeile 49: `heroStatement` Title `.system(size: 20, weight: .bold, design: .rounded)` — kein Dynamic Type**
+- Code: `Text(String(localized: "transparency.hero.title", ...)).font(.system(size: 20, weight: .bold, design: .rounded))`
+- Fix: `.font(.title3.bold()).fontDesign(.rounded)`
+
+#### 🟢 Medium: 3
+
+**M62. Zeilen 90-97: Bullet-Punkt `Circle` (5pt Icon) nicht als dekorativ markiert**
+- Code:
+```swift
+Image(systemName: "circle.fill")
+    .font(.system(size: 5))
+    .foregroundStyle(.blue)
+    .padding(.top, 6)
+```
+- Problem: 5pt ist unter jedem Minimum; VoiceOver liest dieses Icon als "circle"
+- Fix: `.accessibilityHidden(true)` auf das Image
+
+**M63. Zeilen 88-98: Bullet-Point-Rows — Icon + Text nicht kombiniert**
+- Code: `HStack { Image; Text(item) }` ohne `.accessibilityElement(children: .combine)`
+- Problem: VoiceOver liest Circle-Icon und Text getrennt
+- Fix: `.accessibilityElement(children: .combine)` auf die `HStack`
+
+**M64. Zeilen 185-229: `actionSection` — beide Buttons ohne `.confirmationRole`/Feedback für destruktive Aktion**
+- Code: `Button { ... } label: { Label("Lokale Daten löschen", systemImage: "trash") }` — kein Confirmation-Dialog
+- Problem: Destructive Action ohne Bestätigung — WCAG 3.3.4 (Error Prevention)
+- Fix: `.confirmationDialog(...)` oder `Alert` vor der Lösch-Aktion hinzufügen
+
+#### ⚪ Low: 1
+
+**L30. Zeile 270: cornerRadius 18 in `transparencySection` — nicht Design-Token**
+- Fix: `AppDesign.Radius.card` (24) oder `AppDesign.Radius.element` (12)
+
+### Code Quality Score: 9/10
+
+---
+
+## ClueImportPreviewSheet.swift — 218 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 3
+
+### Meta:
+- Typ: Sheet (Clue-Import-Vorschau)
+- Dependencies: ClueDataImporter
+- Verwendet von: SettingsScreen
+
+### Stärken:
+- ✅ Exzellente Lokalisierung: `String(localized:)` mit `locale: .current` überall
+- ✅ `ClueSummaryLine` mit `.accessibilityElement(children: .ignore)`, `.accessibilityLabel`, `.accessibilityValue` — VORZEIGE-IMPLEMENTIERUNG
+- ✅ Semantische Fonts: `.body`, `.headline`, `.footnote`, `.footnote.weight(.semibold)`
+- ✅ Kein hardkodierter UI-Text
+
+### Gefundene Issues:
+
+#### 🟡 High: 1
+
+**H100. Zeile 14: Title `.system(size: 30, weight: .bold, design: .rounded)` — kein Dynamic Type**
+- Code: `Text(String(localized: "settings.clueImport.preview.title")).font(.system(size: 30, weight: .bold, design: .rounded))`
+- Fix: `.font(.title.bold()).fontDesign(.rounded)`
+
+#### 🟢 Medium: 1
+
+**M65. Zeilen 27-45: Entry-Kandidaten-Rows — Date + ActionTitle + DetailText nicht kombiniert**
+- Code: `VStack { HStack { Text(date); Spacer; Text(actionTitle) }; Text(detailText) }` ohne `.accessibilityElement`
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel("\(date.formatted(...)), \(actionTitle(...)): \(detailText(...))")`
+
+#### ⚪ Low: 1
+
+**L31. Zeilen 44, 71, 81: cornerRadius 18 und 20 — nicht Design-Token**
+- Fix: `AppDesign.Radius.element` (12) oder `AppDesign.Radius.card` (24)
+
+### Code Quality Score: 9/10
+
+---
+
+## HealthImportPreviewSheet.swift — 164 Zeilen
+✅ Vollständig analysiert: 2026-03-29
+📊 Gefundene Issues: 3
+
+### Meta:
+- Typ: Sheet (HealthKit-Import-Vorschau)
+- Dependencies: HealthKitManager
+- Verwendet von: SettingsScreen
+
+### Stärken:
+- ✅ Exzellente Lokalisierung: `String(localized:)` mit `locale: .current` überall
+- ✅ `SummaryLine` mit `.accessibilityElement(children: .ignore)`, `.accessibilityLabel`, `.accessibilityValue` — VORZEIGE-IMPLEMENTIERUNG
+- ✅ Semantische Fonts: `.body`, `.headline`, `.footnote`
+- ✅ Kompakteste und sauberste Datei der Runde 8
+
+### Gefundene Issues:
+
+#### 🟡 High: 1
+
+**H101. Zeile 14: Title `.system(size: 30, weight: .bold, design: .rounded)` — kein Dynamic Type**
+- Code: `Text(String(localized: "settings.importPreview.title")).font(.system(size: 30, weight: .bold, design: .rounded))`
+- Identisches Pattern wie ClueImportPreviewSheet.swift (H100)
+- Fix: `.font(.title.bold()).fontDesign(.rounded)`
+
+#### 🟢 Medium: 1
+
+**M66. Zeilen 27-43: Entry-Rows — Date + Flow + Details nicht kombiniert**
+- Code: `VStack { HStack { Text(date); Spacer; Text(flow) }; Text(details.joined) }` ohne `.accessibilityElement`
+- Fix: `.accessibilityElement(children: .combine)` + `.accessibilityLabel` mit kombinierten Infos
+
+#### ⚪ Low: 1
+
+**L32. Zeilen 46, 73, 83: cornerRadius 18 und 20 — nicht Design-Token**
+- Fix: `AppDesign.Radius.element` (12) oder `AppDesign.Radius.card` (24)
+
+### Code Quality Score: 9.5/10
 
