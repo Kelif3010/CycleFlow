@@ -110,7 +110,7 @@ private struct TimelineSegment: View {
                 VStack(spacing: 2) {
                     if isPowerWindow {
                         Image(systemName: "bolt.fill")
-                            .font(.system(size: 10, weight: .bold))
+                            .font(.caption2.weight(.bold))
                             .foregroundStyle(isSelected ? .white : phase.accentColor)
                     }
                     
@@ -193,13 +193,13 @@ private struct PhaseLevelBadge: View {
         HStack(spacing: 4) {
             if isSFSymbol {
                 Image(systemName: icon)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(.caption2.weight(.semibold))
             } else {
                 Text(icon)
-                    .font(.system(size: 10))
+                    .font(.caption2)
             }
             Text(level)
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .font(.caption2.weight(.bold).design(.rounded))
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)

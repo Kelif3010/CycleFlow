@@ -296,7 +296,7 @@ private struct LegendItem: View {
         HStack(spacing: 8) {
             if let icon = icon {
                 Image(systemName: icon)
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.caption2.weight(.bold))
                     .foregroundStyle(color)
             } else {
                 Circle()

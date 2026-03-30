@@ -247,7 +247,7 @@ struct TodayHeroView: View {
                             Text("\(cycleDay)")
                                 .font(.system(size: 21, weight: .bold, design: .rounded))
                             Text(String(localized: "today.day.short", defaultValue: "Tag"))
-                                .font(.system(size: 9, weight: .bold, design: .rounded))
+                                .font(.caption2).fontWeight(.bold).fontDesign(.rounded)
                                 .textCase(.uppercase)
                         }
                         .foregroundStyle(.white)
