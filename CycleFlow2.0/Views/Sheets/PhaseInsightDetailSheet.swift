@@ -380,6 +380,14 @@ struct PhaseInsightDetailSheet: View {
                 label: String(localized: "phase.stats.avgRPE", defaultValue: "Ø RPE")
             )
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            String(format: String(localized: "phase.stats.accessibility", defaultValue: "%@ Einheiten, Dauer %@, Ø RPE %@"),
+                   "\(phaseWorkouts.count)",
+                   formattedDuration(totalMinutes),
+                   avgRPE.map { String(format: "%.1f", $0) } ?? "–"
+            )
+        )
     }
 
     private func statTile(value: String, label: String) -> some View {

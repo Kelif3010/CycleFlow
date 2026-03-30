@@ -459,10 +459,11 @@ struct InsightsScreen: View {
                 HStack {
                     Spacer()
                     HStack(spacing: 4) {
-                        Text("MEHR STATISTIKEN")
-                            .font(.caption.weight(.bold))
+                        Text(String(localized: "insights.more_stats", defaultValue: "Mehr Statistiken"))
+                            .font(.caption2.weight(.bold))
                             .foregroundStyle(.secondary)
                             .tracking(0.6)
+                            .textCase(.uppercase)
                         Image(systemName: "chevron.right")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.secondary)
