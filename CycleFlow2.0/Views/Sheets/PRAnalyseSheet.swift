@@ -43,9 +43,9 @@ struct PRAnalyseSheet: View {
 
     private var prRateLabel: String {
         let latest = monthlyPRs.last?.count ?? 0
-        if latest >= 4 { return "Hoch" }
-        if latest >= 2 { return "Mittel" }
-        return "Gering"
+        if latest >= 4 { return String(localized: "pr.rate.high", defaultValue: "Hoch") }
+        if latest >= 2 { return String(localized: "pr.rate.medium", defaultValue: "Mittel") }
+        return String(localized: "pr.rate.low", defaultValue: "Gering")
     }
 
     private var maxRPEInPRs: Int? { prWorkouts.compactMap { $0.rpe }.max() }
@@ -86,11 +86,11 @@ struct PRAnalyseSheet: View {
                 .padding(.bottom, 40)
             }
             .background(AppDesign.Palette.screenBackground.ignoresSafeArea())
-            .navigationTitle("PR-Analyse")
+            .navigationTitle(String(localized: "pr.title", defaultValue: "PR-Analyse"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                    Button(String(localized: "common.done", defaultValue: "Fertig")) { dismiss() }
                         .fontWeight(.semibold)
                         .foregroundStyle(gold)
                 }
@@ -109,23 +109,24 @@ struct PRAnalyseSheet: View {
                 .offset(x: 40, y: -40)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("POWER-ZEIT")
+                Text(String(localized: "pr.hero.label", defaultValue: "Power-Zeit"))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(CyclePhase.follicular.accentColor)
                     .tracking(1.8)
+                    .textCase(.uppercase)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("\(totalPRs) neue PRs")
+                    Text(String(format: String(localized: "pr.hero.count", defaultValue: "%d neue PRs"), totalPRs))
                         .font(.system(size: 42, weight: .heavy, design: .rounded))
                         .foregroundStyle(.primary)
-                    Text("diesen Zyklus")
+                    Text(String(localized: "pr.hero.subtitle", defaultValue: "diesen Zyklus"))
                         .font(.system(size: 42, weight: .heavy, design: .rounded))
                         .foregroundStyle(CyclePhase.follicular.accentColor)
                         .underline(color: CyclePhase.follicular.accentColor.opacity(0.3))
                 }
 
                 if let best = bestPhase {
-                    Text("Deine Ovulationsphase zeigt ihre Wirkung. Die meisten PRs fallen in die \(best.localizedName).")
+                    Text(String(format: String(localized: "pr.hero.insight", defaultValue: "Deine Ovulationsphase zeigt ihre Wirkung. Die meisten PRs fallen in die %@."), best.localizedName))
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -156,7 +157,7 @@ struct PRAnalyseSheet: View {
 
     private var verlaufSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("PR-Verlauf")
+            Text(String(localized: "pr.verlauf.title", defaultValue: "PR-Verlauf"))
                 .font(.system(size: 18, weight: .bold, design: .rounded))
 
             GeometryReader { geo in
@@ -209,7 +210,7 @@ struct PRAnalyseSheet: View {
 
     private var erfolgsquoteSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("PRs nach Phase")
+            Text(String(localized: "pr.byPhase.title", defaultValue: "PRs nach Phase"))
                 .font(.system(size: 18, weight: .bold, design: .rounded))
 
             // Top row: Menstruation + Follikel
@@ -231,15 +232,16 @@ struct PRAnalyseSheet: View {
 
                 HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("OVULATION (PEAK)")
+                        Text(String(localized: "pr.ovulation.peak.label", defaultValue: "Ovulation (Peak)"))
                             .font(.caption.weight(.heavy))
                             .foregroundStyle(gold)
                             .tracking(1.0)
+                            .textCase(.uppercase)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text("\(ovCount)")
                                 .font(.system(size: 46, weight: .heavy, design: .rounded))
                                 .foregroundStyle(gold)
-                            Text("PRs")
+                            Text(String(localized: "pr.unit", defaultValue: "PRs"))
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundStyle(gold.opacity(0.7))
                         }
@@ -311,16 +313,17 @@ struct PRAnalyseSheet: View {
 
     private var belastungsMetriken: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Belastungs-Metriken")
+            Text(String(localized: "pr.metrics.title", defaultValue: "Belastungs-Metriken"))
                 .font(.system(size: 18, weight: .bold, design: .rounded))
 
             VStack(spacing: 0) {
                 if let maxRPE = maxRPEInPRs {
                     metricsRow(
                         icon: "bolt.heart.fill", iconColor: .red.opacity(0.8),
-                        label: "Maximales RPE",
+                        label: String(localized: "pr.metrics.maxRPE", defaultValue: "Maximales RPE"),
                         value: "\(maxRPE) / 10",
-                        comparison: avgRPENormal.map { "Normal Ø: \(String(format: "%.0f", $0))" }
+                        comparisonLabel: String(localized: "pr.metrics.normalAvg", defaultValue: "Normal Ø"),
+                        comparisonValue: avgRPENormal.map { String(format: "%.0f", $0) }
                     )
                 }
                 if maxRPEInPRs != nil && avgRPEInPRs != nil {
@@ -331,9 +334,10 @@ struct PRAnalyseSheet: View {
                 if let avgRPE = avgRPEInPRs {
                     metricsRow(
                         icon: "bolt.fill", iconColor: gold,
-                        label: "Ø RPE bei PRs",
+                        label: String(localized: "pr.metrics.avgRPE", defaultValue: "Ø RPE bei PRs"),
                         value: String(format: "%.1f", avgRPE),
-                        comparison: avgRPENormal.map { "Normal Ø: \(String(format: "%.1f", $0))" }
+                        comparisonLabel: String(localized: "pr.metrics.normalAvg", defaultValue: "Normal Ø"),
+                        comparisonValue: avgRPENormal.map { String(format: "%.1f", $0) }
                     )
                 }
             }
@@ -341,7 +345,7 @@ struct PRAnalyseSheet: View {
         }
     }
 
-    private func metricsRow(icon: String, iconColor: Color, label: String, value: String, comparison: String?) -> some View {
+    private func metricsRow(icon: String, iconColor: Color, label: String, value: String, comparisonLabel: String, comparisonValue: String?) -> some View {
         HStack(spacing: 14) {
             ZStack {
                 Circle().fill(iconColor.opacity(0.12)).frame(width: 40, height: 40)
@@ -357,12 +361,12 @@ struct PRAnalyseSheet: View {
                     .font(.system(size: 17, weight: .bold, design: .rounded))
             }
             Spacer()
-            if let comp = comparison {
+            if let val = comparisonValue {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("Normal Ø")
+                    Text(comparisonLabel)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                    Text(comp.components(separatedBy: ": ").last ?? comp)
+                    Text(val)
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
@@ -376,7 +380,7 @@ struct PRAnalyseSheet: View {
 
     private var kuerzlicheRekorde: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Kürzliche Rekorde")
+            Text(String(localized: "pr.recent.title", defaultValue: "Kürzliche Rekorde"))
                 .font(.system(size: 18, weight: .bold, design: .rounded))
 
             VStack(spacing: 8) {
@@ -392,7 +396,9 @@ struct PRAnalyseSheet: View {
                         }
 
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(workout.workoutType.isEmpty ? "Training" : workout.workoutType)
+                            Text(workout.workoutType.isEmpty
+                                 ? String(localized: "workout.type.default", defaultValue: "Training")
+                                 : workout.workoutType)
                                 .font(.system(size: 14, weight: .bold))
                             HStack(spacing: 6) {
                                 Text(workout.date.formatted(.dateTime.day().month(.abbreviated)))
@@ -441,7 +447,7 @@ struct PRAnalyseSheet: View {
                     Image(systemName: "atom")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(color)
-                    Text("Warum das funktioniert")
+                    Text(String(localized: "pr.biology.title", defaultValue: "Warum das funktioniert"))
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                 }
 
@@ -471,13 +477,13 @@ struct PRAnalyseSheet: View {
     private func prBiologyText(for phase: CyclePhase) -> String {
         switch phase {
         case .ovulation:
-            return "Während der Ovulationsphase erreichen Östrogen und Testosteron ihren zyklischen Höhepunkt. Diese hormonelle Synergie optimiert die neuromuskuläre Ansteuerung und fördert die Maximalkraft — dein biologisches Fenster für Bestleistungen."
+            return String(localized: "pr.biology.ovulation", defaultValue: "Während der Ovulationsphase erreichen Östrogen und Testosteron ihren zyklischen Höhepunkt. Diese hormonelle Synergie optimiert die neuromuskuläre Ansteuerung und fördert die Maximalkraft — dein biologisches Fenster für Bestleistungen.")
         case .follicular:
-            return "In der Follikelphase steigt Östrogen kontinuierlich an. Das verbessert die Stimmung, Energie und Kraftausdauer spürbar. Viele Sportlerinnen erleben in dieser Phase ihre stärksten Trainingseinheiten."
+            return String(localized: "pr.biology.follicular", defaultValue: "In der Follikelphase steigt Östrogen kontinuierlich an. Das verbessert die Stimmung, Energie und Kraftausdauer spürbar. Viele Sportlerinnen erleben in dieser Phase ihre stärksten Trainingseinheiten.")
         case .luteal:
-            return "Die frühe Lutealphase kann trotz erhöhtem Progesteron kraftvoll sein. Deine Daten zeigen, dass du auch in dieser Phase PRs erreichst — das spricht für eine starke Grundfitness."
+            return String(localized: "pr.biology.luteal", defaultValue: "Die frühe Lutealphase kann trotz erhöhtem Progesteron kraftvoll sein. Deine Daten zeigen, dass du auch in dieser Phase PRs erreichst — das spricht für eine starke Grundfitness.")
         case .menstruation:
-            return "PRs während der Menstruationsphase zeugen von bemerkenswerter mentaler Stärke. Trotz möglicher Beschwerden bringst du in dieser Phase Bestleistungen — das ist außergewöhnlich."
+            return String(localized: "pr.biology.menstruation", defaultValue: "PRs während der Menstruationsphase zeugen von bemerkenswerter mentaler Stärke. Trotz möglicher Beschwerden bringst du in dieser Phase Bestleistungen — das ist außergewöhnlich.")
         }
     }
 }
