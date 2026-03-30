@@ -33,22 +33,24 @@ struct ZykluslängenTrendSheet: View {
     }
 
     private var regularityLabel: String {
-        guard let sd = standardDeviation else { return "Noch wenig Daten" }
-        if sd <= 2 { return "Sehr regelmäßig" }
-        if sd <= 4 { return "Leicht variabel" }
-        return "Variabel"
+        guard let sd = standardDeviation else {
+            return String(localized: "cycle.regularity.noData", defaultValue: "Noch wenig Daten")
+        }
+        if sd <= 2 { return String(localized: "cycle.regularity.veryRegular", defaultValue: "Sehr regelmäßig") }
+        if sd <= 4 { return String(localized: "cycle.regularity.slightlyVariable", defaultValue: "Leicht variabel") }
+        return String(localized: "cycle.regularity.variable", defaultValue: "Variabel")
     }
 
     private var regularityColor: Color {
         guard let sd = standardDeviation else { return .secondary }
-        if sd <= 2 { return Color(red: 0.18, green: 0.61, blue: 0.44) } // mint/teal
+        if sd <= 2 { return Color(red: 0.18, green: 0.61, blue: 0.44) }
         if sd <= 4 { return .orange }
         return .red
     }
 
     private var variationFormatted: String {
         guard let sd = standardDeviation else { return "–" }
-        return String(format: "+/- %.0f Tage", sd.rounded())
+        return String(format: String(localized: "cycle.variation.format", defaultValue: "+/- %.0f Tage"), sd.rounded())
     }
 
     private var variationFraction: Double {
@@ -79,9 +81,9 @@ struct ZykluslängenTrendSheet: View {
         let minL = recent.min()!, maxL = recent.max()!
         let avgInt = Int(avg.rounded())
         if minL == maxL {
-            return "Dein Zyklus war in den letzten \(recent.count) Perioden konstant bei \(minL) Tagen."
+            return String(format: String(localized: "cycle.insight.constant", defaultValue: "Dein Zyklus war in den letzten %d Perioden konstant bei %d Tagen."), recent.count, minL)
         }
-        return "Dein Zyklus lag in den letzten \(recent.count) Perioden zwischen \(minL) und \(maxL) Tagen (Ø \(avgInt))."
+        return String(format: String(localized: "cycle.insight.range", defaultValue: "Dein Zyklus lag in den letzten %d Perioden zwischen %d und %d Tagen (Ø %d)."), recent.count, minL, maxL, avgInt)
     }
 
     private var displayedCycles: [CycleRecord] {
@@ -112,12 +114,12 @@ struct ZykluslängenTrendSheet: View {
                 .padding(.bottom, 40)
             }
             .background(AppDesign.Palette.screenBackground.ignoresSafeArea())
-            .navigationTitle("Zykluslängen-Trend")
+            .navigationTitle(String(localized: "cycle.trend.title", defaultValue: "Zykluslängen-Trend"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarColorScheme(.none, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                    Button(String(localized: "common.done", defaultValue: "Fertig")) { dismiss() }
                         .fontWeight(.semibold)
                         .foregroundStyle(CyclePhase.menstruation.accentColor)
                 }
@@ -132,22 +134,23 @@ struct ZykluslängenTrendSheet: View {
             // Top row
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Letzte \(min(lengths.count, 6)) Zyklen")
+                    Text(String(format: String(localized: "cycle.chart.lastNCycles", defaultValue: "Letzte %d Zyklen"), min(lengths.count, 6)))
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.secondary)
-                    Text("ZYKLUSDAUER IN TAGEN")
+                    Text(String(localized: "cycle.chart.subtitle", defaultValue: "Zyklusdauer in Tagen"))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.tertiary)
                         .tracking(0.8)
+                        .textCase(.uppercase)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 1) {
                     if let avg = averageLength {
-                        Text("Ø \(Int(avg.rounded()))")
+                        Text(String(format: String(localized: "cycle.avg.format", defaultValue: "Ø %d"), Int(avg.rounded())))
                             .font(.system(size: 26, weight: .bold, design: .rounded))
                             .foregroundStyle(CyclePhase.menstruation.accentColor)
                     }
-                    Text("Tage")
+                    Text(String(localized: "unit.days", defaultValue: "Tage"))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(.secondary)
                 }
@@ -184,7 +187,7 @@ struct ZykluslängenTrendSheet: View {
                 .foregroundStyle(CyclePhase.menstruation.accentColor.opacity(0.4))
 
                 // AVG label
-                Text("AVG \(Int(avg.rounded()))")
+                Text(String(format: String(localized: "cycle.avg.label", defaultValue: "AVG %d"), Int(avg.rounded())))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(CyclePhase.menstruation.accentColor.opacity(0.7))
                     .padding(.horizontal, 4)
@@ -267,10 +270,11 @@ struct ZykluslängenTrendSheet: View {
                 }
                 Spacer()
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("REGELMÄSSIGKEIT")
+                    Text(String(localized: "cycle.metric.regularity", defaultValue: "Regelmäßigkeit"))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
                         .tracking(0.6)
+                        .textCase(.uppercase)
                     Text(regularityLabel)
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundStyle(regularityColor)
@@ -286,10 +290,11 @@ struct ZykluslängenTrendSheet: View {
             VStack(spacing: 12) {
                 // Variation
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("VARIATION")
+                    Text(String(localized: "cycle.metric.variation", defaultValue: "Variation"))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
                         .tracking(0.6)
+                        .textCase(.uppercase)
                     Text(variationFormatted)
                         .font(.system(size: 19, weight: .bold, design: .rounded))
                         .foregroundStyle(.primary)
@@ -311,26 +316,29 @@ struct ZykluslängenTrendSheet: View {
 
                 // Year comparison
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("VERGLEICH VORJAHR")
+                    Text(String(localized: "cycle.metric.yearComparison", defaultValue: "Vergleich Vorjahr"))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.secondary)
                         .tracking(0.6)
+                        .textCase(.uppercase)
                     if let delta = yearDelta {
                         Text(String(format: "%+.1f Tage", delta))
                             .font(.system(size: 19, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
-                        Label(
-                            delta < 0 ? "Kürzer als letztes Jahr" : delta > 0 ? "Länger als letztes Jahr" : "Gleich wie letztes Jahr",
-                            systemImage: delta < 0 ? "arrow.down" : delta > 0 ? "arrow.up" : "minus"
-                        )
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(regularityColor)
-                        .labelStyle(.titleAndIcon)
+                        let yearLabel: String = {
+                            if delta < 0 { return String(localized: "cycle.yearDelta.shorter", defaultValue: "Kürzer als letztes Jahr") }
+                            if delta > 0 { return String(localized: "cycle.yearDelta.longer", defaultValue: "Länger als letztes Jahr") }
+                            return String(localized: "cycle.yearDelta.same", defaultValue: "Gleich wie letztes Jahr")
+                        }()
+                        Label(yearLabel, systemImage: delta < 0 ? "arrow.down" : delta > 0 ? "arrow.up" : "minus")
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(regularityColor)
+                            .labelStyle(.titleAndIcon)
                     } else {
                         Text("–")
                             .font(.system(size: 19, weight: .bold, design: .rounded))
                             .foregroundStyle(.secondary)
-                        Text("Zu wenig Daten")
+                        Text(String(localized: "cycle.metric.notEnoughData", defaultValue: "Zu wenig Daten"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -353,7 +361,7 @@ struct ZykluslängenTrendSheet: View {
                 .padding(12)
 
             VStack(alignment: .leading, spacing: 10) {
-                Label("Dein Trend-Insight", systemImage: "lightbulb.fill")
+                Label(String(localized: "cycle.insight.label", defaultValue: "Dein Trend-Insight"), systemImage: "lightbulb.fill")
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
 
@@ -374,10 +382,10 @@ struct ZykluslängenTrendSheet: View {
     private var cycleTableSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Alle Zyklen")
+                Text(String(localized: "cycle.table.title", defaultValue: "Alle Zyklen"))
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                 Spacer()
-                Text(String(format: "%d Zyklen", completedRecords.count))
+                Text(String(format: String(localized: "cycle.table.count", defaultValue: "%d Zyklen"), completedRecords.count))
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(CyclePhase.menstruation.accentColor)
                     .padding(.horizontal, 10)
@@ -388,16 +396,17 @@ struct ZykluslängenTrendSheet: View {
             VStack(spacing: 0) {
                 // Header row
                 HStack {
-                    Text("ZEITRAUM")
+                    Text(String(localized: "cycle.table.header.period", defaultValue: "Zeitraum"))
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text("DAUER")
+                    Text(String(localized: "cycle.table.header.duration", defaultValue: "Dauer"))
                         .frame(width: 60, alignment: .center)
-                    Text("STATUS")
+                    Text(String(localized: "cycle.table.header.status", defaultValue: "Status"))
                         .frame(width: 48, alignment: .trailing)
                 }
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.secondary)
                 .tracking(0.7)
+                .textCase(.uppercase)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .background(AppDesign.Palette.cardBackground.opacity(0.5))
@@ -408,11 +417,11 @@ struct ZykluslängenTrendSheet: View {
                             Text(record.startDate.formatted(.dateTime.day().month(.abbreviated).year()))
                                 .font(.system(size: 13, weight: .semibold))
                             if let end = record.endDate {
-                                Text("bis " + end.formatted(.dateTime.day().month(.abbreviated)))
+                                Text(String(format: String(localized: "cycle.table.until", defaultValue: "bis %@"), end.formatted(.dateTime.day().month(.abbreviated))))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             } else {
-                                Text("Laufend")
+                                Text(String(localized: "cycle.table.ongoing", defaultValue: "Laufend"))
                                     .font(.caption.weight(.medium))
                                     .foregroundStyle(regularityColor)
                             }
@@ -423,7 +432,7 @@ struct ZykluslängenTrendSheet: View {
                             HStack(alignment: .firstTextBaseline, spacing: 2) {
                                 Text("\(length)")
                                     .font(.system(size: 15, weight: .bold, design: .rounded))
-                                Text("Tage")
+                                Text(String(localized: "unit.days", defaultValue: "Tage"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -458,7 +467,9 @@ struct ZykluslängenTrendSheet: View {
                         showAllCycles.toggle()
                     }
                 } label: {
-                    Text(showAllCycles ? "Weniger anzeigen" : "Komplette Historie anzeigen")
+                    Text(showAllCycles
+                         ? String(localized: "cycle.table.showLess", defaultValue: "Weniger anzeigen")
+                         : String(localized: "cycle.table.showAll", defaultValue: "Komplette Historie anzeigen"))
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
@@ -490,9 +501,9 @@ struct ZykluslängenTrendSheet: View {
                 .frame(width: 32)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("Wusstest du?")
+                Text(String(localized: "cycle.footer.title", defaultValue: "Wusstest du?"))
                     .font(.system(size: 13, weight: .bold, design: .rounded))
-                Text("Eine konstante Zykluslänge ist oft ein Zeichen für regelmäßige Eisprünge. Schwankungen von bis zu 7 Tagen gelten medizinisch noch als normal.")
+                Text(String(localized: "cycle.footer.body", defaultValue: "Eine konstante Zykluslänge ist oft ein Zeichen für regelmäßige Eisprünge. Schwankungen von bis zu 7 Tagen gelten medizinisch noch als normal."))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .lineSpacing(3)
@@ -508,9 +519,9 @@ struct ZykluslängenTrendSheet: View {
 
     private var noDataView: some View {
         ContentUnavailableView(
-            "Noch keine Zyklen",
+            String(localized: "cycle.empty.title", defaultValue: "Noch keine Zyklen"),
             systemImage: "calendar.circle",
-            description: Text("Logge deine Perioden um deinen Zykluslängen-Verlauf zu sehen.")
+            description: Text(String(localized: "cycle.empty.description", defaultValue: "Logge deine Perioden um deinen Zykluslängen-Verlauf zu sehen."))
         )
         .padding(.vertical, 40)
     }
