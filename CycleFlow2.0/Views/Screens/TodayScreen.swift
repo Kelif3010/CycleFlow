@@ -512,6 +512,7 @@ struct TodayScreen: View {
                             .fill((entry.flow ?? .medium) == .heavy || (entry.flow ?? .medium) == .veryHeavy ? CyclePhase.menstruation.accentColor : viewModel.currentPhase.secondaryColor)
                             .frame(width: 12, height: 12)
                             .padding(.top, 6)
+                            .accessibilityHidden(true)
 
                         VStack(alignment: .leading, spacing: 6) {
                             Text(entry.date, format: .dateTime.day().month(.wide))
