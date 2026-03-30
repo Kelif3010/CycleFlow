@@ -67,10 +67,12 @@ struct PhaseInsightDetailSheet: View {
             }
             if let best = comparisons.max(by: { abs($0.1) < abs($1.1) }), abs(best.1) >= 4 {
                 let diff = Int(abs(best.1).rounded())
-                let dir = best.1 > 0 ? "höher" : "niedriger"
+                let dir = best.1 > 0
+                    ? String(localized: "compare.higher", defaultValue: "höher")
+                    : String(localized: "compare.lower", defaultValue: "niedriger")
                 results.append((
                     icon: "waveform.path.ecg",
-                    text: "Deine HRV ist in dieser Phase durchschnittlich \(diff) ms \(dir) als in der \(best.0.localizedName)."
+                    text: String(format: String(localized: "insight.hrv_diff", defaultValue: "Deine HRV ist in dieser Phase durchschnittlich %d ms %@ als in der %@."), diff, dir, best.0.localizedName)
                 ))
             }
         }
@@ -79,14 +81,16 @@ struct PhaseInsightDetailSheet: View {
         if let myRHR = avgRHR(for: phase) {
             let comparisons = otherPhases.compactMap { p -> (CyclePhase, Double)? in
                 guard let v = avgRHR(for: p) else { return nil }
-                return (p, v - myRHR)  // positive = other is higher = this phase is lower
+                return (p, v - myRHR)
             }
             if let best = comparisons.max(by: { abs($0.1) < abs($1.1) }), abs(best.1) >= 2 {
                 let diff = Int(abs(best.1).rounded())
-                let dir = best.1 > 0 ? "niedriger" : "höher"
+                let dir = best.1 > 0
+                    ? String(localized: "compare.lower", defaultValue: "niedriger")
+                    : String(localized: "compare.higher", defaultValue: "höher")
                 results.append((
                     icon: "heart.fill",
-                    text: "Dein Ruhepuls liegt hier \(diff) Schläge \(dir) als in der \(best.0.localizedName)."
+                    text: String(format: String(localized: "insight.rhr_diff", defaultValue: "Dein Ruhepuls liegt hier %d Schläge %@ als in der %@."), diff, dir, best.0.localizedName)
                 ))
             }
         }
@@ -99,10 +103,12 @@ struct PhaseInsightDetailSheet: View {
             }
             if let best = comparisons.max(by: { abs($0.1) < abs($1.1) }), abs(best.1) >= 0.25 {
                 let mins = Int((abs(best.1) * 60).rounded())
-                let dir = best.1 > 0 ? "länger" : "kürzer"
+                let dir = best.1 > 0
+                    ? String(localized: "compare.longer", defaultValue: "länger")
+                    : String(localized: "compare.shorter", defaultValue: "kürzer")
                 results.append((
                     icon: "moon.fill",
-                    text: "Du schläfst in dieser Phase durchschnittlich \(mins) Minuten \(dir) als in der \(best.0.localizedName)."
+                    text: String(format: String(localized: "insight.sleep_diff", defaultValue: "Du schläfst in dieser Phase durchschnittlich %d Minuten %@ als in der %@."), mins, dir, best.0.localizedName)
                 ))
             }
         }
@@ -125,10 +131,10 @@ struct PhaseInsightDetailSheet: View {
 
     private var editorialTitle: String {
         switch phase {
-        case .menstruation: return "Regeneration"
-        case .follicular:   return "Aufbau-Phase"
-        case .ovulation:    return "Dein Energie-Peak"
-        case .luteal:       return "Balance & Kraft"
+        case .menstruation: return String(localized: "phase.editorial.menstruation", defaultValue: "Regeneration")
+        case .follicular:   return String(localized: "phase.editorial.follicular", defaultValue: "Aufbau-Phase")
+        case .ovulation:    return String(localized: "phase.editorial.ovulation", defaultValue: "Dein Energie-Peak")
+        case .luteal:       return String(localized: "phase.editorial.luteal", defaultValue: "Balance & Kraft")
         }
     }
 
@@ -136,41 +142,32 @@ struct PhaseInsightDetailSheet: View {
         let pd = settings.manualPeriodDuration ?? 5
         let cl = settings.manualCycleLength    ?? 28
         switch phase {
-        case .menstruation: return "Tag 1–\(pd)"
-        case .follicular:   return "Tag \(pd + 1)–\(cl / 2 - 1)"
-        case .ovulation:    return "Tag \(cl / 2 - 1)–\(cl / 2 + 1)"
-        case .luteal:       return "Tag \(cl / 2 + 2)–\(cl)"
+        case .menstruation: return String(format: String(localized: "phase.tagRange.days", defaultValue: "Tag 1–%d"), pd)
+        case .follicular:   return String(format: String(localized: "phase.tagRange.days_range", defaultValue: "Tag %d–%d"), pd + 1, cl / 2 - 1)
+        case .ovulation:    return String(format: String(localized: "phase.tagRange.days_range", defaultValue: "Tag %d–%d"), cl / 2 - 1, cl / 2 + 1)
+        case .luteal:       return String(format: String(localized: "phase.tagRange.days_range", defaultValue: "Tag %d–%d"), cl / 2 + 2, cl)
         }
     }
 
     private var expertTipTitle: String {
         switch phase {
-        case .menstruation: return "Zeit für Regeneration"
-        case .follicular:   return "Jetzt Kraft aufbauen"
-        case .ovulation:    return "Nutze dein Power-Fenster"
-        case .luteal:       return "Intensität bewusst steuern"
+        case .menstruation: return String(localized: "phase.expertTip.title.menstruation", defaultValue: "Zeit für Regeneration")
+        case .follicular:   return String(localized: "phase.expertTip.title.follicular", defaultValue: "Jetzt Kraft aufbauen")
+        case .ovulation:    return String(localized: "phase.expertTip.title.ovulation", defaultValue: "Nutze dein Power-Fenster")
+        case .luteal:       return String(localized: "phase.expertTip.title.luteal", defaultValue: "Intensität bewusst steuern")
         }
     }
 
     private var expertTipBody: String {
         switch phase {
         case .menstruation:
-            return "In dieser Phase liegt dein Östrogen und Testosteron auf dem Tiefpunkt. Sanfte Bewegung fördert die Durchblutung und kann Krämpfe lindern — ohne den Körper zu überlasten."
+            return String(localized: "phase.expertTip.body.menstruation", defaultValue: "In dieser Phase liegt dein Östrogen und Testosteron auf dem Tiefpunkt. Sanfte Bewegung fördert die Durchblutung und kann Krämpfe lindern — ohne den Körper zu überlasten.")
         case .follicular:
-            return "Steigendes Östrogen macht diese Phase ideal für intensive Einheiten und neue Kraft-PRs. Dein Körper erholt sich schneller und die Motivation ist natürlich hoch."
+            return String(localized: "phase.expertTip.body.follicular", defaultValue: "Steigendes Östrogen macht diese Phase ideal für intensive Einheiten und neue Kraft-PRs. Dein Körper erholt sich schneller und die Motivation ist natürlich hoch.")
         case .ovulation:
-            return "Östrogen und LH erreichen ihren Höhepunkt. Neuromuskuläre Koordination und Maximalkraft sind auf dem Peak — ideal für schwere Lifts und High-Intensity-Training."
+            return String(localized: "phase.expertTip.body.ovulation", defaultValue: "Östrogen und LH erreichen ihren Höhepunkt. Neuromuskuläre Koordination und Maximalkraft sind auf dem Peak — ideal für schwere Lifts und High-Intensity-Training.")
         case .luteal:
-            return "Progesteron steigt an und kann die Ausdauer beeinflussen. Halte die Intensität moderat — Kraft bleibt oft erhalten, Ausdauer variiert. Höre auf deinen Körper."
-        }
-    }
-
-    private var phaseName: String {
-        switch phase {
-        case .menstruation: return "Menstruation"
-        case .follicular:   return "Follikelphase"
-        case .ovulation:    return "Ovulation"
-        case .luteal:       return "Lutealphase"
+            return String(localized: "phase.expertTip.body.luteal", defaultValue: "Progesteron steigt an und kann die Ausdauer beeinflussen. Halte die Intensität moderat — Kraft bleibt oft erhalten, Ausdauer variiert. Höre auf deinen Körper.")
         }
     }
 
@@ -205,9 +202,9 @@ struct PhaseInsightDetailSheet: View {
                                            from: calendar.startOfDay(for: date),
                                            to: calendar.startOfDay(for: now)).day ?? 0
         switch days {
-        case 0:     return "Heute"
-        case 1:     return "Gestern"
-        case 2...6: return "Vor \(days) Tagen"
+        case 0:     return String(localized: "date.today", defaultValue: "Heute")
+        case 1:     return String(localized: "date.yesterday", defaultValue: "Gestern")
+        case 2...6: return String(format: String(localized: "date.daysAgo", defaultValue: "Vor %d Tagen"), days)
         default:
             let fmt = DateFormatter()
             fmt.dateStyle = .short
@@ -240,11 +237,11 @@ struct PhaseInsightDetailSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text(phaseName)
+                    Text(phase.localizedName)
                         .font(.system(size: 16, weight: .semibold, design: .rounded))
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                    Button(String(localized: "common.done", defaultValue: "Fertig")) { dismiss() }
                         .font(.system(size: 16, weight: .semibold, design: .rounded))
                         .foregroundStyle(accentColor)
                 }
@@ -270,14 +267,14 @@ struct PhaseInsightDetailSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 6) {
                             // Phase chip
-                            Text(phaseName.uppercased())
+                            Text(phase.localizedName.uppercased())
                                 .font(.caption.weight(.bold)).fontDesign(.rounded)
                                 .foregroundStyle(accentColor)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(accentColor.opacity(0.10), in: Capsule())
 
-                            // Tag X–Y badge (Design 3)
+                            // Tag X–Y badge
                             Text(phaseTagRange)
                                 .font(.caption.weight(.bold)).fontDesign(.rounded)
                                 .foregroundStyle(.secondary)
@@ -303,10 +300,11 @@ struct PhaseInsightDetailSheet: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
 
-                        Text("WORKOUTS")
+                        Text(String(localized: "phase.workouts.label", defaultValue: "Workouts"))
                             .font(.caption.weight(.bold)).fontDesign(.rounded)
                             .foregroundStyle(.secondary)
                             .tracking(1)
+                            .textCase(.uppercase)
                     }
                 }
                 .padding(.top, 20)
@@ -327,7 +325,7 @@ struct PhaseInsightDetailSheet: View {
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(accentColor)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Dauer")
+                            Text(String(localized: "phase.duration.label", defaultValue: "Dauer"))
                                 .font(.system(size: 11, weight: .medium, design: .rounded))
                                 .foregroundStyle(.secondary)
                             Text(formattedDuration(totalMinutes))
@@ -347,7 +345,7 @@ struct PhaseInsightDetailSheet: View {
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(accentColor)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("PRs")
+                            Text(String(localized: "phase.prs.label", defaultValue: "PRs"))
                                 .font(.system(size: 11, weight: .medium, design: .rounded))
                                 .foregroundStyle(.secondary)
                             Text("\(prCount)")
@@ -371,15 +369,15 @@ struct PhaseInsightDetailSheet: View {
         HStack(spacing: 10) {
             statTile(
                 value: "\(phaseWorkouts.count)",
-                label: "EINHEITEN"
+                label: String(localized: "phase.stats.units", defaultValue: "Einheiten")
             )
             statTile(
                 value: formattedDuration(totalMinutes),
-                label: "DAUER"
+                label: String(localized: "phase.stats.duration", defaultValue: "Dauer")
             )
             statTile(
                 value: avgRPE.map { String(format: "%.1f", $0) } ?? "–",
-                label: "Ø RPE"
+                label: String(localized: "phase.stats.avgRPE", defaultValue: "Ø RPE")
             )
         }
     }
@@ -409,11 +407,11 @@ struct PhaseInsightDetailSheet: View {
         VStack(spacing: 12) {
             // Header
             HStack(alignment: .firstTextBaseline) {
-                Text("Activities")
+                Text(String(localized: "phase.activities.title", defaultValue: "Activities"))
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
                 Spacer()
-                Text(phaseName.uppercased())
+                Text(phase.localizedName.uppercased())
                     .font(.caption.weight(.bold)).fontDesign(.rounded)
                     .foregroundStyle(accentColor)
                     .tracking(0.8)
@@ -421,9 +419,9 @@ struct PhaseInsightDetailSheet: View {
 
             if recentWorkouts.isEmpty {
                 ContentUnavailableView(
-                    "Keine Einheiten",
+                    String(localized: "phase.activities.empty.title", defaultValue: "Keine Einheiten"),
                     systemImage: "figure.strengthtraining.traditional",
-                    description: Text("In dieser Phase wurden noch keine Workouts erfasst.")
+                    description: Text(String(localized: "phase.activities.empty.description", defaultValue: "In dieser Phase wurden noch keine Workouts erfasst."))
                 )
                 .padding(.vertical, 24)
             } else {
@@ -433,7 +431,7 @@ struct PhaseInsightDetailSheet: View {
                     }
 
                     if phaseWorkouts.count > 5 {
-                        Text("+ \(phaseWorkouts.count - 5) weitere Einheiten")
+                        Text(String(format: String(localized: "phase.activities.more", defaultValue: "+ %d weitere Einheiten"), phaseWorkouts.count - 5))
                             .font(.system(size: 12, weight: .medium, design: .rounded))
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .center)
@@ -458,7 +456,9 @@ struct PhaseInsightDetailSheet: View {
 
             // Middle: type + duration/RPE
             VStack(alignment: .leading, spacing: 3) {
-                Text(workout.workoutType.isEmpty ? "Training" : workout.workoutType)
+                Text(workout.workoutType.isEmpty
+                     ? String(localized: "workout.type.default", defaultValue: "Training")
+                     : workout.workoutType)
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
@@ -505,10 +505,11 @@ struct PhaseInsightDetailSheet: View {
         let insights = healthSignalInsights
         if !insights.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                Text("KÖRPERSIGNALE")
+                Text(String(localized: "phase.bodySignals.title", defaultValue: "Körpersignale"))
                     .font(.caption.weight(.bold)).fontDesign(.rounded)
                     .foregroundStyle(.secondary)
                     .tracking(1.2)
+                    .textCase(.uppercase)
 
                 VStack(spacing: 8) {
                     ForEach(Array(insights.enumerated()), id: \.offset) { _, insight in
@@ -542,10 +543,11 @@ struct PhaseInsightDetailSheet: View {
 
     private var expertTipCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("EXPERTENTIPP")
+            Text(String(localized: "phase.expertTip.label", defaultValue: "Expertentipp"))
                 .font(.caption.weight(.bold)).fontDesign(.rounded)
                 .foregroundStyle(.secondary)
                 .tracking(1.2)
+                .textCase(.uppercase)
 
             Text(expertTipTitle)
                 .font(.system(size: 18, weight: .bold, design: .rounded))
