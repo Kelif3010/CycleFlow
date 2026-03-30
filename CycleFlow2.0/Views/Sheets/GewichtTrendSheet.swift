@@ -78,11 +78,11 @@ struct GewichtTrendSheet: View {
                 .padding(.bottom, 40)
             }
             .background(AppDesign.Palette.screenBackground.ignoresSafeArea())
-            .navigationTitle("Gewichtstrend")
+            .navigationTitle(String(localized: "weight.trend.title", defaultValue: "Gewichtstrend"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                    Button(String(localized: "common.done", defaultValue: "Fertig")) { dismiss() }
                         .fontWeight(.semibold)
                         .foregroundStyle(CyclePhase.menstruation.accentColor)
                 }
@@ -102,17 +102,18 @@ struct GewichtTrendSheet: View {
                 .offset(x: 40, y: -20)
 
             VStack(alignment: .leading, spacing: 12) {
-                Text("AKTUELLES GEWICHT")
+                Text(String(localized: "weight.current.label", defaultValue: "Aktuelles Gewicht"))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.secondary)
                     .tracking(1.2)
+                    .textCase(.uppercase)
 
                 if let weight = currentWeight {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(String(format: "%.1f", weight))
                             .font(.system(size: 64, weight: .heavy, design: .rounded))
                             .foregroundStyle(.primary)
-                        Text("kg")
+                        Text(String(localized: "unit.kg", defaultValue: "kg"))
                             .font(.system(size: 28, weight: .bold, design: .rounded))
                             .foregroundStyle(CyclePhase.menstruation.accentColor)
                     }
@@ -128,7 +129,7 @@ struct GewichtTrendSheet: View {
                     HStack(spacing: 6) {
                         Image(systemName: icon)
                             .font(.system(size: 12, weight: .bold))
-                        Text(String(format: "%+.1f kg vs. Vormonat", trend))
+                        Text(String(format: String(localized: "weight.trend.vs_lastmonth", defaultValue: "%+.1f kg vs. Vormonat"), trend))
                             .font(.system(size: 13, weight: .semibold))
                     }
                     .foregroundStyle(color)
@@ -147,10 +148,10 @@ struct GewichtTrendSheet: View {
     private var trendAnalyseSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Trend-Analyse")
+                Text(String(localized: "weight.trend.analyse.title", defaultValue: "Trend-Analyse"))
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                 Spacer()
-                Text("Letzte 30 Tage")
+                Text(String(localized: "common.last30days", defaultValue: "Letzte 30 Tage"))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 10)
@@ -188,11 +189,13 @@ struct GewichtTrendSheet: View {
                 // Phase labels at bottom
                 HStack {
                     ForEach(CyclePhase.allCases, id: \.self) { phase in
-                        Text(phaseShortName(phase))
+                        Text(phase.localizedName)
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(phase.accentColor.opacity(0.7))
                             .tracking(0.4)
                             .frame(maxWidth: .infinity)
+                            .minimumScaleFactor(0.8)
+                            .lineLimit(1)
                     }
                 }
                 .padding(.bottom, 6)
@@ -202,8 +205,10 @@ struct GewichtTrendSheet: View {
 
             // Legend
             HStack(spacing: 20) {
-                legendDot(color: CyclePhase.menstruation.accentColor, label: "Gemessen")
-                legendDot(color: .orange, label: "Wassereinlagerung")
+                legendDot(color: CyclePhase.menstruation.accentColor,
+                          label: String(localized: "weight.legend.measured", defaultValue: "Gemessen"))
+                legendDot(color: .orange,
+                          label: String(localized: "weight.legend.waterRetention", defaultValue: "Wassereinlagerung"))
             }
             .padding(.horizontal, 4)
         }
@@ -264,7 +269,7 @@ struct GewichtTrendSheet: View {
 
     private var phasenVergleichSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Phasen-Vergleich")
+            Text(String(localized: "weight.phaseComparison.title", defaultValue: "Phasen-Vergleich"))
                 .font(.system(size: 20, weight: .bold, design: .rounded))
 
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -294,8 +299,9 @@ struct GewichtTrendSheet: View {
             let isNeutral = deltaAbs < 0.2
             let isHigh = item.delta > 0.2
             let deltaColor: Color = isNeutral ? .secondary : isHigh ? .red.opacity(0.8) : Color(red: 0.18, green: 0.61, blue: 0.44)
-            let deltaText = isNeutral ? "Basis Ø"
-                : String(format: "%+.1f kg Ø", item.delta)
+            let deltaText = isNeutral
+                ? String(localized: "weight.phase.baseAvg", defaultValue: "Basis Ø")
+                : String(format: String(localized: "weight.phase.deltaAvg", defaultValue: "%+.1f kg Ø"), item.delta)
 
             Text(deltaText)
                 .font(.caption.weight(.semibold))
@@ -320,17 +326,17 @@ struct GewichtTrendSheet: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Wichtig zu wissen")
+                Text(String(localized: "weight.info.title", defaultValue: "Wichtig zu wissen"))
                     .font(.system(size: 16, weight: .bold, design: .rounded))
                     .foregroundStyle(Color.purple.opacity(0.9))
 
-                Text("Schwankungen von **0,5 – 2,0 kg** sind während der Luteal- und Menstruationsphase vollkommen normal.")
+                Text(String(localized: "weight.info.body1", defaultValue: "Schwankungen von **0,5 – 2,0 kg** sind während der Luteal- und Menstruationsphase vollkommen normal."))
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(3)
 
-                Text("Verantwortlich ist vor allem das Hormon Progesteron, das Wasser im Gewebe einlagert. Das ist kein Fettaufbau, sondern ein natürlicher biologischer Prozess.")
+                Text(String(localized: "weight.info.body2", defaultValue: "Verantwortlich ist vor allem das Hormon Progesteron, das Wasser im Gewebe einlagert. Das ist kein Fettaufbau, sondern ein natürlicher biologischer Prozess."))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary.opacity(0.8))
                     .italic()
@@ -354,7 +360,7 @@ struct GewichtTrendSheet: View {
             HStack(spacing: 8) {
                 Image(systemName: "plus")
                     .font(.system(size: 14, weight: .bold))
-                Text("Heutiges Gewicht loggen")
+                Text(String(localized: "weight.log.button", defaultValue: "Heutiges Gewicht loggen"))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
             }
             .foregroundStyle(.white)
@@ -376,23 +382,14 @@ struct GewichtTrendSheet: View {
 
     private var noDataView: some View {
         ContentUnavailableView(
-            "Noch keine Gewichtsdaten",
+            String(localized: "weight.empty.title", defaultValue: "Noch keine Gewichtsdaten"),
             systemImage: "scalemass",
-            description: Text("Logge dein Gewicht oder verbinde Apple Health um deinen Verlauf zu sehen.")
+            description: Text(String(localized: "weight.empty.description", defaultValue: "Logge dein Gewicht oder verbinde Apple Health um deinen Verlauf zu sehen."))
         )
         .padding(.vertical, 40)
     }
 
     // MARK: - Helpers
-
-    private func phaseShortName(_ phase: CyclePhase) -> String {
-        switch phase {
-        case .menstruation: return "MENSTR."
-        case .follicular: return "FOLLIKEL"
-        case .ovulation: return "OVUL."
-        case .luteal: return "LUTEAL"
-        }
-    }
 
     private func legendDot(color: Color, label: String) -> some View {
         HStack(spacing: 6) {
