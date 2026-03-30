@@ -220,11 +220,12 @@ struct WorkoutLogSheet: View {
 
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(viewModel.durationMinutes)")
-                        .font(.system(size: 42, weight: .black, design: .rounded))
+                        .font(.system(.largeTitle, design: .rounded, weight: .black))
                     Text("min")
                         .font(.headline)
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityHidden(true)
 
                 Stepper("", value: $viewModel.durationMinutes, in: 5...300, step: 5)
                     .labelsHidden()

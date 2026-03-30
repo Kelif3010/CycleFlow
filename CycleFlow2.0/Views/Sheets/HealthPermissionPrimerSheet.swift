@@ -23,7 +23,8 @@ struct HealthPermissionPrimerSheet: View {
                         )
 
                     Text(title)
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .font(.largeTitle.bold())
+                        .fontDesign(.rounded)
 
                     Text(message)
                         .font(.body)
