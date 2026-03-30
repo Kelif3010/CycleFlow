@@ -15,29 +15,29 @@ struct CalendarDayCell: View {
                         .opacity(day.isCurrentMonth ? 1.0 : 0.4)
 
                     // Bottom indicator row: phase predictions + logged workout
-                    HStack(spacing: 5) {
+                    HStack(spacing: 4) {
                         if day.isPredictedPeriodStart {
                             Image(systemName: "drop.fill")
-                                .font(.system(size: 8, weight: .bold))
+                                .font(.caption2.weight(.bold))
                                 .foregroundStyle(CyclePhase.menstruation.accentColor)
                         }
                         if day.isPredictedOvulation {
                             Image(systemName: "sparkles")
-                                .font(.system(size: 8, weight: .bold))
+                                .font(.caption2.weight(.bold))
                                 .foregroundStyle(CyclePhase.ovulation.accentColor)
                         }
                         if day.isPredictedPowerWindow {
                             Image(systemName: "bolt.fill")
-                                .font(.system(size: 8, weight: .bold))
+                                .font(.caption2.weight(.bold))
                                 .foregroundStyle(day.phase.accentColor)
                         }
                         if day.hasWorkout {
                             Image(systemName: "dumbbell.fill")
-                                .font(.system(size: 7, weight: .bold))
+                                .font(.caption2.weight(.bold))
                                 .foregroundStyle(day.phase.accentColor.opacity(0.8))
                         }
                     }
-                    .frame(height: 10)
+                    .frame(height: 12)
                 }
                 .frame(maxWidth: .infinity, minHeight: 72)
                 .background(
@@ -67,7 +67,7 @@ struct CalendarDayCell: View {
                 // Top-right: tracked flow indicator
                 if day.hasTrackedFlow {
                     Image(systemName: "drop.fill")
-                        .font(.system(size: 8))
+                        .font(.caption2)
                         .foregroundStyle(CyclePhase.menstruation.accentColor)
                         .padding(6)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -76,7 +76,7 @@ struct CalendarDayCell: View {
                 // Top-left: PR badge (gold trophy)
                 if day.hasPR {
                     Image(systemName: "trophy.fill")
-                        .font(.system(size: 7, weight: .bold))
+                        .font(.caption2.weight(.bold))
                         .foregroundStyle(.yellow)
                         .padding(5)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
