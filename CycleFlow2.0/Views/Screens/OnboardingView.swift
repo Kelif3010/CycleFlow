@@ -97,6 +97,14 @@ struct OnboardingView: View {
                 }
             }
             .frame(height: 8)
+            .accessibilityLabel(String(localized: "onboarding.progress.accessibility.label", defaultValue: "Fortschritt"))
+            .accessibilityValue(
+                String(
+                    format: String(localized: "onboarding.progress.accessibility.value", defaultValue: "Schritt %@ von %@"),
+                    "\(viewModel.currentStep.rawValue + 1)",
+                    "\(OnboardingViewModel.Step.allCases.count)"
+                )
+            )
         }
     }
 
@@ -264,7 +272,7 @@ private struct GoalCard: View {
             }
             .padding(14)
             .background(
-                Color(uiColor: .secondarySystemGroupedBackground),
+                AppDesign.Palette.cardBackground,
                 in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
             .overlay {
