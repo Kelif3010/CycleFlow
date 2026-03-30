@@ -47,11 +47,11 @@ struct MusterDetailSheet: View {
                 .padding(.bottom, 40)
             }
             .background(AppDesign.Palette.screenBackground.ignoresSafeArea())
-            .navigationTitle("Muster-Analyse")
+            .navigationTitle(String(localized: "muster.title", defaultValue: "Muster-Analyse"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                    Button(String(localized: "common.done", defaultValue: "Fertig")) { dismiss() }
                         .fontWeight(.semibold)
                         .foregroundStyle(phaseColor)
                 }
@@ -86,7 +86,7 @@ struct MusterDetailSheet: View {
                             .padding(.vertical, 5)
                             .background(phaseColor.opacity(0.15), in: Capsule())
 
-                        Text("\(pattern.symptom.localizedName)-Muster")
+                        Text(String(format: String(localized: "muster.hero.symptomPattern", defaultValue: "%@-Muster"), pattern.symptom.localizedName))
                             .font(.system(size: 26, weight: .heavy, design: .rounded))
                             .foregroundStyle(phaseColor)
                             .fixedSize(horizontal: false, vertical: true)
@@ -94,12 +94,12 @@ struct MusterDetailSheet: View {
 
                     Spacer()
 
-                    // Factual count (statt %-Score)
+                    // Factual count
                     VStack(alignment: .trailing, spacing: 2) {
                         Text("\(pattern.matchingCycles)")
                             .font(.system(size: 36, weight: .bold, design: .rounded))
                             .foregroundStyle(phaseColor)
-                        Text("von \(pattern.totalCycles)\nZyklen")
+                        Text(String(format: String(localized: "muster.hero.cycleCount", defaultValue: "von %d\nZyklen"), pattern.totalCycles))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
@@ -121,7 +121,7 @@ struct MusterDetailSheet: View {
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(phaseColor)
                     }
-                    Text("Analysiert aus \(totalEntries) Einträgen über \(cycleCount) Zyklen.")
+                    Text(String(format: String(localized: "muster.hero.dataSource", defaultValue: "Analysiert aus %d Einträgen über %d Zyklen."), totalEntries, cycleCount))
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .italic()
@@ -141,7 +141,7 @@ struct MusterDetailSheet: View {
 
     private var chartSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Auftreten im Zyklus")
+            Text(String(localized: "muster.chart.title", defaultValue: "Auftreten im Zyklus"))
                 .font(.system(size: 18, weight: .bold, design: .rounded))
 
             VStack(spacing: 0) {
@@ -150,17 +150,19 @@ struct MusterDetailSheet: View {
                     .padding(16)
 
                 HStack {
-                    Text("TAG 1")
+                    Text(String(localized: "muster.chart.day1", defaultValue: "Tag 1"))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
+                        .textCase(.uppercase)
                     Spacer()
-                    Text("\(peakPhase.localizedName.uppercased()) (PEAK)")
+                    Text(String(format: String(localized: "muster.chart.peak", defaultValue: "%@ (Peak)"), peakPhase.localizedName.uppercased()))
                         .font(.caption.weight(.bold))
                         .foregroundStyle(phaseColor)
                     Spacer()
-                    Text("TAG \(settings.manualCycleLength ?? 28)")
+                    Text(String(format: String(localized: "muster.chart.lastDay", defaultValue: "Tag %d"), settings.manualCycleLength ?? 28))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(.secondary)
+                        .textCase(.uppercase)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 14)
@@ -200,11 +202,11 @@ struct MusterDetailSheet: View {
         }
     }
 
-    // MARK: - Bento Stats (statt Korrelationen — faktisch)
+    // MARK: - Bento Stats
 
     private var bentoStats: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Fakten")
+            Text(String(localized: "muster.stats.title", defaultValue: "Fakten"))
                 .font(.system(size: 18, weight: .bold, design: .rounded))
 
             HStack(spacing: 12) {
@@ -223,7 +225,7 @@ struct MusterDetailSheet: View {
                         Text("\(pattern.matchingCycles) / \(pattern.totalCycles)")
                             .font(.system(size: 22, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
-                        Text("Zyklen")
+                        Text(String(localized: "muster.stats.cycles", defaultValue: "Zyklen"))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
                     }
@@ -236,11 +238,12 @@ struct MusterDetailSheet: View {
                 VStack(spacing: 12) {
                     // Peak-Fenster
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("PEAK-FENSTER")
+                        Text(String(localized: "muster.stats.peakWindow", defaultValue: "Peak-Fenster"))
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.secondary)
                             .tracking(0.6)
-                        Text("Tag \(pattern.peakWindowStart)–\(pattern.peakWindowEnd)")
+                            .textCase(.uppercase)
+                        Text(String(format: String(localized: "muster.stats.dayRange", defaultValue: "Tag %d–%d"), pattern.peakWindowStart, pattern.peakWindowEnd))
                             .font(.system(size: 18, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
                         Text(peakPhase.localizedName)
@@ -253,14 +256,15 @@ struct MusterDetailSheet: View {
 
                     // Einträge gesamt
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("EINTRÄGE")
+                        Text(String(localized: "muster.stats.entries", defaultValue: "Einträge"))
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.secondary)
                             .tracking(0.6)
+                            .textCase(.uppercase)
                         Text("\(totalEntries)")
                             .font(.system(size: 18, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
-                        Text("geloggte Tage")
+                        Text(String(localized: "muster.stats.loggedDays", defaultValue: "geloggte Tage"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -278,13 +282,14 @@ struct MusterDetailSheet: View {
     private var empfehlungenSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Empfehlungen")
+                Text(String(localized: "muster.recommendations.title", defaultValue: "Empfehlungen"))
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                 Spacer()
-                Text("EXPERT-RAT")
+                Text(String(localized: "muster.recommendations.badge", defaultValue: "Expert-Rat"))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(phaseSecondary)
                     .tracking(1.0)
+                    .textCase(.uppercase)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(phaseColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -332,7 +337,7 @@ struct MusterDetailSheet: View {
                 Image(systemName: "checkmark.shield.fill")
                     .font(.system(size: 22))
                     .foregroundStyle(phaseColor.opacity(0.5))
-                Text("Dein Körper spricht zu dir. Diese Einblicke basieren ausschließlich auf deinen eigenen Einträgen — kein Algorithmus, keine Hochrechnung.")
+                Text(String(localized: "muster.footer.quote", defaultValue: "Dein Körper spricht zu dir. Diese Einblicke basieren ausschließlich auf deinen eigenen Einträgen — kein Algorithmus, keine Hochrechnung."))
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .italic()
@@ -362,21 +367,21 @@ struct MusterDetailSheet: View {
     private var contextText: String {
         switch pattern.symptom {
         case .cramps:
-            return "Krämpfe entstehen durch Prostaglandine, die die Gebärmutter zur Kontraktion anregen. Sie treten meist kurz vor oder zu Beginn der Periode auf."
+            return String(localized: "muster.context.cramps", defaultValue: "Krämpfe entstehen durch Prostaglandine, die die Gebärmutter zur Kontraktion anregen. Sie treten meist kurz vor oder zu Beginn der Periode auf.")
         case .bloating:
-            return "Wassereinlagerungen können durch Progesteron-Schwankungen ausgelöst werden. Sie sind physiologisch normal und kein Zeichen einer Gewichtszunahme."
+            return String(localized: "muster.context.bloating", defaultValue: "Wassereinlagerungen können durch Progesteron-Schwankungen ausgelöst werden. Sie sind physiologisch normal und kein Zeichen einer Gewichtszunahme.")
         case .headache:
-            return "Kopfschmerzen rund um den Eisprung oder vor der Periode können mit dem Abfall der Östrogenwerte zusammenhängen."
+            return String(localized: "muster.context.headache", defaultValue: "Kopfschmerzen rund um den Eisprung oder vor der Periode können mit dem Abfall der Östrogenwerte zusammenhängen.")
         case .backPain:
-            return "Rückenschmerzen während der Periode können durch Prostaglandine verursacht werden, die sich auf die umliegenden Muskeln auswirken."
+            return String(localized: "muster.context.backPain", defaultValue: "Rückenschmerzen während der Periode können durch Prostaglandine verursacht werden, die sich auf die umliegenden Muskeln auswirken.")
         case .breastTenderness:
-            return "Brustspannen tritt häufig in der Lutealphase auf, wenn Progesteron und Östrogen erhöht sind. Es klingt meist mit Einsetzen der Periode ab."
+            return String(localized: "muster.context.breastTenderness", defaultValue: "Brustspannen tritt häufig in der Lutealphase auf, wenn Progesteron und Östrogen erhöht sind. Es klingt meist mit Einsetzen der Periode ab.")
         case .fatigue:
-            return "Müdigkeit ist besonders in der Menstruations- und der späten Lutealphase häufig. Eisenmangel durch die Periode kann ein Faktor sein."
+            return String(localized: "muster.context.fatigue", defaultValue: "Müdigkeit ist besonders in der Menstruations- und der späten Lutealphase häufig. Eisenmangel durch die Periode kann ein Faktor sein.")
         case .acne:
-            return "Hormonelle Schwankungen — besonders erhöhtes Progesteron — können die Talgproduktion steigern und Ausbrüche begünstigen."
+            return String(localized: "muster.context.acne", defaultValue: "Hormonelle Schwankungen — besonders erhöhtes Progesteron — können die Talgproduktion steigern und Ausbrüche begünstigen.")
         case .nausea:
-            return "Übelkeit kann mit starken Östrogen-Schwankungen rund um den Eisprung oder mit Prostaglandinen zu Beginn der Periode zusammenhängen."
+            return String(localized: "muster.context.nausea", defaultValue: "Übelkeit kann mit starken Östrogen-Schwankungen rund um den Eisprung oder mit Prostaglandinen zu Beginn der Periode zusammenhängen.")
         }
     }
 
@@ -392,74 +397,74 @@ struct MusterDetailSheet: View {
         case .cramps:
             return [
                 TipCard(icon: "flame.fill", iconColor: .orange,
-                        title: "Wärme hilft",
-                        body: "Wärmflasche oder warmes Bad entspannt die Gebärmuttermuskulatur und lindert die Krämpfe spürbar."),
+                        title: String(localized: "muster.tip.cramps.1.title", defaultValue: "Wärme hilft"),
+                        body: String(localized: "muster.tip.cramps.1.body", defaultValue: "Wärmflasche oder warmes Bad entspannt die Gebärmuttermuskulatur und lindert die Krämpfe spürbar.")),
                 TipCard(icon: "figure.yoga", iconColor: Color(red: 0.18, green: 0.61, blue: 0.44),
-                        title: "Sanfte Bewegung",
-                        body: "Leichte Bewegung wie Yoga oder Spazierengehen setzt Endorphine frei, die natürliche Schmerzlinder sind.")
+                        title: String(localized: "muster.tip.cramps.2.title", defaultValue: "Sanfte Bewegung"),
+                        body: String(localized: "muster.tip.cramps.2.body", defaultValue: "Leichte Bewegung wie Yoga oder Spazierengehen setzt Endorphine frei, die natürliche Schmerzlinder sind."))
             ]
         case .bloating:
             return [
                 TipCard(icon: "leaf.fill", iconColor: Color(red: 0.18, green: 0.61, blue: 0.44),
-                        title: "Ernährung anpassen",
-                        body: "Salzarme, kaliumreiche Lebensmittel wie Bananen und Spinat können Wassereinlagerungen reduzieren."),
+                        title: String(localized: "muster.tip.bloating.1.title", defaultValue: "Ernährung anpassen"),
+                        body: String(localized: "muster.tip.bloating.1.body", defaultValue: "Salzarme, kaliumreiche Lebensmittel wie Bananen und Spinat können Wassereinlagerungen reduzieren.")),
                 TipCard(icon: "drop.fill", iconColor: .blue,
-                        title: "Viel Wasser",
-                        body: "Ausreichend Wasser trinken unterstützt den Abtransport von eingelagertem Wasser im Gewebe.")
+                        title: String(localized: "muster.tip.bloating.2.title", defaultValue: "Viel Wasser"),
+                        body: String(localized: "muster.tip.bloating.2.body", defaultValue: "Ausreichend Wasser trinken unterstützt den Abtransport von eingelagertem Wasser im Gewebe."))
             ]
         case .headache:
             return [
                 TipCard(icon: "cup.and.saucer.fill", iconColor: Color(red: 0.18, green: 0.61, blue: 0.44),
-                        title: "Magnesium & Kräutertee",
-                        body: "Pfefferminze und Magnesium können helfen, die Gefäße zu entspannen und Spannungskopfschmerzen zu lindern."),
+                        title: String(localized: "muster.tip.headache.1.title", defaultValue: "Magnesium & Kräutertee"),
+                        body: String(localized: "muster.tip.headache.1.body", defaultValue: "Pfefferminze und Magnesium können helfen, die Gefäße zu entspannen und Spannungskopfschmerzen zu lindern.")),
                 TipCard(icon: "figure.walk", iconColor: .orange,
-                        title: "Sanfte Bewegung",
-                        body: "Koffein-Konsum in dieser Phase gleichmäßig halten oder reduzieren — starke Schwankungen verstärken den Schmerz.")
+                        title: String(localized: "muster.tip.headache.2.title", defaultValue: "Sanfte Bewegung"),
+                        body: String(localized: "muster.tip.headache.2.body", defaultValue: "Koffein-Konsum in dieser Phase gleichmäßig halten oder reduzieren — starke Schwankungen verstärken den Schmerz."))
             ]
         case .backPain:
             return [
                 TipCard(icon: "figure.stretching", iconColor: Color(red: 0.18, green: 0.61, blue: 0.44),
-                        title: "Dehnübungen",
-                        body: "Sanfte Dehnübungen für den Lendenbereich können Linderung bringen und die Muskulatur lockern."),
+                        title: String(localized: "muster.tip.backPain.1.title", defaultValue: "Dehnübungen"),
+                        body: String(localized: "muster.tip.backPain.1.body", defaultValue: "Sanfte Dehnübungen für den Lendenbereich können Linderung bringen und die Muskulatur lockern.")),
                 TipCard(icon: "flame.fill", iconColor: .orange,
-                        title: "Wärme im Rücken",
-                        body: "Wärme im unteren Rückenbereich entspannt die Muskulatur und lindert Prostaglandin-bedingte Schmerzen.")
+                        title: String(localized: "muster.tip.backPain.2.title", defaultValue: "Wärme im Rücken"),
+                        body: String(localized: "muster.tip.backPain.2.body", defaultValue: "Wärme im unteren Rückenbereich entspannt die Muskulatur und lindert Prostaglandin-bedingte Schmerzen."))
             ]
         case .breastTenderness:
             return [
                 TipCard(icon: "tshirt.fill", iconColor: phaseColor,
-                        title: "Supportive Wäsche",
-                        body: "Gut sitzende, supportive Wäsche — besonders beim Training — reduziert Bewegungsschmerzen spürbar."),
+                        title: String(localized: "muster.tip.breastTenderness.1.title", defaultValue: "Supportive Wäsche"),
+                        body: String(localized: "muster.tip.breastTenderness.1.body", defaultValue: "Gut sitzende, supportive Wäsche — besonders beim Training — reduziert Bewegungsschmerzen spürbar.")),
                 TipCard(icon: "xmark.circle.fill", iconColor: .red.opacity(0.8),
-                        title: "Koffein reduzieren",
-                        body: "Koffein und Alkohol können Brustspannen in der Lutealphase verstärken — Reduktion hilft vielen.")
+                        title: String(localized: "muster.tip.breastTenderness.2.title", defaultValue: "Koffein reduzieren"),
+                        body: String(localized: "muster.tip.breastTenderness.2.body", defaultValue: "Koffein und Alkohol können Brustspannen in der Lutealphase verstärken — Reduktion hilft vielen."))
             ]
         case .fatigue:
             return [
                 TipCard(icon: "fork.knife", iconColor: .orange,
-                        title: "Eisenreich essen",
-                        body: "Eisenreiche Mahlzeiten nach der Periode helfen den Verlust durch Menstruationsblutung auszugleichen."),
+                        title: String(localized: "muster.tip.fatigue.1.title", defaultValue: "Eisenreich essen"),
+                        body: String(localized: "muster.tip.fatigue.1.body", defaultValue: "Eisenreiche Mahlzeiten nach der Periode helfen den Verlust durch Menstruationsblutung auszugleichen.")),
                 TipCard(icon: "bed.double.fill", iconColor: phaseColor,
-                        title: "Intensität reduzieren",
-                        body: "Training-Intensität in dieser Phase bewusst senken — das ist kein Rückschritt, sondern kluge Regeneration.")
+                        title: String(localized: "muster.tip.fatigue.2.title", defaultValue: "Intensität reduzieren"),
+                        body: String(localized: "muster.tip.fatigue.2.body", defaultValue: "Training-Intensität in dieser Phase bewusst senken — das ist kein Rückschritt, sondern kluge Regeneration."))
             ]
         case .acne:
             return [
                 TipCard(icon: "sparkles", iconColor: phaseColor,
-                        title: "Routine konstant halten",
-                        body: "Reinigungsroutine konstant halten — zu häufiges Reinigen reizt die Haut und kann Ausbrüche verstärken."),
+                        title: String(localized: "muster.tip.acne.1.title", defaultValue: "Routine konstant halten"),
+                        body: String(localized: "muster.tip.acne.1.body", defaultValue: "Reinigungsroutine konstant halten — zu häufiges Reinigen reizt die Haut und kann Ausbrüche verstärken.")),
                 TipCard(icon: "leaf.fill", iconColor: Color(red: 0.18, green: 0.61, blue: 0.44),
-                        title: "Zuckerarme Ernährung",
-                        body: "Zuckerarme Ernährung kann hormonelle Ausbrüche in der Lutealphase abmildern.")
+                        title: String(localized: "muster.tip.acne.2.title", defaultValue: "Zuckerarme Ernährung"),
+                        body: String(localized: "muster.tip.acne.2.body", defaultValue: "Zuckerarme Ernährung kann hormonelle Ausbrüche in der Lutealphase abmildern."))
             ]
         case .nausea:
             return [
                 TipCard(icon: "clock.fill", iconColor: .orange,
-                        title: "Kleine Mahlzeiten",
-                        body: "Kleine, regelmäßige Mahlzeiten statt großer Portionen reduzieren Übelkeit deutlich."),
+                        title: String(localized: "muster.tip.nausea.1.title", defaultValue: "Kleine Mahlzeiten"),
+                        body: String(localized: "muster.tip.nausea.1.body", defaultValue: "Kleine, regelmäßige Mahlzeiten statt großer Portionen reduzieren Übelkeit deutlich.")),
                 TipCard(icon: "cup.and.saucer.fill", iconColor: Color(red: 0.18, green: 0.61, blue: 0.44),
-                        title: "Ingwertee",
-                        body: "Ingwertee kann Übelkeit auf natürlichem Weg lindern und ist magenfreundlich.")
+                        title: String(localized: "muster.tip.nausea.2.title", defaultValue: "Ingwertee"),
+                        body: String(localized: "muster.tip.nausea.2.body", defaultValue: "Ingwertee kann Übelkeit auf natürlichem Weg lindern und ist magenfreundlich."))
             ]
         }
     }
