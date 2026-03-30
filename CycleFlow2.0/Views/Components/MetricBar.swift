@@ -5,6 +5,7 @@ struct MetricBar: View {
     let value: Int
     let accentColor: Color
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var animatedValue = 0.0
 
     var body: some View {
@@ -29,10 +30,17 @@ struct MetricBar: View {
                 }
             }
             .frame(height: 14)
+            .accessibilityValue("\(value) %")
         }
+        .accessibilityLabel(title)
         .onAppear {
-            withAnimation(.spring(duration: 0.9, bounce: 0.3)) {
-                animatedValue = Double(value) / 100.0
+            let target = Double(value) / 100.0
+            if reduceMotion {
+                animatedValue = target
+            } else {
+                withAnimation(.spring(duration: 0.9, bounce: 0.3)) {
+                    animatedValue = target
+                }
             }
         }
     }
