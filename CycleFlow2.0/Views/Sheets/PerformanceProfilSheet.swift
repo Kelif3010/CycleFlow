@@ -16,9 +16,9 @@ struct PerformanceProfilSheet: View {
 
                 if allWorkouts.isEmpty {
                     ContentUnavailableView(
-                        "Noch keine Trainings",
+                        String(localized: "performance.empty.title", defaultValue: "Noch keine Trainings"),
                         systemImage: "figure.run.circle",
-                        description: Text("Logge deine ersten Workouts um dein Performance-Profil zu sehen.")
+                        description: Text(String(localized: "performance.empty.description", defaultValue: "Logge deine ersten Workouts um dein Performance-Profil zu sehen."))
                     )
                 } else {
                     ScrollView(showsIndicators: false) {
@@ -34,11 +34,11 @@ struct PerformanceProfilSheet: View {
                     }
                 }
             }
-            .navigationTitle("Performance-Profil")
+            .navigationTitle(String(localized: "performance.title", defaultValue: "Performance-Profil"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                    Button(String(localized: "common.done", defaultValue: "Fertig")) { dismiss() }
                         .fontWeight(.semibold)
                         .foregroundStyle(CyclePhase.ovulation.accentColor)
                 }
@@ -94,15 +94,6 @@ private func maxBarValue(in workouts: [WorkoutEntry]) -> Int {
     return max(counts.max() ?? 1, 1)
 }
 
-private func phaseShortName(_ phase: CyclePhase) -> String {
-    switch phase {
-    case .menstruation: return "MENSTR."
-    case .follicular:   return "FOLLIKEL"
-    case .ovulation:    return "OVUL."
-    case .luteal:       return "LUTEAL"
-    }
-}
-
 // MARK: - Hero Section
 
 private struct PerformanceHeroSection: View {
@@ -112,20 +103,22 @@ private struct PerformanceHeroSection: View {
         let phase = bestPRPhase(in: allWorkouts)
 
         let title: String = {
-            guard let p = phase else { return "Dein Performance-Fenster" }
-            return "Dein Kraft-Fenster: \(p.localizedName)"
+            guard let p = phase else {
+                return String(localized: "performance.hero.title.noData", defaultValue: "Dein Performance-Fenster")
+            }
+            return String(format: String(localized: "performance.hero.title.phase", defaultValue: "Dein Kraft-Fenster: %@"), p.localizedName)
         }()
 
         let insight: String = {
             guard let p = phase else {
-                return "Markiere Workouts als PR um dein Performance-Fenster zu entdecken."
+                return String(localized: "performance.hero.insight.noData", defaultValue: "Markiere Workouts als PR um dein Performance-Fenster zu entdecken.")
             }
             let kCount = kraftCount(for: p, in: allWorkouts)
             let rpe = avgRPE(for: p, in: allWorkouts)
             if let rpe = rpe {
-                return "Du trainierst in der \(p.localizedName) am intensivsten — \(kCount) Kraft-Einheiten mit Ø RPE \(String(format: "%.1f", rpe))."
+                return String(format: String(localized: "performance.hero.insight.withRPE", defaultValue: "Du trainierst in der %@ am intensivsten — %d Kraft-Einheiten mit Ø RPE %@."), p.localizedName, kCount, String(format: "%.1f", rpe))
             }
-            return "In der \(p.localizedName) hast du die meisten persönlichen Rekorde gesetzt."
+            return String(format: String(localized: "performance.hero.insight.withPR", defaultValue: "In der %@ hast du die meisten persönlichen Rekorde gesetzt."), p.localizedName)
         }()
 
         ZStack {
@@ -136,10 +129,11 @@ private struct PerformanceHeroSection: View {
                 .blur(radius: 55)
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("PERFORMANCE PROFIL")
+                Text(String(localized: "performance.hero.label", defaultValue: "Performance Profil"))
                     .font(.caption.weight(.bold)).fontDesign(.rounded)
                     .tracking(1.2)
                     .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
 
                 Text(title)
                     .font(.system(size: 32, weight: .heavy, design: .rounded))
@@ -193,7 +187,7 @@ private struct BarChartSection: View {
         VStack(alignment: .leading, spacing: 16) {
             // Header
             HStack(alignment: .center, spacing: 8) {
-                Text("Trainings nach Phase")
+                Text(String(localized: "performance.chart.title", defaultValue: "Trainings nach Phase"))
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundStyle(.primary)
 
@@ -201,7 +195,7 @@ private struct BarChartSection: View {
                     .fill(Color.secondary.opacity(0.12))
                     .frame(height: 20)
                     .overlay(
-                        Text("Kraft vs. Ausdauer")
+                        Text(String(localized: "performance.chart.subtitle", defaultValue: "Kraft vs. Ausdauer"))
                             .font(.caption2.weight(.medium)).fontDesign(.rounded)
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 8)
@@ -210,8 +204,10 @@ private struct BarChartSection: View {
 
             // Legend
             HStack(spacing: 16) {
-                LegendDot(color: CyclePhase.ovulation.accentColor, label: "Kraft")
-                LegendDot(color: Color.primary.opacity(0.2), label: "Ausdauer")
+                LegendDot(color: CyclePhase.ovulation.accentColor,
+                          label: String(localized: "performance.legend.strength", defaultValue: "Kraft"))
+                LegendDot(color: Color.primary.opacity(0.2),
+                          label: String(localized: "performance.legend.endurance", defaultValue: "Ausdauer"))
             }
 
             // Chart bars
@@ -251,7 +247,6 @@ private struct PhaseBarColumn: View {
     var body: some View {
         let kc = kraftCount(for: phase, in: allWorkouts)
         let ac = ausdauerCount(for: phase, in: allWorkouts)
-        let shortName = phaseShortName(phase)
 
         VStack(spacing: 6) {
             HStack(alignment: .bottom, spacing: 3) {
@@ -259,7 +254,7 @@ private struct PhaseBarColumn: View {
                 SingleBar(count: ac, color: Color.primary.opacity(0.2), maxVal: maxVal)
             }
 
-            Text(shortName)
+            Text(phase.localizedName)
                 .font(.caption.weight(.bold)).fontDesign(.rounded)
                 .foregroundStyle(phase.accentColor.opacity(0.8))
                 .tracking(0.3)
@@ -318,7 +313,7 @@ private struct FeaturedPRCardSection: View {
                             .font(.system(size: 18, weight: .bold))
                             .foregroundStyle(CyclePhase.ovulation.accentColor)
 
-                        Text("Dein Power-Fenster")
+                        Text(String(localized: "performance.pr.label", defaultValue: "Dein Power-Fenster"))
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
                             .foregroundStyle(.white.opacity(0.85))
                     }
@@ -327,7 +322,7 @@ private struct FeaturedPRCardSection: View {
                         .font(.system(size: 22, weight: .heavy, design: .rounded))
                         .foregroundStyle(.white)
 
-                    Text("\(prs) PRs gesetzt")
+                    Text(String(format: String(localized: "performance.pr.count", defaultValue: "%d PRs gesetzt"), prs))
                         .font(.system(size: 13, weight: .medium, design: .rounded))
                         .foregroundStyle(.white.opacity(0.9))
                 }
@@ -347,7 +342,7 @@ private struct RPESection: View {
 
         if hasAny {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Ø Belastung (RPE) nach Phase")
+                Text(String(localized: "performance.rpe.title", defaultValue: "Ø Belastung (RPE) nach Phase"))
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundStyle(.primary)
 
@@ -394,11 +389,11 @@ private struct RPETile: View {
 private struct InfoCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Warum variiert deine Leistung?")
+            Text(String(localized: "performance.info.title", defaultValue: "Warum variiert deine Leistung?"))
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
                 .foregroundStyle(.primary)
 
-            Text("Östrogen in der Follikel- und Ovulationsphase steigert Kraft, Explosivität und Regeneration. Progesteron in der Lutealphase kann die Ausdauerleistung beeinflussen — Krafteinheiten bleiben oft stabil. Dein Körper gibt dir Signale: Höre auf dein RPE.")
+            Text(String(localized: "performance.info.body", defaultValue: "Östrogen in der Follikel- und Ovulationsphase steigert Kraft, Explosivität und Regeneration. Progesteron in der Lutealphase kann die Ausdauerleistung beeinflussen — Krafteinheiten bleiben oft stabil. Dein Körper gibt dir Signale: Höre auf dein RPE."))
                 .font(.system(size: 13, weight: .regular, design: .rounded))
                 .foregroundStyle(.secondary)
                 .lineSpacing(3)
