@@ -4,6 +4,7 @@ struct PhaseMeshView: View {
     let phase: CyclePhase
     let isInPowerWindow: Bool
     @State private var animate = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var accentColor: Color {
         isInPowerWindow ? CyclePhase.ovulation.accentColor : phase.accentColor
@@ -60,6 +61,10 @@ struct PhaseMeshView: View {
 
     private func triggerAnimation(source: String) {
         PredictionDebug.counter("PhaseMeshView.\(source)")
+        guard !reduceMotion else {
+            animate = true
+            return
+        }
         animate = false
         withAnimation(.easeInOut(duration: 1.8)) {
             animate = true
@@ -71,9 +76,8 @@ struct TodayHeroView: View {
     let phase: CyclePhase
     let cycleDay: Int
     let cycleLength: Int?
+    let periodDuration: Int
     let isInPowerWindow: Bool
-    let summary: String
-    let gymTip: String
 
     @State private var isVisible = false
 
@@ -90,6 +94,99 @@ struct TodayHeroView: View {
         let normalizedDay = max(CGFloat(cycleDay), 0)
         let rawProgress = normalizedDay / CGFloat(effectiveCycleLength)
         return min(rawProgress, 1)
+    }
+
+    private var safePeriodDuration: Int {
+        max(periodDuration, 1)
+    }
+
+    private var predictedOvulationDay: Int {
+        max(effectiveCycleLength - 14, safePeriodDuration + 1)
+    }
+
+    private var ovulationEndDay: Int {
+        min(effectiveCycleLength, predictedOvulationDay + 2)
+    }
+
+    private var nextPhase: CyclePhase {
+        switch phase {
+        case .menstruation:
+            .follicular
+        case .follicular:
+            .ovulation
+        case .ovulation:
+            .luteal
+        case .luteal:
+            .menstruation
+        }
+    }
+
+    private var daysUntilNextPhase: Int {
+        switch phase {
+        case .menstruation:
+            return max((safePeriodDuration + 1) - cycleDay, 0)
+        case .follicular:
+            return max(predictedOvulationDay - cycleDay, 0)
+        case .ovulation:
+            return max((ovulationEndDay + 1) - cycleDay, 0)
+        case .luteal:
+            return max((effectiveCycleLength + 1) - cycleDay, 0)
+        }
+    }
+
+    private var nextPhaseDate: Date {
+        Calendar.current.date(byAdding: .day, value: daysUntilNextPhase, to: .now) ?? .now
+    }
+
+    private var nextPhaseDateText: String {
+        nextPhaseDate.formatted(.dateTime.day().month(.abbreviated))
+    }
+
+    private var nextPhaseDaysText: String {
+        if daysUntilNextPhase == 0 {
+            return String(localized: "today.hero.nextPhase.today", defaultValue: "Heute")
+        }
+        if daysUntilNextPhase == 1 {
+            return String(localized: "today.hero.nextPhase.inOneDay", defaultValue: "In 1 Tag")
+        }
+        return String(
+            format: String(localized: "today.hero.nextPhase.inDays", defaultValue: "In %d Tagen"),
+            locale: .current,
+            daysUntilNextPhase
+        )
+    }
+
+    private var currentPhaseSpan: (start: Int, end: Int) {
+        switch phase {
+        case .menstruation:
+            return (1, safePeriodDuration)
+        case .follicular:
+            return (safePeriodDuration + 1, max(predictedOvulationDay - 1, safePeriodDuration + 1))
+        case .ovulation:
+            return (predictedOvulationDay, ovulationEndDay)
+        case .luteal:
+            return (ovulationEndDay + 1, effectiveCycleLength)
+        }
+    }
+
+    private var nextPhaseProgress: CGFloat {
+        let span = currentPhaseSpan
+        let phaseLength = max(span.end - span.start + 1, 1)
+        let elapsed = max(min(cycleDay, span.end) - span.start + 1, 0)
+        return min(max(CGFloat(elapsed) / CGFloat(phaseLength), 0.05), 1)
+    }
+
+    private var nextPhaseSymbol: String {
+        switch nextPhase {
+        case .menstruation:
+            return "drop.fill"
+        case .follicular:
+            return "sprout.fill"
+        case .ovulation:
+            return "flare.fill"
+        case .luteal:
+            return "moon.fill"
+        }
     }
 
     var body: some View {
@@ -138,19 +235,19 @@ struct TodayHeroView: View {
                     ZStack {
                         Circle()
                             .stroke(.white.opacity(0.2), lineWidth: 4)
-                            .frame(width: 72, height: 72)
+                            .frame(width: 64, height: 64)
                         
                         Circle()
                             .trim(from: 0, to: ringProgress)
                             .stroke(.white, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                            .frame(width: 72, height: 72)
+                            .frame(width: 64, height: 64)
                             .rotationEffect(.degrees(-90))
                         
                         VStack(spacing: -2) {
                             Text("\(cycleDay)")
-                                .font(.system(size: 24, weight: .bold, design: .rounded))
+                                .font(.system(size: 21, weight: .bold, design: .rounded))
                             Text(String(localized: "today.day.short", defaultValue: "Tag"))
-                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                .font(.system(size: 9, weight: .bold, design: .rounded))
                                 .textCase(.uppercase)
                         }
                         .foregroundStyle(.white)
@@ -159,49 +256,64 @@ struct TodayHeroView: View {
                     .accessibilityLabel(String(format: String(localized: "calendar.detail.cycleDay"), locale: .current, cycleDay))
                 }
                 .padding(.horizontal, 28)
-                .padding(.top, 32)
+                .padding(.top, 24)
 
-                Spacer(minLength: 40)
+                Spacer(minLength: 22)
 
-                // Message Area
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(summary)
-                        .font(.system(size: 20, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white)
-                        .lineSpacing(4)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.horizontal, 28)
-                .padding(.bottom, 28)
-
-                // Gym Tip Glass Card
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "dumbbell.fill")
-                            .font(.system(size: 14, weight: .bold))
-                        Text(String(localized: "today.gymTip"))
+                    HStack {
+                        Text(String(localized: "today.hero.nextPhase", defaultValue: "Nächste Phase"))
                             .font(.system(size: 12, weight: .bold, design: .rounded))
                             .textCase(.uppercase)
-                            .tracking(0.5)
-                    }
-                    .foregroundStyle(.white.opacity(0.9))
+                            .tracking(0.8)
 
-                    Text(gymTip)
-                        .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        Spacer()
+
+                        Text(nextPhaseDaysText)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                    }
+                    .foregroundStyle(.white.opacity(0.86))
+
+                    Capsule()
+                        .fill(.white.opacity(0.22))
+                        .frame(height: 8)
+                        .overlay(alignment: .leading) {
+                            GeometryReader { geometry in
+                                Capsule()
+                                    .fill(.white)
+                                    .frame(
+                                        width: max(1, geometry.size.width * nextPhaseProgress),
+                                        height: 8
+                                    )
+                            }
+                        }
+
+                    HStack(alignment: .center) {
+                        HStack(spacing: 8) {
+                            Image(systemName: nextPhaseSymbol)
+                                .font(.system(size: 14, weight: .bold))
+                            Text(nextPhase.localizedName)
+                                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                        }
                         .foregroundStyle(.white)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.9)
+
+                        Spacer()
+
+                        Text(nextPhaseDateText)
+                            .font(.system(size: 15, weight: .semibold, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.92))
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
+                .padding(18)
                 .glassStyle(cornerRadius: 28)
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, 18)
                 .offset(y: isVisible ? 0 : 20)
                 .opacity(isVisible ? 1 : 0)
             }
         }
-        .frame(minHeight: 440)
+        .frame(minHeight: 384)
         .onAppear {
             withAnimation(.spring(duration: 0.8, bounce: 0.4).delay(0.2)) {
                 isVisible = true
@@ -215,9 +327,8 @@ struct TodayHeroView: View {
         phase: .follicular,
         cycleDay: 12,
         cycleLength: 29,
+        periodDuration: 5,
         isInPowerWindow: true,
-        summary: "Deine Energie steigt spürbar an. Nutze dieses Fenster für intensives Krafttraining.",
-        gymTip: "Fokus auf Grundübungen wie Kniebeugen und Kreuzheben. Du bist heute besonders belastbar."
     )
     .padding()
 }
