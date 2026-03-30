@@ -52,9 +52,9 @@ struct HRVTrendSheet: View {
 
                 if last60Days.count < 5 {
                     ContentUnavailableView(
-                        "Noch keine HRV-Daten",
+                        String(localized: "hrv.empty.title", defaultValue: "Noch keine HRV-Daten"),
                         systemImage: "waveform.path.ecg",
-                        description: Text("Verbinde Apple Health und aktiviere die HRV-Erfassung, damit deine Daten hier erscheinen.")
+                        description: Text(String(localized: "hrv.empty.description", defaultValue: "Verbinde Apple Health und aktiviere die HRV-Erfassung, damit deine Daten hier erscheinen."))
                     )
                 } else {
                     ScrollView(showsIndicators: false) {
@@ -69,11 +69,11 @@ struct HRVTrendSheet: View {
                     }
                 }
             }
-            .navigationTitle("HRV & Zyklus")
+            .navigationTitle(String(localized: "hrv.title", defaultValue: "HRV & Zyklus"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Fertig") { dismiss() }
+                    Button(String(localized: "common.done", defaultValue: "Fertig")) { dismiss() }
                         .foregroundStyle(CyclePhase.follicular.accentColor)
                         .fontDesign(.rounded)
                 }
@@ -96,10 +96,11 @@ struct HRVTrendSheet: View {
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("HRV & ZYKLUS")
+                Text(String(localized: "hrv.hero.label", defaultValue: "HRV & Zyklus"))
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(.secondary)
                     .tracking(1.2)
+                    .textCase(.uppercase)
 
                 if let hrv = latestHRV {
                     Text("\(Int(hrv)) ms")
@@ -113,7 +114,7 @@ struct HRVTrendSheet: View {
                     deviationBadge(dev)
                 }
 
-                Text("Letzter Messwert")
+                Text(String(localized: "hrv.hero.lastMeasurement", defaultValue: "Letzter Messwert"))
                     .font(.system(size: 12, weight: .regular, design: .rounded))
                     .foregroundStyle(.secondary)
             }
@@ -131,7 +132,7 @@ struct HRVTrendSheet: View {
         let color: Color = isPositive ? .green : .orange
         let prefix = isPositive ? "+" : ""
 
-        Text("\(prefix)\(String(format: "%.0f", deviation)) ms vs. Baseline")
+        Text(String(format: String(localized: "hrv.deviation.label", defaultValue: "%@ ms vs. Baseline"), "\(prefix)\(String(format: "%.0f", deviation))"))
             .font(.system(size: 12, weight: .semibold, design: .rounded))
             .foregroundStyle(color)
             .padding(.horizontal, 10)
@@ -144,11 +145,11 @@ struct HRVTrendSheet: View {
     private var chartSection: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Verlauf")
+                Text(String(localized: "hrv.chart.title", defaultValue: "Verlauf"))
                     .font(.system(size: 17, weight: .semibold, design: .rounded))
                     .foregroundStyle(.primary)
                 Spacer()
-                Text("Letzte 60 Tage")
+                Text(String(localized: "common.last60days", defaultValue: "Letzte 60 Tage"))
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 10)
@@ -181,7 +182,7 @@ struct HRVTrendSheet: View {
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                         .foregroundStyle(Color.primary.opacity(0.3))
                         .annotation(position: .trailing, alignment: .center) {
-                            Text("Basis")
+                            Text(String(localized: "hrv.chart.baseline", defaultValue: "Basis"))
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(.secondary)
                         }
@@ -227,7 +228,7 @@ struct HRVTrendSheet: View {
 
     private var phaseBentoSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("HRV nach Phase")
+            Text(String(localized: "hrv.byPhase.title", defaultValue: "HRV nach Phase"))
                 .font(.system(size: 17, weight: .semibold, design: .rounded))
                 .foregroundStyle(.primary)
 
@@ -241,7 +242,7 @@ struct HRVTrendSheet: View {
             }
 
             if let best = bestHRVPhase {
-                Text("Deine HRV ist in der \(best.localizedName) am höchsten — typisch für steigendes Östrogen.")
+                Text(String(format: String(localized: "hrv.byPhase.insight", defaultValue: "Deine HRV ist in der %@ am höchsten — typisch für steigendes Östrogen."), best.localizedName))
                     .font(.system(size: 12, weight: .regular, design: .rounded))
                     .italic()
                     .foregroundStyle(.secondary)
@@ -262,12 +263,14 @@ struct HRVTrendSheet: View {
                     .lineLimit(1)
             }
 
+            let unitLabel = String(localized: "hrv.unit.avg", defaultValue: "ms Ø")
+
             if let avg = avgHRV(for: phase) {
                 HStack(alignment: .lastTextBaseline, spacing: 3) {
                     Text("\(Int(avg))")
                         .font(.system(size: 28, weight: .bold, design: .rounded))
                         .foregroundStyle(.primary)
-                    Text("ms Ø")
+                    Text(unitLabel)
                         .font(.system(size: 11, weight: .medium, design: .rounded))
                         .foregroundStyle(phase.accentColor)
                 }
@@ -276,7 +279,7 @@ struct HRVTrendSheet: View {
                     Text("–")
                         .font(.system(size: 28, weight: .bold, design: .rounded))
                         .foregroundStyle(.primary)
-                    Text("ms Ø")
+                    Text(unitLabel)
                         .font(.system(size: 11, weight: .medium, design: .rounded))
                         .foregroundStyle(phase.accentColor)
                 }
@@ -293,11 +296,11 @@ struct HRVTrendSheet: View {
 
     private var infoCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Was sagt deine HRV?")
+            Text(String(localized: "hrv.info.title", defaultValue: "Was sagt deine HRV?"))
                 .font(.system(size: 15, weight: .semibold, design: .rounded))
                 .foregroundStyle(.primary)
 
-            Text("HRV (Herzratenvariabilität) misst die Variation zwischen deinen Herzschlägen — ein Zeichen für Erholungsfähigkeit. Höhere HRV bedeutet meist bessere Regeneration. Östrogen in der Follikelphase unterstützt das Nervensystem, was sich oft in einer höheren HRV zeigt. In der Lutealphase kann Progesteron die HRV leicht senken — das ist physiologisch normal.")
+            Text(String(localized: "hrv.info.body", defaultValue: "HRV (Herzratenvariabilität) misst die Variation zwischen deinen Herzschlägen — ein Zeichen für Erholungsfähigkeit. Höhere HRV bedeutet meist bessere Regeneration. Östrogen in der Follikelphase unterstützt das Nervensystem, was sich oft in einer höheren HRV zeigt. In der Lutealphase kann Progesteron die HRV leicht senken — das ist physiologisch normal."))
                 .font(.system(size: 13, weight: .regular, design: .rounded))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
