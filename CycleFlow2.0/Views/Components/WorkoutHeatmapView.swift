@@ -94,9 +94,9 @@ struct WorkoutHeatmapView: View {
         VStack(alignment: .leading, spacing: 6) {
             // Weekday labels
             HStack(spacing: cellSpacing) {
-                ForEach(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], id: \.self) { label in
+                ForEach(Calendar.current.veryShortWeekdaySymbols, id: \.self) { label in
                     Text(label)
-                        .font(.system(size: 9, weight: .medium))
+                        .font(.caption2.weight(.medium))
                         .foregroundStyle(.secondary)
                         .frame(width: cellSize, alignment: .center)
                 }
