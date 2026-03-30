@@ -22,6 +22,8 @@ struct CalendarScreen: View {
         }
     }
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @State private var viewModel = CalendarViewModel()
     @State private var selectedDaySheet: SelectedDaySheet?
     @State private var showingDatePicker = false
@@ -75,8 +77,12 @@ struct CalendarScreen: View {
                         .accessibilityLabel("Vorheriger Monat")
 
                         Button(action: {
-                            withAnimation(.spring(duration: 0.4)) {
+                            if reduceMotion {
                                 showingDatePicker.toggle()
+                            } else {
+                                withAnimation(.spring(duration: 0.4)) {
+                                    showingDatePicker.toggle()
+                                }
                             }
                         }) {
                             HStack(spacing: 10) {
@@ -180,8 +186,12 @@ struct CalendarScreen: View {
                         Color.black.opacity(0.15)
                             .ignoresSafeArea()
                             .onTapGesture {
-                                withAnimation(.spring(duration: 0.4)) {
+                                if reduceMotion {
                                     showingDatePicker = false
+                                } else {
+                                    withAnimation(.spring(duration: 0.4)) {
+                                        showingDatePicker = false
+                                    }
                                 }
                             }
                         
@@ -247,8 +257,12 @@ struct CalendarScreen: View {
         }
         .onChange(of: resetToTodayToken) { _, _ in
             PredictionDebug.counter("CalendarScreen.resetToToday")
-            withAnimation(.spring(duration: 0.4)) {
+            if reduceMotion {
                 viewModel.jumpToToday()
+            } else {
+                withAnimation(.spring(duration: 0.4)) {
+                    viewModel.jumpToToday()
+                }
             }
         }
         .onAppear {
@@ -271,12 +285,17 @@ struct CalendarScreen: View {
 
     private func changeMonth(by value: Int) {
         navigatingForward = value > 0
-        withAnimation(.spring(duration: 0.4)) {
+        let action = {
             if value > 0 {
                 viewModel.goToNextMonth()
             } else {
                 viewModel.goToPreviousMonth()
             }
+        }
+        if reduceMotion {
+            action()
+        } else {
+            withAnimation(.spring(duration: 0.4)) { action() }
         }
     }
 

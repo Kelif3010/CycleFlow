@@ -315,8 +315,12 @@ struct TodayHeroView: View {
         }
         .frame(minHeight: 384)
         .onAppear {
-            withAnimation(.spring(duration: 0.8, bounce: 0.4).delay(0.2)) {
+            if reduceMotion {
                 isVisible = true
+            } else {
+                withAnimation(.spring(duration: 0.8, bounce: 0.4).delay(0.2)) {
+                    isVisible = true
+                }
             }
         }
     }
