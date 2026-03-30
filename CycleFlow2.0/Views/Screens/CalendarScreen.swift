@@ -178,6 +178,13 @@ struct CalendarScreen: View {
                             }
                         }
                 )
+                .accessibilityElement(children: .contain)
+                .accessibilityAction(named: String(localized: "calendar.prevMonth", defaultValue: "Vorheriger Monat")) {
+                    changeMonth(by: -1)
+                }
+                .accessibilityAction(named: String(localized: "calendar.nextMonth", defaultValue: "Nächster Monat")) {
+                    changeMonth(by: 1)
+                }
 
                 // Top Picker Overlay
                 if showingDatePicker {
