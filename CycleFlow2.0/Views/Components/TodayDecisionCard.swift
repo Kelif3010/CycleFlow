@@ -73,7 +73,7 @@ struct TodayDecisionCard: View {
                             .foregroundStyle(.primary)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 10)
-                            .background(.white.opacity(0.55), in: Capsule())
+                            .background(Color.primary.opacity(0.07), in: Capsule())
                         }
                     }
                 }
@@ -146,7 +146,7 @@ struct TodayDecisionCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 14)
         .padding(.horizontal, 16)
-        .background(.white.opacity(0.35), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private var tint: Color {
@@ -182,7 +182,7 @@ struct TodayDecisionCard: View {
                         colors: [
                             tint.opacity(0.16),
                             phase.secondaryColor.opacity(0.24),
-                            .white.opacity(0.08)
+                            Color.primary.opacity(0.04)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing

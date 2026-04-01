@@ -34,6 +34,7 @@ struct BodyWeightLogSheet: View {
                     Text(phase.emoji)
                         .font(.system(size: 32))
                         .frame(width: 40)
+                        .accessibilityHidden(true)
                     
                     VStack(alignment: .leading, spacing: 4) {
                         Text(phase.localizedName)

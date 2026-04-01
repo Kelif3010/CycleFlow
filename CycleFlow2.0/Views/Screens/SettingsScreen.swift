@@ -47,6 +47,7 @@ struct SettingsScreen: View {
     @State private var isShowingFullResetAlert = false
     #endif
     @State private var isShowingPaywall = false
+    @State private var isShowingDataTransparency = false
 
     private enum PendingHealthAction {
         case enableSync
@@ -80,7 +81,7 @@ struct SettingsScreen: View {
                         Text(String(localized: "settings.group.cycle"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
-                            .textCase(.uppercase)
+                            .textCase(nil)
                             .padding(.leading, 4)
                         
                         VStack(spacing: 0) {
@@ -141,7 +142,7 @@ struct SettingsScreen: View {
 
                             cloudKitSyncRow
                         }
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+                        .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
                     }
                     .premiumEntrance(delay: 0.1)
 
@@ -150,7 +151,7 @@ struct SettingsScreen: View {
                         Text(String(localized: "settings.group.app"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
-                            .textCase(.uppercase)
+                            .textCase(nil)
                             .padding(.leading, 4)
                         
                         VStack(spacing: 0) {
@@ -278,7 +279,7 @@ struct SettingsScreen: View {
                             }
                             .buttonStyle(.plain)
                         }
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+                        .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
                     }
                     .premiumEntrance(delay: 0.2)
 
@@ -287,7 +288,7 @@ struct SettingsScreen: View {
                         Text(String(localized: "settings.group.data"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
-                            .textCase(.uppercase)
+                            .textCase(nil)
                             .padding(.leading, 4)
 
                         VStack(spacing: 0) {
@@ -312,7 +313,7 @@ struct SettingsScreen: View {
                             .buttonStyle(.plain)
                             .disabled(isPreparingExport)
                         }
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+                        .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
 
                         Text(String(localized: "settings.exportData.body"))
                             .font(.footnote)
@@ -321,12 +322,39 @@ struct SettingsScreen: View {
                     }
                     .premiumEntrance(delay: 0.25)
 
+                    // MARK: - Datenschutz & Vertrauen
+                    VStack(alignment: .leading, spacing: AppDesign.Spacing.elementSpacing) {
+                        Text(String(localized: "settings.group.privacy", defaultValue: "Datenschutz & Vertrauen"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .textCase(nil)
+                            .padding(.leading, 4)
+
+                        VStack(spacing: 0) {
+                            Button {
+                                isShowingDataTransparency = true
+                            } label: {
+                                SettingsIconLabel(
+                                    title: String(localized: "settings.transparency.title", defaultValue: "Was die App über dich weiß"),
+                                    subtitle: String(localized: "settings.transparency.subtitle", defaultValue: "Lokal, HealthKit, Empfehlungen"),
+                                    icon: "lock.shield.fill",
+                                    color: .green
+                                )
+                                .padding(.vertical, 14)
+                                .padding(.horizontal, 16)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+                    }
+                    .premiumEntrance(delay: 0.22)
+
                     // MARK: - Information
                     VStack(alignment: .leading, spacing: AppDesign.Spacing.elementSpacing) {
                         Text(String(localized: "settings.group.info"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
-                            .textCase(.uppercase)
+                            .textCase(nil)
                             .padding(.leading, 4)
                         
                         VStack(spacing: 0) {
@@ -357,7 +385,7 @@ struct SettingsScreen: View {
                             .padding(.vertical, 14)
                             .padding(.horizontal, 16)
                         }
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+                        .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
                     }
                     .premiumEntrance(delay: 0.3)
 
@@ -367,7 +395,7 @@ struct SettingsScreen: View {
                         Text("DEBUG")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
-                            .textCase(.uppercase)
+                            .textCase(nil)
                             .padding(.leading, 4)
 
                         VStack(spacing: 0) {
@@ -401,7 +429,7 @@ struct SettingsScreen: View {
                             }
                             .buttonStyle(.plain)
                         }
-                        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+                        .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
                     }
                     .premiumEntrance(delay: 0.35)
                     #endif
@@ -409,7 +437,7 @@ struct SettingsScreen: View {
                 .padding(.horizontal, AppDesign.Spacing.screenPadding)
                 .padding(.vertical, 16)
             }
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(AppDesign.Palette.screenBackground)
             .navigationTitle(String(localized: "tab.settings"))
             .navigationBarTitleDisplayMode(.large)
         }
@@ -445,6 +473,16 @@ struct SettingsScreen: View {
         }
         .sheet(isPresented: $isShowingPaywall) {
             PaywallSheet()
+        }
+        .sheet(isPresented: $isShowingDataTransparency) {
+            DataTransparencySheet(
+                onExport: { isShowingExportWarning = true },
+                onDelete: {
+                    #if DEBUG
+                    isShowingFullResetAlert = true
+                    #endif
+                }
+            )
         }
         .sheet(isPresented: $isShowingTodayLayoutSheet) {
             TodayLayoutSheet(settings: settings)
@@ -740,7 +778,7 @@ struct SettingsScreen: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
                 .background(
-                    Color(uiColor: .secondarySystemGroupedBackground),
+                    AppDesign.Palette.cardBackground,
                     in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
                 )
                 .overlay {
@@ -776,7 +814,7 @@ struct SettingsScreen: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 14)
                     .background(
-                        Color(uiColor: .secondarySystemGroupedBackground),
+                        AppDesign.Palette.cardBackground,
                         in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
                     )
                     .overlay {

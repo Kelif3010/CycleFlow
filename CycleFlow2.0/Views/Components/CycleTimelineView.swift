@@ -4,7 +4,8 @@ struct CycleTimelineView: View {
     let cycleDay: Int
     let cycleLength: Int
     let periodDuration: Int
-    
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedDay: Int?
     @State private var isVisible = false
     
@@ -38,8 +39,12 @@ struct CycleTimelineView: View {
                     HStack(spacing: 4) {
                         ForEach(1...cycleLength, id: \.self) { day in
                             Button {
-                                withAnimation(.spring(duration: 0.3)) {
+                                if reduceMotion {
                                     selectedDay = day
+                                } else {
+                                    withAnimation(.spring(duration: 0.3)) {
+                                        selectedDay = day
+                                    }
                                 }
                             } label: {
                                 TimelineSegment(
@@ -62,8 +67,12 @@ struct CycleTimelineView: View {
                 .task(id: cycleDay) {
                     // Kurzes Delay damit der ScrollView-Inhalt gerendert ist
                     try? await Task.sleep(for: .milliseconds(50))
-                    withAnimation(.spring(duration: 0.4)) {
+                    if reduceMotion {
                         scrollProxy.scrollTo(cycleDay, anchor: .center)
+                    } else {
+                        withAnimation(.spring(duration: 0.4)) {
+                            scrollProxy.scrollTo(cycleDay, anchor: .center)
+                        }
                     }
                     isVisible = true
                 }

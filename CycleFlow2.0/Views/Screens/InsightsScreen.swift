@@ -63,7 +63,7 @@ struct InsightsScreen: View {
             }
             .background(AppDesign.Palette.screenBackground)
             .safeAreaInset(edge: .top) {
-                Picker("", selection: $selectedSegment) {
+                Picker(String(localized: "insights.picker.label", defaultValue: "Bereich"), selection: $selectedSegment) {
                     ForEach(InsightSegment.allCases, id: \.self) { segment in
                         Text(segment.title).tag(segment)
                     }
