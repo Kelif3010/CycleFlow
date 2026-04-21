@@ -11,11 +11,18 @@ struct CycleFlowRootView: View {
     let entries: [CycleEntry]
 
     @Query(sort: \WorkoutEntry.date, order: .reverse) private var workouts: [WorkoutEntry]
+    @Query(sort: \BodyMetric.date, order: .reverse) private var metrics: [BodyMetric]
 
     @State private var healthKitManager = HealthKitManager()
     @State private var todayViewModel = TodayViewModel()
     @State private var calendarResetToken = 0
+    @State private var currentPhase: CyclePhase = .follicular
     @State private var showingSettings = false
+    @State private var lastNonAddTab: AppViewModel.Tab = .today
+    @State private var showingQuickAddSheet = false
+    @State private var showingWorkoutLogFromRoot = false
+    @State private var showingCheckinFromRoot = false
+    @State private var showingWeightLogFromRoot = false
     #if DEBUG
     @State private var showingPredictionDebug = false
     #endif
@@ -29,7 +36,7 @@ struct CycleFlowRootView: View {
         return Set(recent.flatMap(\.symptoms))
     }
 
-    private var currentPhase: CyclePhase {
+    private func computeCurrentPhase() -> CyclePhase {
         let calculator = CycleCalculator()
         let cycleLength = calculator.effectiveCycleLength(settings: settings, records: records)
         let periodDuration = calculator.effectivePeriodDuration(settings: settings, records: records)
@@ -49,9 +56,6 @@ struct CycleFlowRootView: View {
                     records: records,
                     entries: entries,
                     healthKitManager: healthKitManager,
-                    onLogPeriod: {
-                        viewModel.isPresentingPeriodSheet = true
-                    },
                     onShowSettings: {
                         showingSettings = true
                     }
@@ -73,10 +77,22 @@ struct CycleFlowRootView: View {
                         Label(AppViewModel.Tab.calendar.title, systemImage: AppViewModel.Tab.calendar.symbolName)
                     }
 
+                Color.clear
+                    .tag(AppViewModel.Tab.add)
+                    .tabItem {
+                        Label(AppViewModel.Tab.add.title, systemImage: AppViewModel.Tab.add.symbolName)
+                    }
+
                 InsightsScreen(settings: settings, records: records)
                     .tag(AppViewModel.Tab.insights)
                     .tabItem {
                         Label(AppViewModel.Tab.insights.title, systemImage: AppViewModel.Tab.insights.symbolName)
+                    }
+
+                KnowledgePlaceholderView()
+                    .tag(AppViewModel.Tab.knowledge)
+                    .tabItem {
+                        Label(AppViewModel.Tab.knowledge.title, systemImage: AppViewModel.Tab.knowledge.symbolName)
                     }
             }
             .tint(currentPhase.accentColor)
@@ -136,11 +152,47 @@ struct CycleFlowRootView: View {
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $showingWorkoutLogFromRoot) {
+            WorkoutLogSheet(settings: settings, records: records, workouts: workouts)
+        }
+        .sheet(isPresented: $showingWeightLogFromRoot) {
+            BodyWeightLogSheet(settings: settings, records: records)
+        }
+        .sheet(isPresented: $showingCheckinFromRoot) {
+            MorningCheckinSheet(
+                phase: currentPhase,
+                onSave: { _ in
+                    todayViewModel.applyCheckin(workouts: workouts, metrics: metrics, records: records)
+                },
+                onSkip: {
+                    // no-op
+                }
+            )
+        }
         #if DEBUG
         .sheet(isPresented: $showingPredictionDebug) {
             PredictionDebugPanelView()
         }
         #endif
+        .sheet(isPresented: $showingQuickAddSheet) {
+            QuickAddSheet(
+                phaseColor: currentPhase.accentColor,
+                onSelectPeriod: {
+                    viewModel.isPresentingPeriodSheet = true
+                },
+                onSelectCheckin: {
+                    showingCheckinFromRoot = true
+                },
+                onSelectWorkout: {
+                    showingWorkoutLogFromRoot = true
+                },
+                onSelectWeight: {
+                    showingWeightLogFromRoot = true
+                }
+            )
+            .presentationDetents([.height(320)])
+            .presentationDragIndicator(.visible)
+        }
         .task(id: settings.healthKitSyncEnabled) {
             PredictionDebug.counter("CycleFlowRootView.healthKit.task")
             PredictionDebug.event(
@@ -158,7 +210,23 @@ struct CycleFlowRootView: View {
             await PredictionDebug.measure("CycleFlowRootView.requestHealthAuthorization") {
                 await healthKitManager.requestAuthorizationIfNeeded()
             }
+            let existingDailyHealthContexts = (try? modelContext.fetch(FetchDescriptor<DailyHealthContext>())) ?? []
+            _ = await healthKitManager.importDailyHealthContexts(
+                modelContext: modelContext,
+                settings: settings,
+                records: records,
+                existingContexts: existingDailyHealthContexts
+            )
             healthKitManager.startBackgroundObservers()
+            PredictionDebug.event(
+                "root.healthkit.task.completed",
+                metadata: [
+                    "enabled": settings.healthKitSyncEnabled ? "1" : "0",
+                    "contexts": "\(existingDailyHealthContexts.count)",
+                ],
+                logger: PredictionLog.lifecycle,
+                level: .info
+            )
         }
         .onChange(of: NotificationManager.shared.pendingDeepLinkTarget) { _, target in
             guard let target else { return }
@@ -171,10 +239,155 @@ struct CycleFlowRootView: View {
             }
             NotificationManager.shared.pendingDeepLinkTarget = nil
         }
+        .onChange(of: viewModel.selectedTab) { oldValue, newValue in
+            PredictionDebug.event(
+                "root.tab.changed",
+                metadata: [
+                    "from": "\(oldValue)",
+                    "to": "\(newValue)",
+                ],
+                logger: PredictionLog.lifecycle,
+                level: .info
+            )
+            if newValue == .add {
+                // Revert to the last non-add tab and show the quick add sheet from the bottom.
+                viewModel.selectedTab = lastNonAddTab
+                showingQuickAddSheet = true
+            } else {
+                lastNonAddTab = newValue
+            }
+        }
         .onAppear {
             PredictionDebug.counter("CycleFlowRootView.appear")
+            currentPhase = computeCurrentPhase()
+        }
+        .onChange(of: settings.lastPeriodStartDate) { _, _ in
+            currentPhase = computeCurrentPhase()
+        }
+        .onChange(of: records.count) { _, _ in
+            currentPhase = computeCurrentPhase()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            Task { await PurchaseManager.shared.updateEntitlements() }
         }
         .predictionDebugRenderProbe("CycleFlowRootView")
+    }
+}
+
+private struct QuickAddSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    let phaseColor: Color
+    let onSelectPeriod: () -> Void
+    let onSelectCheckin: () -> Void
+    let onSelectWorkout: () -> Void
+    let onSelectWeight: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 18) {
+                VStack(spacing: 8) {
+                    Text(String(localized: "quickAdd.title", defaultValue: "Was möchtest du tracken?"))
+                        .font(.title2.weight(.bold))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+
+                    Text(String(localized: "quickAdd.subtitle", defaultValue: "Wähle einen Eintrag aus"))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
+                .padding(.bottom, 4)
+
+                GlassEffectContainer(spacing: 16) {
+                    VStack(spacing: 14) {
+                        quickAddButton(
+                            title: String(localized: "quickAdd.period", defaultValue: "Periode tracken"),
+                            systemImage: "drop.fill",
+                            action: onSelectPeriod
+                        )
+                        quickAddButton(
+                            title: String(localized: "quickAdd.checkin", defaultValue: "Check-In tracken"),
+                            systemImage: "sun.horizon.fill",
+                            action: onSelectCheckin
+                        )
+                        quickAddButton(
+                            title: String(localized: "quickAdd.workout", defaultValue: "Workout tracken"),
+                            systemImage: "dumbbell.fill",
+                            action: onSelectWorkout
+                        )
+                        quickAddButton(
+                            title: String(localized: "quickAdd.weight", defaultValue: "Gewicht tracken"),
+                            systemImage: "scalemass.fill",
+                            action: onSelectWeight
+                        )
+                    }
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .presentationBackground(.clear)
+        }
+    }
+
+    private func quickAddButton(title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button {
+            dismiss()
+
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(150))
+                action()
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: systemImage)
+                    .frame(width: 24)
+                    .foregroundStyle(phaseColor)
+
+                Text(title)
+                    .font(.headline)
+
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity)
+            .modifier(QuickAddButtonSurface())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct QuickAddButtonSurface: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            content
+                .glassEffect(
+                    .regular.tint(.white.opacity(0.08)).interactive(),
+                    in: .rect(cornerRadius: 20)
+                )
+        } else {
+            content
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                )
+        }
+    }
+}
+
+private struct KnowledgePlaceholderView: View {
+    var body: some View {
+        NavigationStack {
+            Text(String(localized: "tab.knowledge", defaultValue: "Wissen"))
+                .font(.title.weight(.bold))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(AppDesign.Palette.screenBackground)
+                .navigationTitle(String(localized: "tab.knowledge", defaultValue: "Wissen"))
+                .navigationBarTitleDisplayMode(.large)
+        }
     }
 }
 
@@ -208,12 +421,8 @@ private struct TabRetapObserver: UIViewControllerRepresentable {
 
         func installIfNeeded(from viewController: UIViewController) {
             guard let tabBarController = viewController.tabBarController else {
-                DispatchQueue.main.async { [weak self, weak viewController] in
-                    guard let self, let viewController else {
-                        return
-                    }
-                    self.installIfNeeded(from: viewController)
-                }
+                // tabBarController noch nicht verfügbar – kein async scheduling,
+                // viewDidAppear übernimmt die Installation sobald die View im Hierarchy ist.
                 return
             }
 

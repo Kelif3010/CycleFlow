@@ -8,18 +8,22 @@ struct AnimatedPhaseBackground: View {
 
     var body: some View {
         ZStack {
+            AppDesign.Palette.screenBackground
+                .ignoresSafeArea()
+
             phase.surfaceGradient
+                .opacity(0.26)
                 .ignoresSafeArea()
 
             if !reduceMotion {
                 Circle()
-                    .fill(.white.opacity(0.15))
+                    .fill(.white.opacity(0.08))
                     .frame(width: 260, height: 260)
                     .blur(radius: 12)
                     .offset(x: animate ? 130 : 70, y: animate ? -250 : -180)
 
                 Circle()
-                    .fill(.white.opacity(0.1))
+                    .fill(.white.opacity(0.05))
                     .frame(width: 220, height: 220)
                     .blur(radius: 16)
                     .offset(x: animate ? -160 : -110, y: animate ? 280 : 210)

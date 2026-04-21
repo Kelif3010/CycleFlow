@@ -42,11 +42,11 @@ final class TodayViewModel {
             var localizedTitle: String {
                 switch self {
                 case .push:
-                    return String(localized: "today.decision.kind.push", defaultValue: "Push")
+                    return String(localized: "today.decision.kind.push", defaultValue: "Intensiv")
                 case .moderate:
                     return String(localized: "today.decision.kind.moderate", defaultValue: "Moderat")
                 case .recovery:
-                    return String(localized: "today.decision.kind.recovery", defaultValue: "Recovery")
+                    return String(localized: "today.decision.kind.recovery", defaultValue: "Erholung")
                 }
             }
 
@@ -86,11 +86,11 @@ final class TodayViewModel {
             var primaryActionHint: String {
                 switch self {
                 case .push:
-                    return String(localized: "today.decision.cta.push", defaultValue: "Schwere Sätze oder ein PR-Versuch")
+                    return String(localized: "today.decision.cta.push", defaultValue: "Schwere Sätze oder ein Bestleistungs-Versuch")
                 case .moderate:
                     return String(localized: "today.decision.cta.moderate", defaultValue: "Kontrolliertes Volumen statt Maximum")
                 case .recovery:
-                    return String(localized: "today.decision.cta.recovery", defaultValue: "Mobilitaet, Spaziergang oder Deload")
+                    return String(localized: "today.decision.cta.recovery", defaultValue: "Mobilität, Spaziergang oder Entlastungswoche")
                 }
             }
 
@@ -101,9 +101,9 @@ final class TodayViewModel {
                 case (.ovulation, .strength):
                     return "Compound-Schwerpunkt: Kniebeugen, Kreuzheben oder Bankdrücken — die beste Phase für schwere Sätze."
                 case (.follicular, .strength):
-                    return "Grundübungen mit Progressionsfokus: 4–5 Sätze, 4–6 Wdh. Volumen schrittweise aufbauen."
+                    return "Grundübungen mit Progressionsfokus: 4–5 Sätze, 4–6 Wiederholungen. Volumen schrittweise aufbauen."
                 case (.luteal, .strength):
-                    return "Technisch saubere Sätze ohne PR-Zwang — Qualität über Quantität, ein bis zwei Wdh. im Tank lassen."
+                    return "Technisch saubere Sätze ohne Bestleistungsdruck — Qualität über Quantität, ein bis zwei Wiederholungen im Tank lassen."
                 case (.menstruation, .strength):
                     return "Wenn die Energie passt: 2–3 moderate Kraftsätze. Kein Druck auf Gewicht oder Volumen."
                 case (.ovulation, .endurance):
@@ -167,9 +167,42 @@ final class TodayViewModel {
         }
     }
 
+    struct RecoveryDetailData {
+        let sleepHours: Double?
+        let sleepComparisonMinutes: Int?
+        let deepSleepPercentage: Int?
+        let hrvValue: Double?
+        let restingHeartRate: Double?
+        let dailyLoadScore: Int? // 1-10 or localized description
+        let loadTrend: String?
+    }
+
     private struct NutritionSignalCounts {
         var symptomCycles: [Symptom: Int] = [:]
         var moodSwingCycles: Int = 0
+        var heavyFlowCycles: Int = 0
+    }
+
+    private struct DailyHealthSignals {
+        var hasShortSleep: Bool = false
+        var hasIrregularSleep: Bool = false
+        var hasHighDailyLoad: Bool = false
+        var hasPoorSleepCheckin: Bool = false
+        var hasHighStressCheckin: Bool = false
+        var hasLowDeepSleep: Bool = false
+    }
+
+    private enum RecoveryReadinessState {
+        case stable
+        case neutral
+        case strained
+    }
+
+    private struct FeedbackLearningSignals {
+        var scoreAdjustment: Int = 0
+        var similarDaysOftenTooIntense: Bool = false
+        var powerWindowWorksWithStableRecovery: Bool = false
+        var unstablePowerWindowNeedsCaution: Bool = false
     }
 
     private let calculator = CycleCalculator()
@@ -177,6 +210,9 @@ final class TodayViewModel {
     private let bodyMetricAnalyzer = BodyMetricAnalyzer()
     private var lastExternalSyncSignature: String?
     private var activeCheckinScore: Int = 0
+    /// Hash of the last inputs passed to update(). Guards against recomputing
+    /// when the View re-appears on tab switch but data hasn't changed.
+    private var lastUpdateInputHash: Int?
 
     var currentPhase: CyclePhase = .follicular
     var cycleDay: Int = 1
@@ -192,6 +228,30 @@ final class TodayViewModel {
     var nutritionRecommendation: NutritionRecommendation = .fallback(for: .follicular)
     var shouldShowCheckin: Bool = true
     private var recoverySnapshot: HealthKitManager.RecoverySnapshot?
+    private var healthContext: DailyHealthContext?
+
+    var recoveryDetailData: RecoveryDetailData {
+        let sleep = healthContext?.sleepDurationHours
+        let avgSleep = recoverySnapshot?.averageSleepHours
+        let sleepComp = (sleep != nil && avgSleep != nil)
+            ? Int((sleep! - avgSleep!) * 60)
+            : nil
+        
+        let deepSleep = healthContext?.deepSleepMinutes
+        let deepPercent = (sleep != nil && sleep! > 0 && deepSleep != nil)
+            ? Int((deepSleep! / (sleep! * 60)) * 100)
+            : nil
+
+        return RecoveryDetailData(
+            sleepHours: sleep,
+            sleepComparisonMinutes: sleepComp,
+            deepSleepPercentage: deepPercent,
+            hrvValue: healthContext?.heartRateVariability,
+            restingHeartRate: healthContext?.restingHeartRate,
+            dailyLoadScore: nil,
+            loadTrend: nil
+        )
+    }
 
     var isInPowerWindow: Bool {
         calculator.isPowerWindow(cycleDay: cycleDay, cycleLength: cycleLength)
@@ -216,8 +276,28 @@ final class TodayViewModel {
         records: [CycleRecord],
         entries: [CycleEntry],
         workouts: [WorkoutEntry] = [],
-        metrics: [BodyMetric] = []
+        metrics: [BodyMetric] = [],
+        dailyHealthContexts: [DailyHealthContext] = []
     ) {
+        var hasher = Hasher()
+        hasher.combine(settings.dataIntegritySignature)
+        hasher.combine(records.count)
+        for r in records { hasher.combine(r.predictionStateSignature) }
+        hasher.combine(entries.count)
+        hasher.combine(workouts.count)
+        hasher.combine(metrics.count)
+        hasher.combine(dailyHealthContexts.count)
+        let inputHash = hasher.finalize()
+        guard inputHash != lastUpdateInputHash else {
+            PredictionDebug.event(
+                "TodayViewModel.update.skipped",
+                metadata: ["reason": "sameInput"],
+                logger: PredictionLog.performance
+            )
+            return
+        }
+        lastUpdateInputHash = inputHash
+
         PredictionDebug.measure(
             "TodayViewModel.update",
             metadata: [
@@ -282,11 +362,14 @@ final class TodayViewModel {
             weightSummary = bodyMetricAnalyzer.summary(from: metrics)
             activeCheckinScore = MorningCheckinViewModel.todaysData()?.decisionScore ?? 0
             shouldShowCheckin = MorningCheckinViewModel.shouldShowCheckin()
+            self.healthContext = dailyHealthContexts.first { Calendar.current.isDate($0.date, inSameDayAs: referenceDate) }
+            
             dailyDecision = makeDailyDecision(
                 workouts: workouts,
                 weightSummary: weightSummary,
                 recordsCount: records.filter { $0.source != "seed" }.count,
-                snapshot: recoverySnapshot
+                snapshot: recoverySnapshot,
+                dailyHealthContexts: dailyHealthContexts
             )
 
             PredictionDebug.snapshot(
@@ -315,29 +398,43 @@ final class TodayViewModel {
         _ snapshot: HealthKitManager.RecoverySnapshot?,
         workouts: [WorkoutEntry],
         metrics: [BodyMetric],
-        records: [CycleRecord]
+        records: [CycleRecord],
+        dailyHealthContexts: [DailyHealthContext] = []
     ) {
         recoverySnapshot = snapshot
         weightSummary = bodyMetricAnalyzer.summary(from: metrics)
+        let today = Calendar.current.startOfDay(for: .now)
+        self.healthContext = dailyHealthContexts.first { Calendar.current.isDate($0.date, inSameDayAs: today) }
+        
         dailyDecision = makeDailyDecision(
             workouts: workouts,
             weightSummary: weightSummary,
             recordsCount: records.filter { $0.source != "seed" }.count,
-            snapshot: snapshot
+            snapshot: snapshot,
+            dailyHealthContexts: dailyHealthContexts
         )
     }
 
     /// Reload today's check-in data and rebuild the daily decision.
     /// Called from TodayScreen after the user completes or skips the check-in.
-    func applyCheckin(workouts: [WorkoutEntry], metrics: [BodyMetric], records: [CycleRecord]) {
+    func applyCheckin(
+        workouts: [WorkoutEntry],
+        metrics: [BodyMetric],
+        records: [CycleRecord],
+        dailyHealthContexts: [DailyHealthContext] = []
+    ) {
         activeCheckinScore = MorningCheckinViewModel.todaysData()?.decisionScore ?? 0
         shouldShowCheckin = MorningCheckinViewModel.shouldShowCheckin()
         weightSummary = bodyMetricAnalyzer.summary(from: metrics)
+        let today = Calendar.current.startOfDay(for: .now)
+        self.healthContext = dailyHealthContexts.first { Calendar.current.isDate($0.date, inSameDayAs: today) }
+        
         dailyDecision = makeDailyDecision(
             workouts: workouts,
             weightSummary: weightSummary,
             recordsCount: records.filter { $0.source != "seed" }.count,
-            snapshot: recoverySnapshot
+            snapshot: recoverySnapshot,
+            dailyHealthContexts: dailyHealthContexts
         )
     }
 
@@ -347,6 +444,19 @@ final class TodayViewModel {
         records: [CycleRecord],
         referenceDate: Date
     ) -> NutritionRecommendation {
+        // Today's checkin symptoms take priority: immediate, real-time signal
+        if let checkin = MorningCheckinViewModel.todaysData(), !checkin.symptoms.isEmpty {
+            for tip in phase.nutritionTips {
+                guard let relatedSymptom = tip.relatedSymptom,
+                      checkin.symptoms.contains(relatedSymptom) else { continue }
+                let context = String(
+                    localized: "nutrition.card.personalized.context.checkin_symptom",
+                    defaultValue: "Du hast heute \(relatedSymptom.localizedName) erwähnt — dieser Tipp passt deshalb besonders gut."
+                )
+                return NutritionRecommendation(tip: tip, context: context)
+            }
+        }
+
         let counts = nutritionSignalCounts(
             entries: entries,
             records: records,
@@ -365,7 +475,7 @@ final class TodayViewModel {
                 index: index,
                 tip: tip,
                 matchCount: matchCount,
-                context: nutritionContext(for: tip)
+                context: nutritionContext(for: tip, counts: counts)
             )
         }
 
@@ -426,6 +536,11 @@ final class TodayViewModel {
                 counts.symptomCycles[symptom, default: 0] += 1
             }
 
+            let hasHeavyFlow = cycleEntries.contains { $0.flow == .heavy || $0.flow == .veryHeavy }
+            if hasHeavyFlow {
+                counts.heavyFlowCycles += 1
+            }
+
             let hasMoodSwingSignal = cycleEntries.contains { entry in
                 guard let mood = entry.mood else {
                     return false
@@ -446,6 +561,9 @@ final class TodayViewModel {
         counts: NutritionSignalCounts
     ) -> Int {
         if let symptom = tip.relatedSymptom {
+            if tip.id == "men_iron" {
+                return max(counts.symptomCycles[symptom, default: 0], counts.heavyFlowCycles)
+            }
             return counts.symptomCycles[symptom, default: 0]
         }
 
@@ -456,9 +574,15 @@ final class TodayViewModel {
         return 0
     }
 
-    private func nutritionContext(for tip: NutritionTip) -> String? {
+    private func nutritionContext(for tip: NutritionTip, counts: NutritionSignalCounts) -> String? {
         switch tip.id {
         case "men_iron":
+            if counts.heavyFlowCycles >= 2 && counts.heavyFlowCycles >= counts.symptomCycles[.fatigue, default: 0] {
+                return String(
+                    localized: "nutrition.card.personalized.context.heavy_flow",
+                    defaultValue: "Weil du in den letzten 3 Zyklen öfter stärkere Blutungen hattest, ist Eisen-Versorgung heute besonders relevant."
+                )
+            }
             return String(
                 localized: "nutrition.card.personalized.context.fatigue",
                 defaultValue: "Weil du in den letzten 3 Zyklen öfter Erschöpfung loggst, steht Eisen heute eher im Fokus."
@@ -727,13 +851,19 @@ final class TodayViewModel {
         workouts: [WorkoutEntry],
         weightSummary: BodyMetricAnalyzer.Summary?,
         recordsCount: Int = 0,
-        snapshot: HealthKitManager.RecoverySnapshot? = nil
+        snapshot: HealthKitManager.RecoverySnapshot? = nil,
+        dailyHealthContexts: [DailyHealthContext] = []
     ) -> DailyDecision {
         let powerWindowActive = calculator.isPowerWindow(cycleDay: cycleDay, cycleLength: cycleLength)
-        let hasPRPattern = hasPowerWindowPRPattern(in: workouts)
+        let hasBestPerformancePattern = hasPowerWindowPRPattern(in: workouts)
         let hasStrongPattern = hasFollicularStrongPattern(in: workouts)
-        let lutealRPEIncrease = lutealRPEIncrease(in: workouts)
+        let lutealPerceivedEffortIncrease = lutealRPEIncrease(in: workouts)
         let hasRetentionSignal = hasRetentionSignal(in: weightSummary)
+        let dailyHealthSignals = dailyHealthSignals(from: dailyHealthContexts)
+        let feedbackLearningSignals = feedbackLearningSignals(
+            workouts: workouts,
+            dailyHealthContexts: dailyHealthContexts
+        )
 
         // Recovery signals derived from HealthKit snapshot
         let isSleepDeprived: Bool
@@ -765,7 +895,7 @@ final class TodayViewModel {
         }
 
         if currentPhase == .follicular || currentPhase == .ovulation {
-            if hasPRPattern {
+            if hasBestPerformancePattern {
                 score += 1
             }
 
@@ -774,7 +904,7 @@ final class TodayViewModel {
             }
         }
 
-        if currentPhase == .luteal, lutealRPEIncrease != nil {
+        if currentPhase == .luteal, lutealPerceivedEffortIncrease != nil {
             score -= 1
         }
 
@@ -794,13 +924,38 @@ final class TodayViewModel {
             score -= 1
         }
 
+        if dailyHealthSignals.hasShortSleep {
+            score -= 1
+        }
+
+        if dailyHealthSignals.hasIrregularSleep {
+            score -= 1
+        }
+
+        if dailyHealthSignals.hasHighDailyLoad {
+            score -= 1
+        }
+
+        if dailyHealthSignals.hasPoorSleepCheckin {
+            score -= 1
+        }
+
+        if dailyHealthSignals.hasHighStressCheckin {
+            score -= 1
+        }
+
+        if dailyHealthSignals.hasLowDeepSleep {
+            score -= 1
+        }
+
         // Morning check-in subjective adjustment (-2…+2)
         score += activeCheckinScore
 
-        // Feedback history: 2+ "tooHard" in this phase → -1; 2+ "tooEasy" → +1
+        // Feedback history: mehrere Rückmeldungen in dieser Phase verschieben die Empfehlung leicht.
         score += feedbackHistoryScore(for: currentPhase, workouts: workouts)
+        score += feedbackLearningSignals.scoreAdjustment
 
-        if confidenceLevel == .low, score >= 2, hasPRPattern == false, hasStrongPattern == false {
+        if confidenceLevel == .low, score >= 2, hasBestPerformancePattern == false, hasStrongPattern == false {
             score -= 1
         }
 
@@ -816,15 +971,31 @@ final class TodayViewModel {
 
         let hasRecoverySignal = isSleepDeprived || isHRVSuppressed || isRHRElevated
         let isAdjustedByCheckin = activeCheckinScore != 0
-        let isPersonalized = hasPRPattern || hasStrongPattern || lutealRPEIncrease != nil || hasRetentionSignal || hasRecoverySignal
+        let hasDailyHealthPattern = dailyHealthSignals.hasShortSleep
+            || dailyHealthSignals.hasIrregularSleep
+            || dailyHealthSignals.hasHighDailyLoad
+            || dailyHealthSignals.hasPoorSleepCheckin
+            || dailyHealthSignals.hasHighStressCheckin
+        let hasLearnedRecommendationPattern = feedbackLearningSignals.similarDaysOftenTooIntense
+            || feedbackLearningSignals.powerWindowWorksWithStableRecovery
+            || feedbackLearningSignals.unstablePowerWindowNeedsCaution
+        let isPersonalized = hasBestPerformancePattern
+            || hasStrongPattern
+            || lutealPerceivedEffortIncrease != nil
+            || hasRetentionSignal
+            || hasRecoverySignal
+            || hasDailyHealthPattern
+            || hasLearnedRecommendationPattern
         let headline = decisionHeadline(for: kind, powerWindowActive: powerWindowActive)
         let explanation = decisionExplanation(
             for: kind,
             powerWindowActive: powerWindowActive,
-            hasPRPattern: hasPRPattern,
+            hasBestPerformancePattern: hasBestPerformancePattern,
             hasStrongPattern: hasStrongPattern,
             hasRetentionSignal: hasRetentionSignal,
-            lutealRPEIncrease: lutealRPEIncrease
+            lutealPerceivedEffortIncrease: lutealPerceivedEffortIncrease,
+            dailyHealthSignals: dailyHealthSignals,
+            feedbackLearningSignals: feedbackLearningSignals
         )
 
         var signals = [DailyDecision.Signal(icon: currentPhase.symbolName, text: phaseSignalText())]
@@ -838,11 +1009,11 @@ final class TodayViewModel {
             )
         }
 
-        if hasPRPattern {
+        if hasBestPerformancePattern {
             signals.append(
                 DailyDecision.Signal(
                     icon: "trophy.fill",
-                    text: String(localized: "today.decision.signal.prPattern", defaultValue: "PRs häufen sich hier")
+                    text: String(localized: "today.decision.signal.bestPerformancePattern", defaultValue: "Bestleistungen häufen sich hier")
                 )
             )
         }
@@ -856,11 +1027,11 @@ final class TodayViewModel {
             )
         }
 
-        if lutealRPEIncrease != nil, currentPhase == .luteal {
+        if lutealPerceivedEffortIncrease != nil, currentPhase == .luteal {
             signals.append(
                 DailyDecision.Signal(
                     icon: "gauge.with.dots.needle.67percent",
-                    text: String(localized: "today.decision.signal.lutealRPE", defaultValue: "Luteal-Workouts fühlen sich härter an")
+                    text: String(localized: "today.decision.signal.lutealPerceivedEffort", defaultValue: "Trainings fühlen sich in der Lutealphase oft anstrengender an")
                 )
             )
         }
@@ -878,7 +1049,16 @@ final class TodayViewModel {
             signals.append(
                 DailyDecision.Signal(
                     icon: "moon.zzz.fill",
-                    text: String(localized: "today.decision.signal.sleepDeprived", defaultValue: "Wenig Schlaf heute Nacht")
+                    text: String(localized: "today.decision.signal.sleepDeprived", defaultValue: "Wenig Schlaf in den letzten Nächten")
+                )
+            )
+        }
+
+        if dailyHealthSignals.hasLowDeepSleep {
+            signals.append(
+                DailyDecision.Signal(
+                    icon: "bed.double.fill",
+                    text: String(localized: "today.decision.signal.lowDeepSleep", defaultValue: "Wenig Tiefschlaf letzte Nacht — Erholung möglicherweise eingeschränkt")
                 )
             )
         }
@@ -887,7 +1067,7 @@ final class TodayViewModel {
             signals.append(
                 DailyDecision.Signal(
                     icon: "waveform.path.ecg",
-                    text: String(localized: "today.decision.signal.hrvSuppressed", defaultValue: "HRV deutlich unter deinem Schnitt")
+                    text: String(localized: "today.decision.signal.heartRateVariabilitySuppressed", defaultValue: "Deine Herzfrequenzvariabilität liegt deutlich unter deinem üblichen Wert")
                 )
             )
         }
@@ -896,7 +1076,70 @@ final class TodayViewModel {
             signals.append(
                 DailyDecision.Signal(
                     icon: "heart.fill",
-                    text: String(localized: "today.decision.signal.rhrElevated", defaultValue: "Ruhepuls übersteigt deinen Schnitt")
+                    text: String(localized: "today.decision.signal.restingHeartRateElevated", defaultValue: "Dein Ruhepuls liegt über deinem üblichen Wert")
+                )
+            )
+        }
+
+        if dailyHealthSignals.hasIrregularSleep {
+            signals.append(
+                DailyDecision.Signal(
+                    icon: "bed.double.fill",
+                    text: String(localized: "today.decision.signal.irregularSleep", defaultValue: "Dein Schlafrhythmus war zuletzt unregelmäßig")
+                )
+            )
+        }
+
+        if dailyHealthSignals.hasHighDailyLoad {
+            signals.append(
+                DailyDecision.Signal(
+                    icon: "figure.walk",
+                    text: String(localized: "today.decision.signal.highDailyLoad", defaultValue: "Gestern war deine Alltagsbelastung höher als üblich")
+                )
+            )
+        }
+
+        if dailyHealthSignals.hasPoorSleepCheckin {
+            signals.append(
+                DailyDecision.Signal(
+                    icon: "moon.stars.fill",
+                    text: String(localized: "today.decision.signal.sleepCheckin", defaultValue: "Dein Check-in zeigt heute schlechte Schlafqualität")
+                )
+            )
+        }
+
+        if dailyHealthSignals.hasHighStressCheckin {
+            signals.append(
+                DailyDecision.Signal(
+                    icon: "exclamationmark.circle.fill",
+                    text: String(localized: "today.decision.signal.stressCheckin", defaultValue: "Dein Check-in zeigt heute erhöhten Stress")
+                )
+            )
+        }
+
+        if feedbackLearningSignals.similarDaysOftenTooIntense {
+            signals.append(
+                DailyDecision.Signal(
+                    icon: "arrow.trianglehead.clockwise.circle.fill",
+                    text: String(localized: "today.decision.signal.learnedCaution", defaultValue: "Ähnliche Tage waren bei dir zuletzt öfter zu intensiv")
+                )
+            )
+        }
+
+        if feedbackLearningSignals.powerWindowWorksWithStableRecovery {
+            signals.append(
+                DailyDecision.Signal(
+                    icon: "sparkles.rectangle.stack.fill",
+                    text: String(localized: "today.decision.signal.learnedPowerWindowSupport", defaultValue: "Mit stabiler Erholung funktioniert dein Power Window besonders gut")
+                )
+            )
+        }
+
+        if feedbackLearningSignals.unstablePowerWindowNeedsCaution {
+            signals.append(
+                DailyDecision.Signal(
+                    icon: "figure.walk.motion.trianglebadge.exclamationmark",
+                    text: String(localized: "today.decision.signal.learnedPowerWindowCaution", defaultValue: "Im Power Window brauchst du bei wenig Erholung eher Zurückhaltung")
                 )
             )
         }
@@ -946,27 +1189,41 @@ final class TodayViewModel {
     private func decisionExplanation(
         for kind: DailyDecision.Kind,
         powerWindowActive: Bool,
-        hasPRPattern: Bool,
+        hasBestPerformancePattern: Bool,
         hasStrongPattern: Bool,
         hasRetentionSignal: Bool,
-        lutealRPEIncrease: Double?
+        lutealPerceivedEffortIncrease: Double?,
+        dailyHealthSignals: DailyHealthSignals,
+        feedbackLearningSignals: FeedbackLearningSignals
     ) -> String {
         switch kind {
-        case .push where powerWindowActive && (hasPRPattern || hasStrongPattern):
+        case .push where powerWindowActive && (hasBestPerformancePattern || hasStrongPattern):
             return String(localized: "today.decision.explanation.push.personalized", defaultValue: "Power Window und dein bisheriger Verlauf sprechen heute für hohe Intensität statt Zurückhaltung.")
         case .push:
             return String(localized: "today.decision.explanation.push.phase", defaultValue: "Deine aktuelle Phase spricht für Kraft und Belastbarkeit. Wenn du dich stabil fühlst, darf die Session heute anspruchsvoller sein.")
+        case .moderate where feedbackLearningSignals.similarDaysOftenTooIntense:
+            return String(localized: "today.decision.explanation.moderate.learnedCaution", defaultValue: "An ähnlichen Tagen war die Belastung bei dir zuletzt öfter zu hoch. Heute passt deshalb eine kontrollierte Einheit besser.")
+        case .moderate where dailyHealthSignals.hasIrregularSleep || dailyHealthSignals.hasHighDailyLoad:
+            return String(localized: "today.decision.explanation.moderate.recoveryContext", defaultValue: "Dein Schlaf- oder Belastungskontext spricht heute eher für eine kontrollierte Einheit als für ein Maximum.")
         case .moderate where currentPhase == .luteal:
-            return String(localized: "today.decision.explanation.moderate.luteal", defaultValue: "Halte die Intensitaet solide, aber vermeide unnoetigen Spitzenstress. Technik und planbares Volumen passen heute besser.")
-        case .moderate where confidenceLevel == .low && hasPRPattern == false && hasStrongPattern == false:
+            return String(localized: "today.decision.explanation.moderate.luteal", defaultValue: "Halte die Intensität solide, aber vermeide unnötigen Spitzenstress. Technik und planbares Volumen passen heute besser.")
+        case .moderate where confidenceLevel == .low && hasBestPerformancePattern == false && hasStrongPattern == false:
             return String(localized: "today.decision.explanation.moderate.cautious", defaultValue: "Deine Datenlage ist noch zu dünn für ein klares Push-Signal. Trainiere heute lieber solide als maximal.")
         case .moderate:
-            return String(localized: "today.decision.explanation.moderate.build", defaultValue: "Die Phase eignet sich fuer Aufbau, aber ohne klares Hoch. Sauberes Volumen ist heute sinnvoller als Maximum.")
+            return String(localized: "today.decision.explanation.moderate.build", defaultValue: "Die Phase eignet sich für Aufbau, aber ohne klares Hoch. Sauberes Volumen ist heute sinnvoller als Maximum.")
         case .recovery where currentPhase == .menstruation:
             return String(localized: "today.decision.explanation.recovery.menstruation", defaultValue: "Dein Körper leistet heute bereits viel. Mobilität, Spaziergang oder ein bewusst leichteres Training passen besser als Spitzenlast.")
+        case .recovery where feedbackLearningSignals.unstablePowerWindowNeedsCaution:
+            return String(localized: "today.decision.explanation.recovery.learnedPowerWindowCaution", defaultValue: "Dein Verlauf zeigt, dass selbst starke Phasen bei zu wenig Erholung schnell zu viel werden. Heute ist Entlastung sinnvoller.")
+        case .recovery where feedbackLearningSignals.similarDaysOftenTooIntense:
+            return String(localized: "today.decision.explanation.recovery.learnedCaution", defaultValue: "Ähnliche Tage waren bei dir zuletzt öfter zu intensiv. Ein leichterer Tag schützt heute eher deine Erholung.")
         case .recovery where hasRetentionSignal:
             return String(localized: "today.decision.explanation.recovery.retention", defaultValue: "Dein aktueller Körperkontext passt eher zu Wassereinlagerung und Bedarf nach Entlastung als zu einem harten Push.")
-        case .recovery where lutealRPEIncrease != nil:
+        case .recovery where dailyHealthSignals.hasPoorSleepCheckin || dailyHealthSignals.hasHighStressCheckin:
+            return String(localized: "today.decision.explanation.recovery.checkin", defaultValue: "Dein heutiger Check-in zeigt wenig Erholung. Ein leichterer Tag passt deshalb besser als Spitzenbelastung.")
+        case .recovery where dailyHealthSignals.hasShortSleep || dailyHealthSignals.hasIrregularSleep || dailyHealthSignals.hasHighDailyLoad:
+            return String(localized: "today.decision.explanation.recovery.healthContext", defaultValue: "Dein Schlaf- und Belastungskontext spricht heute eher für Entlastung als für Druck.")
+        case .recovery where lutealPerceivedEffortIncrease != nil:
             return String(localized: "today.decision.explanation.recovery.luteal", defaultValue: "Dein Verlauf zeigt in diesem Abschnitt eher mehr Anstrengung und weniger Reserve. Heute ist Entlastung sinnvoller als Spitzenlast.")
         case .recovery:
             return String(localized: "today.decision.explanation.recovery.luteal", defaultValue: "Dein Verlauf zeigt in diesem Abschnitt eher mehr Anstrengung und weniger Reserve. Heute ist Entlastung sinnvoller als Spitzenlast.")
@@ -978,7 +1235,7 @@ final class TodayViewModel {
         case .push where powerWindowActive:
             return String(
                 localized: "today.decision.headline.push.powerWindow",
-                defaultValue: "Power Window aktiv. Guter Moment für PRs."
+                defaultValue: "Power Window aktiv. Guter Moment für Bestleistungen."
             )
         case .push:
             return kind.headline
@@ -997,6 +1254,237 @@ final class TodayViewModel {
         )
 
         return "\(currentPhase.localizedName) • \(cycleDayText)"
+    }
+
+    private func dailyHealthSignals(from contexts: [DailyHealthContext]) -> DailyHealthSignals {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let todayContext = contexts.first { calendar.isDate($0.date, inSameDayAs: today) }
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
+        let previousDayContext = contexts.first { calendar.isDate($0.date, inSameDayAs: yesterday) }
+        let priorLoadContexts = contexts
+            .filter { calendar.startOfDay(for: $0.date) < yesterday }
+            .sorted { $0.date < $1.date }
+            .suffix(14)
+
+        let usualSteps = median(of: priorLoadContexts.compactMap(\.stepCount))
+        let usualDistance = median(of: priorLoadContexts.compactMap(\.walkingRunningDistanceKilometers))
+        let usualActiveEnergy = median(of: priorLoadContexts.compactMap(\.activeEnergyKilocalories))
+
+        let stepLoadHigh: Bool
+        if let currentSteps = previousDayContext?.stepCount, let usualSteps, usualSteps >= 4000 {
+            stepLoadHigh = currentSteps >= usualSteps * 1.35
+        } else {
+            stepLoadHigh = false
+        }
+
+        let distanceLoadHigh: Bool
+        if let currentDistance = previousDayContext?.walkingRunningDistanceKilometers, let usualDistance, usualDistance >= 2 {
+            distanceLoadHigh = currentDistance >= usualDistance * 1.3
+        } else {
+            distanceLoadHigh = false
+        }
+
+        let activeEnergyHigh: Bool
+        if let currentActiveEnergy = previousDayContext?.activeEnergyKilocalories, let usualActiveEnergy, usualActiveEnergy >= 150 {
+            activeEnergyHigh = currentActiveEnergy >= usualActiveEnergy * 1.25
+        } else {
+            activeEnergyHigh = false
+        }
+
+        let checkin = MorningCheckinViewModel.todaysData()
+
+        // Low deep sleep: total sleep present but deep sleep < 45 min
+        let hasLowDeepSleep: Bool
+        if let deep = todayContext?.deepSleepMinutes, let totalHours = todayContext?.sleepDurationHours, totalHours >= 4 {
+            hasLowDeepSleep = deep < 45
+        } else {
+            hasLowDeepSleep = false
+        }
+
+        return DailyHealthSignals(
+            hasShortSleep: (todayContext?.sleepDurationHours ?? 0) > 0 && (todayContext?.sleepDurationHours ?? 0) < 6,
+            hasIrregularSleep: (todayContext?.sleepConsistencyScore ?? 100) < 65,
+            hasHighDailyLoad: stepLoadHigh || distanceLoadHigh || activeEnergyHigh,
+            hasPoorSleepCheckin: (checkin?.sleepQuality ?? 3) <= 2,
+            hasHighStressCheckin: (checkin?.stressLevel ?? 3) >= 4,
+            hasLowDeepSleep: hasLowDeepSleep
+        )
+    }
+
+    private func feedbackLearningSignals(
+        workouts: [WorkoutEntry],
+        dailyHealthContexts: [DailyHealthContext]
+    ) -> FeedbackLearningSignals {
+        let calendar = Calendar.current
+        let contextsByDay = Dictionary(
+            uniqueKeysWithValues: dailyHealthContexts.map { (calendar.startOfDay(for: $0.date), $0) }
+        )
+        let historicalCheckins = MorningCheckinViewModel.storedRecords(limit: 180)
+        let checkinsByDay = Dictionary(
+            uniqueKeysWithValues: historicalCheckins.map { (calendar.startOfDay(for: $0.date), $0.data) }
+        )
+        let today = calendar.startOfDay(for: .now)
+        let currentState = recoveryReadinessState(
+            for: today,
+            contextsByDay: contextsByDay,
+            allContexts: dailyHealthContexts,
+            checkinsByDay: checkinsByDay
+        )
+
+        let workoutsWithFeedback = workouts.filter { $0.decisionFeedback != nil }
+        let similarStrainedTooIntenseCount = workoutsWithFeedback.filter { workout in
+            guard workout.decisionFeedback == .tooHard else {
+                return false
+            }
+
+            let state = recoveryReadinessState(
+                for: calendar.startOfDay(for: workout.date),
+                contextsByDay: contextsByDay,
+                allContexts: dailyHealthContexts,
+                checkinsByDay: checkinsByDay
+            )
+            return state == .strained
+        }.count
+
+        let stablePowerWindowSuccessCount = workouts.filter { workout in
+            let workoutDay = calendar.startOfDay(for: workout.date)
+            let state = recoveryReadinessState(
+                for: workoutDay,
+                contextsByDay: contextsByDay,
+                allContexts: dailyHealthContexts,
+                checkinsByDay: checkinsByDay
+            )
+
+            guard state == .stable,
+                  calculator.isPowerWindow(cycleDay: workout.cycleDay, cycleLength: cycleLength) else {
+                return false
+            }
+
+            return workout.decisionFeedback == .justRight
+                || workout.decisionFeedback == .tooEasy
+                || workout.isPR
+                || workout.feelRaw == WorkoutFeel.strong.rawValue
+        }.count
+
+        let strainedPowerWindowTooIntenseCount = workoutsWithFeedback.filter { workout in
+            guard workout.decisionFeedback == .tooHard,
+                  calculator.isPowerWindow(cycleDay: workout.cycleDay, cycleLength: cycleLength) else {
+                return false
+            }
+
+            let state = recoveryReadinessState(
+                for: calendar.startOfDay(for: workout.date),
+                contextsByDay: contextsByDay,
+                allContexts: dailyHealthContexts,
+                checkinsByDay: checkinsByDay
+            )
+            return state == .strained
+        }.count
+
+        var result = FeedbackLearningSignals()
+
+        if currentState == .strained && similarStrainedTooIntenseCount >= 2 {
+            result.scoreAdjustment -= 1
+            result.similarDaysOftenTooIntense = true
+        }
+
+        let powerWindowActive = calculator.isPowerWindow(cycleDay: cycleDay, cycleLength: cycleLength)
+        if powerWindowActive && currentState == .stable && stablePowerWindowSuccessCount >= 2 {
+            result.scoreAdjustment += 1
+            result.powerWindowWorksWithStableRecovery = true
+        }
+
+        if powerWindowActive && currentState == .strained && strainedPowerWindowTooIntenseCount >= 2 {
+            result.scoreAdjustment -= 1
+            result.unstablePowerWindowNeedsCaution = true
+        }
+
+        return result
+    }
+
+    private func recoveryReadinessState(
+        for day: Date,
+        contextsByDay: [Date: DailyHealthContext],
+        allContexts: [DailyHealthContext],
+        checkinsByDay: [Date: MorningCheckinData]
+    ) -> RecoveryReadinessState {
+        let calendar = Calendar.current
+        let normalizedDay = calendar.startOfDay(for: day)
+        let context = contextsByDay[normalizedDay]
+        let checkin = checkinsByDay[normalizedDay]
+        let highPreviousDayLoad = hasHighPreviousDayLoad(
+            before: normalizedDay,
+            contextsByDay: contextsByDay,
+            allContexts: allContexts
+        )
+
+        let shortSleep = (context?.sleepDurationHours ?? 0) > 0 && (context?.sleepDurationHours ?? 0) < 6.5
+        let irregularSleep = (context?.sleepConsistencyScore ?? 100) < 70
+        let poorSleepCheckin = (checkin?.sleepQuality ?? 3) <= 2
+        let highStressCheckin = (checkin?.stressLevel ?? 3) >= 4
+        let hasPain = checkin?.hasPain ?? false
+        let lowReadiness = checkin?.readiness == .low
+
+        if shortSleep || irregularSleep || poorSleepCheckin || highStressCheckin || hasPain || lowReadiness || highPreviousDayLoad {
+            return .strained
+        }
+
+        let enoughSleep = (context?.sleepDurationHours ?? 0) >= 7
+        let steadySleep = (context?.sleepConsistencyScore ?? 0) >= 75
+        let lowStress = (checkin?.stressLevel ?? 2) <= 2
+        let goodSleepCheckin = (checkin?.sleepQuality ?? 4) >= 4
+        let readinessGood = checkin?.readiness == .high || checkin?.readiness == .medium || checkin == nil
+
+        if enoughSleep && steadySleep && lowStress && goodSleepCheckin && readinessGood && highPreviousDayLoad == false {
+            return .stable
+        }
+
+        return .neutral
+    }
+
+    private func hasHighPreviousDayLoad(
+        before day: Date,
+        contextsByDay: [Date: DailyHealthContext],
+        allContexts: [DailyHealthContext]
+    ) -> Bool {
+        let calendar = Calendar.current
+        guard let previousDay = calendar.date(byAdding: .day, value: -1, to: day).map({ calendar.startOfDay(for: $0) }),
+              let previousContext = contextsByDay[previousDay] else {
+            return false
+        }
+
+        let priorContexts = allContexts
+            .filter { calendar.startOfDay(for: $0.date) < previousDay }
+            .sorted { $0.date < $1.date }
+            .suffix(14)
+
+        let stepBaseline = median(of: priorContexts.compactMap(\.stepCount))
+        let activeEnergyBaseline = median(of: priorContexts.compactMap(\.activeEnergyKilocalories))
+
+        let highSteps = stepBaseline.map { baseline in
+            baseline >= 4000 && (previousContext.stepCount ?? 0) >= baseline * 1.3
+        } ?? false
+        let highActiveEnergy = activeEnergyBaseline.map { baseline in
+            baseline >= 150 && (previousContext.activeEnergyKilocalories ?? 0) >= baseline * 1.25
+        } ?? false
+
+        return highSteps || highActiveEnergy
+    }
+
+    private func median(of values: [Double]) -> Double? {
+        guard values.isEmpty == false else {
+            return nil
+        }
+
+        let sortedValues = values.sorted()
+        let middleIndex = sortedValues.count / 2
+
+        if sortedValues.count.isMultiple(of: 2) {
+            return (sortedValues[middleIndex - 1] + sortedValues[middleIndex]) / 2
+        }
+
+        return sortedValues[middleIndex]
     }
 
     private func hasPowerWindowPRPattern(in workouts: [WorkoutEntry]) -> Bool {

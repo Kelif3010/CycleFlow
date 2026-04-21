@@ -11,7 +11,7 @@ struct GlassModifier: ViewModifier {
     func body(content: Content) -> some View {
         if reduceTransparency {
             content
-                .background(Color(.secondarySystemBackground))
+                .background(AppDesign.Palette.elevatedBackground)
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
                 .shadow(color: AppDesign.Shadow.card.color,
                         radius: AppDesign.Shadow.card.radius,

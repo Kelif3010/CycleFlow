@@ -1,5 +1,6 @@
 import Foundation
 import OSLog
+import SwiftUI
 
 #if DEBUG
 import SwiftUI
@@ -11,17 +12,17 @@ internal import Combine
 #endif
 
 enum PredictionLog {
-    static let subsystem = Bundle.main.bundleIdentifier ?? "Ken.CycleFlow2"
+    nonisolated static let subsystem = Bundle.main.bundleIdentifier ?? "Ken.CycleFlow2"
 
-    static let prediction = Logger(subsystem: subsystem, category: "Prediction")
-    static let performance = Logger(subsystem: subsystem, category: "PredictionPerformance")
-    static let lifecycle = Logger(subsystem: subsystem, category: "Lifecycle")
-    static let health = Logger(subsystem: subsystem, category: "HealthKit")
-    static let notifications = Logger(subsystem: subsystem, category: "Notifications")
+    nonisolated static let prediction = Logger(subsystem: subsystem, category: "Prediction")
+    nonisolated static let performance = Logger(subsystem: subsystem, category: "PredictionPerformance")
+    nonisolated static let lifecycle = Logger(subsystem: subsystem, category: "Lifecycle")
+    nonisolated static let health = Logger(subsystem: subsystem, category: "HealthKit")
+    nonisolated static let notifications = Logger(subsystem: subsystem, category: "Notifications")
 }
 
 enum PredictionDebug {
-    static func event(
+    nonisolated static func event(
         _ name: String,
         metadata: [String: String] = [:],
         logger: Logger = PredictionLog.prediction,
@@ -40,7 +41,7 @@ enum PredictionDebug {
         #endif
     }
 
-    static func snapshot(
+    nonisolated static func snapshot(
         source: String,
         settings: CycleSettings,
         records: [CycleRecord],
@@ -60,7 +61,7 @@ enum PredictionDebug {
     }
 
     @discardableResult
-    static func measure<T>(
+    nonisolated static func measure<T>(
         _ name: String,
         metadata: [String: String] = [:],
         logger: Logger = PredictionLog.performance,
@@ -91,7 +92,7 @@ enum PredictionDebug {
     }
 
     @discardableResult
-    static func measure<T>(
+    nonisolated static func measure<T>(
         _ name: String,
         metadata: [String: String] = [:],
         logger: Logger = PredictionLog.performance,
@@ -121,13 +122,13 @@ enum PredictionDebug {
         #endif
     }
 
-    static func counter(_ name: String) {
+    nonisolated static func counter(_ name: String) {
         #if DEBUG
         PredictionDebugStore.shared.recordCounter(name: name)
         #endif
     }
 
-    static func render(name: String, metadata: [String: String]) -> String {
+    nonisolated static func render(name: String, metadata: [String: String]) -> String {
         guard metadata.isEmpty == false else {
             return name
         }
@@ -143,11 +144,11 @@ enum PredictionDebug {
         return "\(name) \(payload)"
     }
 
-    static func format(_ value: Double) -> String {
+    nonisolated static func format(_ value: Double) -> String {
         String(format: "%.1f", locale: Locale(identifier: "en_US_POSIX"), value)
     }
 
-    private static func write(
+    nonisolated private static func write(
         _ message: String,
         to logger: Logger,
         level: PredictionDebugLevel
@@ -182,7 +183,7 @@ struct PredictionDebugEvent: Identifiable {
     let message: String
     let metadata: [String: String]
 
-    init(
+    nonisolated init(
         timestamp: Date = .now,
         name: String,
         message: String,
@@ -212,7 +213,39 @@ struct PredictionDebugSnapshot: Identifiable {
     let nextOvulationWindow: String
     let nextPowerWindow: String
 
-    static func capture(
+    nonisolated init(
+        timestamp: Date,
+        source: String,
+        anchorDate: Date,
+        recentCycleLengths: [Int],
+        recentPeriodDurations: [Int],
+        recentRecordSummaries: [String],
+        effectiveCycleLength: Int,
+        effectivePeriodDuration: Int,
+        confidence: String,
+        currentCycleDay: Int,
+        currentPhase: String,
+        nextPeriodWindow: String,
+        nextOvulationWindow: String,
+        nextPowerWindow: String
+    ) {
+        self.timestamp = timestamp
+        self.source = source
+        self.anchorDate = anchorDate
+        self.recentCycleLengths = recentCycleLengths
+        self.recentPeriodDurations = recentPeriodDurations
+        self.recentRecordSummaries = recentRecordSummaries
+        self.effectiveCycleLength = effectiveCycleLength
+        self.effectivePeriodDuration = effectivePeriodDuration
+        self.confidence = confidence
+        self.currentCycleDay = currentCycleDay
+        self.currentPhase = currentPhase
+        self.nextPeriodWindow = nextPeriodWindow
+        self.nextOvulationWindow = nextOvulationWindow
+        self.nextPowerWindow = nextPowerWindow
+    }
+
+    nonisolated static func capture(
         source: String,
         settings: CycleSettings,
         records: [CycleRecord],
@@ -282,7 +315,7 @@ struct PredictionDebugSnapshot: Identifiable {
         )
     }
 
-    var logLine: String {
+    nonisolated var logLine: String {
         PredictionDebug.render(
             name: "prediction_snapshot",
             metadata: [
@@ -302,7 +335,7 @@ struct PredictionDebugSnapshot: Identifiable {
         )
     }
 
-    private static func windowDescription(_ window: CycleCalculator.PredictionWindow?) -> String {
+    nonisolated private static func windowDescription(_ window: CycleCalculator.PredictionWindow?) -> String {
         guard let window else {
             return "-"
         }
@@ -314,7 +347,7 @@ struct PredictionDebugSnapshot: Identifiable {
         return "\(earliest)→\(latest) center:\(center) conf:\(window.confidence.rawValue)"
     }
 
-    private static func powerWindowDescription(_ ovulationWindow: CycleCalculator.PredictionWindow?) -> String {
+    nonisolated private static func powerWindowDescription(_ ovulationWindow: CycleCalculator.PredictionWindow?) -> String {
         guard let ovulationWindow else {
             return "-"
         }
@@ -334,25 +367,49 @@ struct PredictionDebugCounter: Identifiable {
     var lastTimestamp: Date
     var lastDurationMilliseconds: Double?
     var maxDurationMilliseconds: Double?
+
+    nonisolated init(
+        name: String,
+        count: Int,
+        lastTimestamp: Date,
+        lastDurationMilliseconds: Double?,
+        maxDurationMilliseconds: Double?
+    ) {
+        self.name = name
+        self.count = count
+        self.lastTimestamp = lastTimestamp
+        self.lastDurationMilliseconds = lastDurationMilliseconds
+        self.maxDurationMilliseconds = maxDurationMilliseconds
+    }
 }
 
 struct PredictionDebugStoreState {
     let events: [PredictionDebugEvent]
     let snapshots: [PredictionDebugSnapshot]
     let counters: [PredictionDebugCounter]
+
+    nonisolated init(
+        events: [PredictionDebugEvent],
+        snapshots: [PredictionDebugSnapshot],
+        counters: [PredictionDebugCounter]
+    ) {
+        self.events = events
+        self.snapshots = snapshots
+        self.counters = counters
+    }
 }
 
-final class PredictionDebugStore {
-    static let shared = PredictionDebugStore()
+final class PredictionDebugStore: @unchecked Sendable {
+    nonisolated static let shared = PredictionDebugStore()
 
-    private let lock = NSLock()
-    private var events: [PredictionDebugEvent] = []
-    private var snapshots: [PredictionDebugSnapshot] = []
-    private var counters: [String: PredictionDebugCounter] = [:]
+    nonisolated(unsafe) private let lock = NSLock()
+    nonisolated(unsafe) private var events: [PredictionDebugEvent] = []
+    nonisolated(unsafe) private var snapshots: [PredictionDebugSnapshot] = []
+    nonisolated(unsafe) private var counters: [String: PredictionDebugCounter] = [:]
 
-    private init() {}
+    nonisolated private init() {}
 
-    func recordEvent(_ event: PredictionDebugEvent) {
+    nonisolated func recordEvent(_ event: PredictionDebugEvent) {
         lock.withLock {
             events.insert(event, at: 0)
             if events.count > 100 {
@@ -361,7 +418,7 @@ final class PredictionDebugStore {
         }
     }
 
-    func recordSnapshot(_ snapshot: PredictionDebugSnapshot) {
+    nonisolated func recordSnapshot(_ snapshot: PredictionDebugSnapshot) {
         lock.withLock {
             snapshots.insert(snapshot, at: 0)
             if snapshots.count > 32 {
@@ -370,7 +427,7 @@ final class PredictionDebugStore {
         }
     }
 
-    func recordCounter(name: String, durationMilliseconds: Double? = nil) {
+    nonisolated func recordCounter(name: String, durationMilliseconds: Double? = nil) {
         lock.withLock {
             var counter = counters[name] ?? PredictionDebugCounter(
                 name: name,
@@ -389,7 +446,7 @@ final class PredictionDebugStore {
         }
     }
 
-    func snapshotState() -> PredictionDebugStoreState {
+    nonisolated func snapshotState() -> PredictionDebugStoreState {
         lock.withLock {
             PredictionDebugStoreState(
                 events: events,
@@ -404,7 +461,7 @@ final class PredictionDebugStore {
         }
     }
 
-    func clear() {
+    nonisolated func clear() {
         lock.withLock {
             events.removeAll()
             snapshots.removeAll()
@@ -414,7 +471,7 @@ final class PredictionDebugStore {
 }
 
 private extension NSLock {
-    func withLock<T>(_ body: () -> T) -> T {
+    nonisolated func withLock<T>(_ body: () -> T) -> T {
         lock()
         defer { unlock() }
         return body()
@@ -599,15 +656,23 @@ struct PredictionDebugPanelView: View {
 #if canImport(MetricKit)
 final class DebugMetricKitSubscriber: NSObject, MXMetricManagerSubscriber {
     static let shared = DebugMetricKitSubscriber()
-    private var isSubscribed = false
+    nonisolated(unsafe) private var isSubscribed = false
+    nonisolated(unsafe) private let subscriptionLock = NSLock()
 
-    func subscribeIfNeeded() {
-        guard isSubscribed == false else {
+    nonisolated func subscribeIfNeeded() {
+        let shouldSubscribe = subscriptionLock.withLock {
+            guard isSubscribed == false else {
+                return false
+            }
+            isSubscribed = true
+            return true
+        }
+
+        guard shouldSubscribe else {
             return
         }
 
         MXMetricManager.shared.add(self)
-        isSubscribed = true
         PredictionDebug.event(
             "metrickit.subscribed",
             metadata: [:],
@@ -616,7 +681,7 @@ final class DebugMetricKitSubscriber: NSObject, MXMetricManagerSubscriber {
         )
     }
 
-    func didReceive(_ payloads: [MXMetricPayload]) {
+    nonisolated func didReceive(_ payloads: [MXMetricPayload]) {
         PredictionDebug.event(
             "metrickit.metrics",
             metadata: ["count": "\(payloads.count)"],
@@ -625,7 +690,7 @@ final class DebugMetricKitSubscriber: NSObject, MXMetricManagerSubscriber {
         )
     }
 
-    func didReceive(_ payloads: [MXDiagnosticPayload]) {
+    nonisolated func didReceive(_ payloads: [MXDiagnosticPayload]) {
         PredictionDebug.event(
             "metrickit.diagnostics",
             metadata: ["count": "\(payloads.count)"],

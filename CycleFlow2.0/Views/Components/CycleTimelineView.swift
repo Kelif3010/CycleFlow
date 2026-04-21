@@ -208,7 +208,8 @@ private struct PhaseLevelBadge: View {
                     .font(.caption2)
             }
             Text(level)
-                .font(.caption2.weight(.bold).design(.rounded))
+                .font(.caption2.weight(.bold))
+                .fontDesign(.rounded)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)

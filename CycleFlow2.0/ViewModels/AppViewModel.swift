@@ -8,13 +8,17 @@ final class AppViewModel {
     enum Tab: Int, Hashable, CaseIterable {
         case today
         case calendar
+        case add
         case insights
+        case knowledge
 
         var title: String {
             switch self {
             case .today: return String(localized: "tab.today")
             case .calendar: return String(localized: "tab.calendar")
+            case .add: return ""
             case .insights: return String(localized: "tab.insights")
+            case .knowledge: return String(localized: "tab.knowledge")
             }
         }
 
@@ -22,7 +26,9 @@ final class AppViewModel {
             switch self {
             case .today: return "sparkles.rectangle.stack"
             case .calendar: return "calendar"
+            case .add: return "plus.circle"
             case .insights: return "chart.xyaxis.line"
+            case .knowledge: return "book.closed"
             }
         }
     }

@@ -6,6 +6,7 @@ import OSLog
 /// Tracks CloudKit sync status and exposes it for display in the UI.
 /// Subscribes to `NSPersistentCloudKitContainer.eventChangedNotification` (fired by SwiftData's
 /// CloudKit integration) to update the last-sync timestamp after each successful sync cycle.
+@MainActor
 @Observable
 final class CloudKitSyncMonitor {
     enum Status {
@@ -22,7 +23,11 @@ final class CloudKitSyncMonitor {
     var status: Status
 
     private let logger = Logger(subsystem: "Ken.CycleFlow2", category: "CloudKitSync")
-    private var notificationToken: NSObjectProtocol?
+    // NotificationCenter observer tokens are opaque handles, not observable state.
+    // Keep this out of Observation tracking and manage its concurrency manually so deinit
+    // can unregister cleanly under Swift 6.
+    @ObservationIgnored
+    nonisolated(unsafe) private var notificationToken: NSObjectProtocol?
 
     init(storageMode: AppModelContainer.StorageMode) {
         switch storageMode {
@@ -44,7 +49,23 @@ final class CloudKitSyncMonitor {
             object: nil,
             queue: .main
         ) { [weak self] notification in
-            self?.handleSyncEvent(notification)
+            guard let event = notification.userInfo?[
+                NSPersistentCloudKitContainer.eventNotificationUserInfoKey
+            ] as? NSPersistentCloudKitContainer.Event else {
+                return
+            }
+
+            let succeeded = event.succeeded
+            let endDate = event.endDate
+            let errorDescription = event.error?.localizedDescription
+
+            Task { @MainActor [weak self] in
+                self?.handleSyncEvent(
+                    succeeded: succeeded,
+                    endDate: endDate,
+                    errorDescription: errorDescription
+                )
+            }
         }
     }
 
@@ -56,18 +77,16 @@ final class CloudKitSyncMonitor {
 
     // MARK: - Private
 
-    private func handleSyncEvent(_ notification: Notification) {
-        guard let event = notification.userInfo?[
-            NSPersistentCloudKitContainer.eventNotificationUserInfoKey
-        ] as? NSPersistentCloudKitContainer.Event else {
-            return
-        }
-
-        if event.succeeded {
-            logger.info("CloudKit sync succeeded (endDate: \(event.endDate?.description ?? "nil", privacy: .public))")
-            status = .cloudKit(lastSync: event.endDate)
-        } else if let error = event.error {
-            logger.error("CloudKit sync event error: \(error.localizedDescription, privacy: .public)")
+    private func handleSyncEvent(
+        succeeded: Bool,
+        endDate: Date?,
+        errorDescription: String?
+    ) {
+        if succeeded {
+            logger.info("CloudKit sync succeeded (endDate: \(endDate?.description ?? "nil", privacy: .public))")
+            status = .cloudKit(lastSync: endDate)
+        } else if let errorDescription {
+            logger.error("CloudKit sync event error: \(errorDescription, privacy: .public)")
             // Transient sync errors do not change the mode — log only.
         }
     }

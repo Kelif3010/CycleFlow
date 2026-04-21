@@ -30,8 +30,20 @@ final class PurchaseManager {
     var isPurchasing = false
     var isRestoring = false
     var purchaseError: String?
+    /// True while an Ask-to-Buy / parental approval is outstanding.
+    var hasPendingPurchase = false
 
-    var isPremium: Bool { !purchasedProductIDs.isEmpty }
+    var isPremium: Bool {
+        #if DEBUG
+        if Self.debugPremiumOverrideEnabled(
+            environment: ProcessInfo.processInfo.environment,
+            arguments: ProcessInfo.processInfo.arguments
+        ) || UserDefaults.standard.bool(forKey: "debug.forcePremium") {
+            return true
+        }
+        #endif
+        return !purchasedProductIDs.isEmpty
+    }
 
     var monthlyProduct: Product?  { products.first { $0.id == ProductID.monthly } }
     var annualProduct: Product?   { products.first { $0.id == ProductID.annual } }
@@ -42,7 +54,8 @@ final class PurchaseManager {
     // MARK: - Load Products
 
     func loadProducts() async {
-        guard products.isEmpty else { return }
+        // Allow retry when products is empty (covers first launch AND previous failures).
+        guard products.isEmpty && !isLoadingProducts else { return }
         isLoadingProducts = true
         defer { isLoadingProducts = false }
         do {
@@ -51,6 +64,7 @@ final class PurchaseManager {
             logger.info("Loaded \(self.products.count) products")
         } catch {
             logger.error("Product load failed: \(error.localizedDescription, privacy: .public)")
+            // products stays empty so the next loadProducts() call can retry.
         }
     }
 
@@ -71,6 +85,7 @@ final class PurchaseManager {
             case .userCancelled:
                 break
             case .pending:
+                hasPendingPurchase = true
                 logger.info("Purchase pending (Ask to Buy): \(product.id, privacy: .public)")
             @unknown default:
                 break
@@ -107,6 +122,24 @@ final class PurchaseManager {
                 purchased.insert(transaction.productID)
             }
         }
+        #if DEBUG
+        // Premium im Debug-Build lokal freischalten:
+        // - Umgebungsvariable `CF_FORCE_PREMIUM=1|true|yes|on`
+        // - Startargument `-CFForcePremium`
+        // - UserDefaults `debug.forcePremium=true`
+        let forcePremium =
+            Self.debugPremiumOverrideEnabled(
+                environment: ProcessInfo.processInfo.environment,
+                arguments: ProcessInfo.processInfo.arguments
+            ) ||
+            UserDefaults.standard.bool(forKey: "debug.forcePremium")
+
+        if forcePremium {
+            // Künstliche Produktkennung nur für lokale Debug-Tests.
+            purchased.insert("debug.premium")
+            logger.info("DEBUG premium override active (CF_FORCE_PREMIUM / -CFForcePremium / debug.forcePremium)")
+        }
+        #endif
         purchasedProductIDs = purchased
     }
 
@@ -118,4 +151,29 @@ final class PurchaseManager {
         case .unverified(_, let error): throw error
         }
     }
+
+    #if DEBUG
+    private static func debugPremiumOverrideEnabled(
+        environment: [String: String],
+        arguments: [String]
+    ) -> Bool {
+        if arguments.contains("-CFForcePremium") {
+            return true
+        }
+
+        guard let rawValue = environment["CF_FORCE_PREMIUM"]?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased(),
+            rawValue.isEmpty == false else {
+            return false
+        }
+
+        switch rawValue {
+        case "0", "false", "no", "off":
+            return false
+        default:
+            return true
+        }
+    }
+    #endif
 }

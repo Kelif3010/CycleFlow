@@ -80,6 +80,7 @@ struct TodayHeroView: View {
     let isInPowerWindow: Bool
 
     @State private var isVisible = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var heroAccentColor: Color {
         isInPowerWindow ? CyclePhase.ovulation.accentColor : phase.accentColor

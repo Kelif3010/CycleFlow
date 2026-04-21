@@ -51,11 +51,22 @@ enum BackgroundRefreshHandler {
     private static func performMorningRefresh() async throws {
         let container = AppModelContainer.make()
         let context = ModelContext(container)
+        let healthKitManager = HealthKitManager()
 
         guard let settings = try context.fetch(FetchDescriptor<CycleSettings>()).first else {
             return
         }
         let records = try context.fetch(FetchDescriptor<CycleRecord>())
+
+        if settings.healthKitSyncEnabled {
+            let existingDailyHealthContexts = try context.fetch(FetchDescriptor<DailyHealthContext>())
+            _ = await healthKitManager.importDailyHealthContexts(
+                modelContext: context,
+                settings: settings,
+                records: records,
+                existingContexts: existingDailyHealthContexts
+            )
+        }
 
         let calculator = CycleCalculator()
         let cycleLength = calculator.effectiveCycleLength(settings: settings, records: records)

@@ -5,8 +5,8 @@ import SwiftData
 final class CycleSettings {
     var id: UUID = UUID()
     var calculationModeRaw: String = CycleCalculationMode.automatic.rawValue
-    var todaySectionOrderRaw: [String] = TodaySection.defaultOrder.map(\.rawValue)
-    var hiddenTodaySectionIDsRaw: [String] = TodaySection.defaultHidden.map(\.rawValue)
+    var todaySectionOrderRaw: [String] = ["recentEntries", "nutrition", "quickStats", "timeline", "phases", "metrics"]
+    var hiddenTodaySectionIDsRaw: [String] = ["nutrition", "quickStats", "timeline", "phases", "metrics"]
     var manualCycleLength: Int? = nil
     var manualPeriodDuration: Int? = nil
     var lastPeriodStartDate: Date = Calendar.current.date(
@@ -23,8 +23,8 @@ final class CycleSettings {
     init(
         id: UUID = UUID(),
         calculationModeRaw: String = CycleCalculationMode.automatic.rawValue,
-        todaySectionOrderRaw: [String] = TodaySection.defaultOrder.map(\.rawValue),
-        hiddenTodaySectionIDsRaw: [String] = TodaySection.defaultHidden.map(\.rawValue),
+        todaySectionOrderRaw: [String] = ["recentEntries", "nutrition", "quickStats", "timeline", "phases", "metrics"],
+        hiddenTodaySectionIDsRaw: [String] = ["nutrition", "quickStats", "timeline", "phases", "metrics"],
         manualCycleLength: Int? = nil,
         manualPeriodDuration: Int? = nil,
         lastPeriodStartDate: Date = Calendar.current.date(byAdding: .day, value: -14, to: Date()) ?? Date(),

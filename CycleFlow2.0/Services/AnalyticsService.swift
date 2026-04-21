@@ -14,13 +14,15 @@ private let analyticsLogger = Logger(subsystem: "Ken.CycleFlow", category: "Anal
 
 #if canImport(MetricKit)
 private final class MetricKitObserver: NSObject, MXMetricManagerSubscriber {
-    func didReceive(_ payloads: [MXMetricPayload]) {
-        analyticsLogger.info("metrickit: \(payloads.count) metric payload(s)")
+    nonisolated func didReceive(_ payloads: [MXMetricPayload]) {
+        let logger = Logger(subsystem: "Ken.CycleFlow", category: "Analytics")
+        logger.info("metrickit: \(payloads.count) metric payload(s)")
     }
 
-    func didReceive(_ payloads: [MXDiagnosticPayload]) {
+    nonisolated func didReceive(_ payloads: [MXDiagnosticPayload]) {
+        let logger = Logger(subsystem: "Ken.CycleFlow", category: "Analytics")
         let crashes = payloads.reduce(0) { $0 + ($1.crashDiagnostics?.count ?? 0) }
-        analyticsLogger.error("metrickit: \(payloads.count) diagnostic payload(s), crashes=\(crashes)")
+        logger.error("metrickit: \(payloads.count) diagnostic payload(s), crashes=\(crashes)")
     }
 }
 #endif

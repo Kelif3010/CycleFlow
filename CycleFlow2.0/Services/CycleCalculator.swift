@@ -18,7 +18,7 @@ struct CycleCalculator {
         let confidence: ConfidenceLevel
         let horizonIndex: Int
 
-        func contains(_ date: Date, calendar: Calendar = .current) -> Bool {
+        nonisolated func contains(_ date: Date, calendar: Calendar = .current) -> Bool {
             let normalizedDate = calendar.startOfDay(for: date)
             let normalizedEarliest = calendar.startOfDay(for: earliestDate)
             let normalizedLatest = calendar.startOfDay(for: latestDate)
@@ -35,7 +35,7 @@ struct CycleCalculator {
         let ovulationWindow: PredictionWindow
         let confidence: ConfidenceLevel
 
-        var id: String {
+        nonisolated var id: String {
             "\(cycleIndex)-\(startDate.timeIntervalSinceReferenceDate)"
         }
     }
@@ -48,7 +48,7 @@ struct CycleCalculator {
         let confidence: ConfidenceLevel
     }
 
-    func effectiveCycleLength(settings: CycleSettings, records: [CycleRecord]) -> Int {
+    nonisolated func effectiveCycleLength(settings: CycleSettings, records: [CycleRecord]) -> Int {
         PredictionDebug.measure("CycleCalculator.effectiveCycleLength") {
             let validatedManualCycleLength = validatedCycleLength(settings.manualCycleLength)
             let observedCycleLength = adaptiveCycleLengthValue(from: records)
@@ -62,7 +62,7 @@ struct CycleCalculator {
         }
     }
 
-    func effectivePeriodDuration(settings: CycleSettings, records: [CycleRecord]) -> Int {
+    nonisolated func effectivePeriodDuration(settings: CycleSettings, records: [CycleRecord]) -> Int {
         PredictionDebug.measure("CycleCalculator.effectivePeriodDuration") {
             let validatedManualPeriodDuration = validatedPeriodDuration(settings.manualPeriodDuration)
             let observedPeriodDuration = adaptivePeriodDuration(from: records)
@@ -83,7 +83,7 @@ struct CycleCalculator {
         }
     }
 
-    func cycleDay(from lastPeriodStart: Date, cycleLength: Int, referenceDate: Date = .now) -> Int {
+    nonisolated func cycleDay(from lastPeriodStart: Date, cycleLength: Int, referenceDate: Date = .now) -> Int {
         let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
         let calendar = Calendar.current
         let normalizedToday = calendar.startOfDay(for: .now)
@@ -115,7 +115,7 @@ struct CycleCalculator {
         return (days % safeCycleLength) + 1
     }
 
-    func phase(cycleDay: Int, periodDuration: Int, cycleLength: Int) -> CyclePhase {
+    nonisolated func phase(cycleDay: Int, periodDuration: Int, cycleLength: Int) -> CyclePhase {
         let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
         let safeCycleDay = min(max(cycleDay, 1), safeCycleLength)
         let safePeriodDuration = min(
@@ -137,11 +137,11 @@ struct CycleCalculator {
         }
     }
 
-    func adaptiveCycleLength(from records: [CycleRecord]) -> Int {
+    nonisolated func adaptiveCycleLength(from records: [CycleRecord]) -> Int {
         adaptiveCycleLengthValue(from: records) ?? fallbackCycleLength
     }
 
-    func adaptivePeriodDuration(from records: [CycleRecord]) -> Int? {
+    nonisolated func adaptivePeriodDuration(from records: [CycleRecord]) -> Int? {
         let validDurations = chronologicallySortedObservedRecords(from: records)
             .map(\.periodDuration)
             .filter { validPeriodDurationRange.contains($0) }
@@ -149,7 +149,7 @@ struct CycleCalculator {
         return weightedAverage(of: validDurations)
     }
 
-    func confidence(from records: [CycleRecord]) -> ConfidenceLevel {
+    nonisolated func confidence(from records: [CycleRecord]) -> ConfidenceLevel {
         let lengths = observedCycleLengths(from: records)
 
         guard lengths.count >= 3 else {
@@ -175,7 +175,7 @@ struct CycleCalculator {
     }
 
     struct ForecastDay: Identifiable {
-        var id: Date { date }
+        nonisolated var id: Date { date }
         let date: Date
         let cycleDay: Int
         let predictedCycleLength: Int
@@ -188,7 +188,7 @@ struct CycleCalculator {
         let isPredictedOvulationWindow: Bool
     }
 
-    func forecast(
+    nonisolated func forecast(
         settings: CycleSettings,
         cycleLength: Int,
         periodDuration: Int,
@@ -239,7 +239,7 @@ struct CycleCalculator {
                     energyScore: currentPhase.energyScore,
                     strengthScore: currentPhase.strengthScore,
                     isPredictedPeriodStart: day == 1,
-                    isPredictedPeriodWindow: day == 1,
+                    isPredictedPeriodWindow: day >= max(1, 1 - predictionCycleSafetyBuffer) && day <= min(safeCycleLength, 1 + predictionCycleSafetyBuffer),
                     isPredictedOvulation: day == ovulationDay,
                     isPredictedOvulationWindow: day >= ovulationDay && day < (ovulationDay + ovulationWindowLength)
                 )
@@ -247,7 +247,7 @@ struct CycleCalculator {
         }
     }
 
-    func forecast(
+    nonisolated func forecast(
         settings: CycleSettings,
         records: [CycleRecord],
         startDate: Date = .now,
@@ -329,7 +329,7 @@ struct CycleCalculator {
         }
     }
 
-    func predictedCycles(
+    nonisolated func predictedCycles(
         settings: CycleSettings,
         records: [CycleRecord],
         count: Int = 4
@@ -401,7 +401,7 @@ struct CycleCalculator {
         }
     }
 
-    func nextPeriodWindow(
+    nonisolated func nextPeriodWindow(
         settings: CycleSettings,
         records: [CycleRecord],
         referenceDate: Date = .now
@@ -417,7 +417,7 @@ struct CycleCalculator {
         }
     }
 
-    func nextOvulationWindow(
+    nonisolated func nextOvulationWindow(
         settings: CycleSettings,
         records: [CycleRecord],
         referenceDate: Date = .now
@@ -432,13 +432,13 @@ struct CycleCalculator {
         }
     }
 
-    func daysUntilNextPeriod(currentCycleDay: Int, cycleLength: Int) -> Int {
+    nonisolated func daysUntilNextPeriod(currentCycleDay: Int, cycleLength: Int) -> Int {
         let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
         let safeCycleDay = min(max(currentCycleDay, 1), safeCycleLength)
         return safeCycleLength - safeCycleDay + 1
     }
 
-    func daysUntilNextPeriod(
+    nonisolated func daysUntilNextPeriod(
         settings: CycleSettings,
         records: [CycleRecord],
         referenceDate: Date = .now
@@ -466,7 +466,7 @@ struct CycleCalculator {
         return max(0, dayDistance(from: normalizedReferenceDate, to: nextWindow.centerDate))
     }
 
-    func daysUntilOvulation(currentCycleDay: Int, cycleLength: Int) -> Int {
+    nonisolated func daysUntilOvulation(currentCycleDay: Int, cycleLength: Int) -> Int {
         let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
         let safeCycleDay = min(max(currentCycleDay, 1), safeCycleLength)
         let ovulationDay = predictedOvulationDay(for: safeCycleLength)
@@ -474,7 +474,7 @@ struct CycleCalculator {
         return difference >= 0 ? difference : difference + safeCycleLength
     }
 
-    func daysUntilOvulation(
+    nonisolated func daysUntilOvulation(
         settings: CycleSettings,
         records: [CycleRecord],
         referenceDate: Date = .now
@@ -502,23 +502,23 @@ struct CycleCalculator {
         return max(0, dayDistance(from: normalizedReferenceDate, to: nextWindow.centerDate))
     }
 
-    func predictedOvulationDay(for cycleLength: Int) -> Int {
+    nonisolated func predictedOvulationDay(for cycleLength: Int) -> Int {
         let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
         return max(1, min(safeCycleLength, safeCycleLength - 13))
     }
 
-    func powerWindowRange(cycleLength: Int) -> ClosedRange<Int> {
+    nonisolated func powerWindowRange(cycleLength: Int) -> ClosedRange<Int> {
         let safeCycleLength = validatedCycleLength(cycleLength) ?? fallbackCycleLength
         let startDay = min(4, safeCycleLength)
         let endDay = min(12, safeCycleLength)
         return startDay...max(startDay, endDay)
     }
 
-    func isPowerWindow(cycleDay: Int, cycleLength: Int) -> Bool {
+    nonisolated func isPowerWindow(cycleDay: Int, cycleLength: Int) -> Bool {
         powerWindowRange(cycleLength: cycleLength).contains(cycleDay)
     }
 
-    private func predictionModel(
+    nonisolated private func predictionModel(
         settings: CycleSettings,
         records: [CycleRecord]
     ) -> PredictionModel {
@@ -551,7 +551,7 @@ struct CycleCalculator {
         )
     }
 
-    private func currentCycleLengthPrediction(
+    nonisolated private func currentCycleLengthPrediction(
         baseCycleLength: Int,
         observedLengths: [Int],
         variability: Double
@@ -567,7 +567,7 @@ struct CycleCalculator {
         return clampedCycleLength(Int(round(adjustedLength)))
     }
 
-    private func predictedCycleLength(
+    nonisolated private func predictedCycleLength(
         for cycleIndex: Int,
         model: PredictionModel
     ) -> Int {
@@ -582,7 +582,7 @@ struct CycleCalculator {
         return clampedCycleLength(Int(round(revertedLength)))
     }
 
-    private func periodWindowHalfWidth(
+    nonisolated private func periodWindowHalfWidth(
         model: PredictionModel,
         horizonIndex: Int
     ) -> Int {
@@ -605,14 +605,14 @@ struct CycleCalculator {
         return min(6, baseHalfWidth + variabilityExpansion + min(2, horizonIndex))
     }
 
-    private func ovulationWindowHalfWidth(
+    nonisolated private func ovulationWindowHalfWidth(
         model: PredictionModel,
         horizonIndex: Int
     ) -> Int {
         min(5, max(1, periodWindowHalfWidth(model: model, horizonIndex: horizonIndex) + 1))
     }
 
-    private func degradedConfidence(
+    nonisolated private func degradedConfidence(
         base: ConfidenceLevel,
         horizonIndex: Int
     ) -> ConfidenceLevel {
@@ -633,7 +633,7 @@ struct CycleCalculator {
         return current
     }
 
-    private func predictionWindow(
+    nonisolated private func predictionWindow(
         centerDate: Date,
         halfWidthDays: Int,
         confidence: ConfidenceLevel,
@@ -662,7 +662,7 @@ struct CycleCalculator {
         )
     }
 
-    private func predictionCycleCount(
+    nonisolated private func predictionCycleCount(
         settings: CycleSettings,
         records: [CycleRecord],
         covering endDate: Date
@@ -674,7 +674,7 @@ struct CycleCalculator {
         return max(3, projectedCycleCount + predictionCycleSafetyBuffer)
     }
 
-    private func predictedCycle(
+    nonisolated private func predictedCycle(
         containing date: Date,
         in cycles: [PredictedCycle]
     ) -> PredictedCycle? {
@@ -699,7 +699,7 @@ struct CycleCalculator {
         return date < cycles[0].startDate ? cycles[0] : cycles.last
     }
 
-    private func adaptiveCycleLengthValue(from records: [CycleRecord]) -> Int? {
+    nonisolated private func adaptiveCycleLengthValue(from records: [CycleRecord]) -> Int? {
         let validLengths = observedCycleLengths(from: records)
 
         guard validLengths.isEmpty == false else {
@@ -718,19 +718,19 @@ struct CycleCalculator {
         return clampedCycleLength(Int(round(blendedLength)))
     }
 
-    private func observedCycleLengths(from records: [CycleRecord]) -> [Int] {
+    nonisolated private func observedCycleLengths(from records: [CycleRecord]) -> [Int] {
         chronologicallySortedObservedRecords(from: records)
             .compactMap(\.calculatedLength)
             .filter(validCycleLengthRange.contains)
     }
 
-    private func chronologicallySortedObservedRecords(from records: [CycleRecord]) -> [CycleRecord] {
+    nonisolated private func chronologicallySortedObservedRecords(from records: [CycleRecord]) -> [CycleRecord] {
         records
             .filter { $0.source != "seed" }
             .sorted { $0.startDate < $1.startDate }
     }
 
-    private func weightedAverage(of values: [Int], recentLimit: Int = 6) -> Int? {
+    nonisolated private func weightedAverage(of values: [Int], recentLimit: Int = 6) -> Int? {
         guard values.isEmpty == false else {
             return nil
         }
@@ -738,7 +738,7 @@ struct CycleCalculator {
         return Int(round(weightedAverageDouble(of: Array(values.suffix(recentLimit)))))
     }
 
-    private func weightedAverageDouble(of values: [Int]) -> Double {
+    nonisolated private func weightedAverageDouble(of values: [Int]) -> Double {
         guard values.isEmpty == false else {
             return Double(fallbackCycleLength)
         }
@@ -751,7 +751,7 @@ struct CycleCalculator {
         return Double(weightedSum) / Double(totalWeight)
     }
 
-    private func median(of values: [Int]) -> Double? {
+    nonisolated private func median(of values: [Int]) -> Double? {
         guard values.isEmpty == false else {
             return nil
         }
@@ -766,7 +766,7 @@ struct CycleCalculator {
         return Double(sortedValues[middleIndex])
     }
 
-    private func meanAbsoluteDeviation(of values: [Int], center: Double) -> Double {
+    nonisolated private func meanAbsoluteDeviation(of values: [Int], center: Double) -> Double {
         guard values.isEmpty == false else {
             return 0
         }
@@ -778,11 +778,11 @@ struct CycleCalculator {
         return totalDeviation / Double(values.count)
     }
 
-    private func clampedCycleLength(_ value: Int) -> Int {
+    nonisolated private func clampedCycleLength(_ value: Int) -> Int {
         min(validCycleLengthRange.upperBound, max(validCycleLengthRange.lowerBound, value))
     }
 
-    private func dayDistance(from startDate: Date, to endDate: Date) -> Int {
+    nonisolated private func dayDistance(from startDate: Date, to endDate: Date) -> Int {
         Calendar.current.dateComponents(
             [.day],
             from: Calendar.current.startOfDay(for: startDate),
@@ -790,11 +790,11 @@ struct CycleCalculator {
         ).day ?? 0
     }
 
-    private func isSameDay(_ lhs: Date, _ rhs: Date, calendar: Calendar) -> Bool {
+    nonisolated private func isSameDay(_ lhs: Date, _ rhs: Date, calendar: Calendar) -> Bool {
         calendar.isDate(lhs, inSameDayAs: rhs)
     }
 
-    private func validatedCycleLength(_ value: Int?) -> Int? {
+    nonisolated private func validatedCycleLength(_ value: Int?) -> Int? {
         guard let value, validCycleLengthRange.contains(value) else {
             return nil
         }
@@ -802,7 +802,7 @@ struct CycleCalculator {
         return value
     }
 
-    private func validatedPeriodDuration(_ value: Int?) -> Int? {
+    nonisolated private func validatedPeriodDuration(_ value: Int?) -> Int? {
         guard let value, validPeriodDurationRange.contains(value) else {
             return nil
         }

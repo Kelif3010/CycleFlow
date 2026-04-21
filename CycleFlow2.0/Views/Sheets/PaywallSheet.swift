@@ -29,7 +29,7 @@ struct PaywallSheet: View {
                 .padding(.top, 8)
                 .padding(.bottom, 48)
             }
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(AppDesign.Palette.screenBackground)
             .navigationTitle(String(localized: "paywall.title", defaultValue: "CycleFlow Premium"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -47,6 +47,20 @@ struct PaywallSheet: View {
         }
         .task {
             await purchaseManager.loadProducts()
+        }
+        .alert(
+            String(localized: "paywall.pending.title", defaultValue: "Freigabe ausstehend"),
+            isPresented: Binding(
+                get: { purchaseManager.hasPendingPurchase },
+                set: { if !$0 { purchaseManager.hasPendingPurchase = false } }
+            )
+        ) {
+            Button(String(localized: "common.ok", defaultValue: "OK"), role: .cancel) {
+                purchaseManager.hasPendingPurchase = false
+            }
+        } message: {
+            Text(String(localized: "paywall.pending.message",
+                        defaultValue: "Dein Kauf wartet auf die Freigabe durch einen Erziehungsberechtigten. Du erhältst eine Benachrichtigung, sobald er genehmigt wurde."))
         }
     }
 
@@ -115,7 +129,7 @@ struct PaywallSheet: View {
                 }
             }
             .padding(16)
-            .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
     }
 
@@ -145,7 +159,23 @@ struct PaywallSheet: View {
                     .foregroundStyle(.red)
                     .padding(.top, 4)
             }
+
+            if purchaseManager.products.isEmpty == false {
+                subscriptionTermsNote
+            }
         }
+    }
+
+    /// Required by App Store Review for auto-renewable subscriptions.
+    private var subscriptionTermsNote: some View {
+        Text(String(
+            localized: "paywall.subscriptionTerms",
+            defaultValue: "Abonnements verlängern sich automatisch zum angegebenen Preis, bis du sie mindestens 24 Stunden vor Ende des Abrechnungszeitraums in den App-Store-Einstellungen kündigst. Mit dem Kauf stimmst du unseren Nutzungsbedingungen und der Datenschutzerklärung zu."
+        ))
+        .font(.caption2)
+        .foregroundStyle(.tertiary)
+        .multilineTextAlignment(.center)
+        .padding(.top, 4)
     }
 
     private func productRow(for product: Product) -> some View {
@@ -190,7 +220,7 @@ struct PaywallSheet: View {
             }
             .padding(16)
             .background(
-                Color(uiColor: .secondarySystemGroupedBackground),
+                AppDesign.Palette.cardBackground,
                 in: RoundedRectangle(cornerRadius: 14, style: .continuous)
             )
             .overlay {

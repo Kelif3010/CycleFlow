@@ -25,6 +25,9 @@ final class CalendarViewModel {
 
     private let calculator = CycleCalculator()
     var monthAnchor: Date = Date()
+    /// Cache to avoid recomputing all 42 calendar cells on every SwiftData change notification.
+    private var cachedDaysHash: Int?
+    private var cachedDays: [CalendarDay] = []
 
     var monthTitle: String {
         monthAnchor.formatted(.dateTime.month(.wide).year())
@@ -50,7 +53,18 @@ final class CalendarViewModel {
     }
 
     func days(for settings: CycleSettings, records: [CycleRecord], entries: [CycleEntry], workouts: [WorkoutEntry] = []) -> [CalendarDay] {
-        PredictionDebug.measure(
+        var hasher = Hasher()
+        hasher.combine(monthAnchor)
+        hasher.combine(settings.dataIntegritySignature)
+        hasher.combine(records.count)
+        for r in records { hasher.combine(r.predictionStateSignature) }
+        hasher.combine(entries.count)
+        hasher.combine(workouts.count)
+        let inputHash = hasher.finalize()
+        if inputHash == cachedDaysHash { return cachedDays }
+        cachedDaysHash = inputHash
+
+        let result: [CalendarDay] = PredictionDebug.measure(
             "CalendarViewModel.days",
             metadata: [
                 "records": "\(records.count)",
@@ -129,5 +143,7 @@ final class CalendarViewModel {
                 )
             }
         }
+        cachedDays = result
+        return result
     }
 }

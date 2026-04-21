@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SwiftUI
+import SwiftData
 
 @MainActor
 @Observable
@@ -197,6 +198,9 @@ final class InsightsViewModel {
     // MARK: - Properties
 
     private let calculator = CycleCalculator()
+    /// Hash of the last inputs passed to update(). Guards against recomputing
+    /// when the View re-appears on tab switch but data hasn't changed.
+    private var lastUpdateInputHash: Int?
 
     // New Coach Properties
     var currentPhaseInsight: CoachInsight?
@@ -280,7 +284,32 @@ final class InsightsViewModel {
     
     // MARK: - Update Logic
 
-    func update(settings: CycleSettings, records: [CycleRecord], entries: [CycleEntry] = [], workouts: [WorkoutEntry], metrics: [BodyMetric] = []) {
+    func update(
+        settings: CycleSettings,
+        records: [CycleRecord],
+        entries: [CycleEntry] = [],
+        workouts: [WorkoutEntry],
+        metrics: [BodyMetric] = [],
+        dailyHealthContexts: [DailyHealthContext] = []
+    ) {
+        var hasher = Hasher()
+        hasher.combine(settings.dataIntegritySignature)
+        hasher.combine(records.count)
+        for r in records { hasher.combine(r.predictionStateSignature) }
+        hasher.combine(workouts.count)
+        hasher.combine(metrics.count)
+        hasher.combine(dailyHealthContexts.count)
+        let inputHash = hasher.finalize()
+        guard inputHash != lastUpdateInputHash else {
+            PredictionDebug.event(
+                "InsightsViewModel.update.skipped",
+                metadata: ["reason": "sameInput"],
+                logger: PredictionLog.performance
+            )
+            return
+        }
+        lastUpdateInputHash = inputHash
+
         PredictionDebug.measure(
             "InsightsViewModel.update",
             metadata: [
@@ -340,7 +369,16 @@ final class InsightsViewModel {
                 workouts: workouts,
                 metrics: metrics,
                 cycleLength: adaptiveLength,
-                periodDuration: periodDuration
+                periodDuration: periodDuration,
+                dailyHealthContexts: dailyHealthContexts,
+                records: records
+            )
+            logPersonalPatternDiagnostics(
+                workouts: workouts,
+                metrics: metrics,
+                dailyHealthContexts: dailyHealthContexts,
+                personalInsights: personalInsights,
+                cycleLength: adaptiveLength
             )
             self.weightContextSummary = bodyMetricAnalyzer.summary(from: metrics)
             self.workoutByPhase = calculateWorkoutByPhase(workouts: workouts)
@@ -562,31 +600,170 @@ final class InsightsViewModel {
         workouts: [WorkoutEntry],
         metrics: [BodyMetric],
         cycleLength: Int,
-        periodDuration: Int
+        periodDuration: Int,
+        dailyHealthContexts: [DailyHealthContext],
+        records: [CycleRecord]
     ) -> [PersonalInsight] {
         var insights: [PersonalInsight] = []
-        
+
         // Signal 1: RPE Divergence in Luteal Phase
         if let rpeInsight = calculateRPEInsight(workouts: workouts) {
             insights.append(rpeInsight)
         }
-        
+
         // Signal 2: PR Density in Power Window
         if let prInsight = calculatePRInsight(workouts: workouts, cycleLength: cycleLength) {
             insights.append(prInsight)
         }
-        
+
         // Signal 3: Feel Consistency
         if let feelInsight = calculateFeelInsight(workouts: workouts) {
             insights.append(feelInsight)
         }
-        
+
         // Signal 4: Weight Retention Logic
         if let weightInsight = calculateWeightInsight(metrics: metrics) {
             insights.append(weightInsight)
         }
-        
-        return insights.sorted { $0.importance == .high && $1.importance != .high }
+
+        if let sleepInsight = calculateSleepTrainingInsight(workouts: workouts, dailyHealthContexts: dailyHealthContexts) {
+            insights.append(sleepInsight)
+        }
+
+        if let loadInsight = calculateDailyLoadInsight(workouts: workouts, dailyHealthContexts: dailyHealthContexts) {
+            insights.append(loadInsight)
+        }
+
+        if let recoveryInsight = calculateRecoveryPhaseInsight(dailyHealthContexts: dailyHealthContexts) {
+            insights.append(recoveryInsight)
+        }
+
+        if let recoveryWeightInsight = calculateWeightRecoveryInsight(metrics: metrics, dailyHealthContexts: dailyHealthContexts) {
+            insights.append(recoveryWeightInsight)
+        }
+
+        // Signal 9: Cycle Length Irregularity
+        if let irregularityInsight = calculateCycleIrregularityInsight(records: records) {
+            insights.append(irregularityInsight)
+        }
+
+        return insights
+            .uniquedByTitle()
+            .sorted { lhs, rhs in
+                if importanceRank(lhs.importance) == importanceRank(rhs.importance) {
+                    return lhs.title < rhs.title
+                }
+                return importanceRank(lhs.importance) < importanceRank(rhs.importance)
+            }
+    }
+
+    private func logPersonalPatternDiagnostics(
+        workouts: [WorkoutEntry],
+        metrics: [BodyMetric],
+        dailyHealthContexts: [DailyHealthContext],
+        personalInsights: [PersonalInsight],
+        cycleLength: Int
+    ) {
+        let appleHealthWorkouts = workouts.filter { $0.healthKitUUID != nil }
+        let workoutsWithEffort = workouts.filter { $0.rpe != nil }
+        let appleHealthWorkoutsWithEffort = appleHealthWorkouts.filter { $0.rpe != nil }
+        let lutealWorkoutsWithEffort = workouts.filter { $0.phase == .luteal && $0.rpe != nil }
+        let otherWorkoutsWithEffort = workouts.filter { $0.phase != .luteal && $0.rpe != nil }
+        let strongFollicularWorkouts = workouts.filter { $0.phase == .follicular && $0.feelRaw == WorkoutFeel.strong.rawValue }
+        let bestleistungTrainings = workouts.filter(\.isPR)
+        let bestleistungenImPowerFenster = bestleistungTrainings.filter {
+            calculator.isPowerWindow(cycleDay: $0.cycleDay, cycleLength: cycleLength)
+        }
+        let lutealBloatedMetrics = metrics.filter { $0.phase == .luteal && $0.isBloated }
+        let contextsByDay = dailyHealthContextsByDay(dailyHealthContexts)
+        let lowRecoveryWorkouts = workouts.filter { workout in
+            guard let context = contextsByDay[Calendar.current.startOfDay(for: workout.date)], workout.rpe != nil else {
+                return false
+            }
+            let shortSleep = (context.sleepDurationHours ?? 0) > 0 && (context.sleepDurationHours ?? 0) < 6.5
+            let irregularSleep = (context.sleepConsistencyScore ?? 100) < 70
+            return shortSleep || irregularSleep
+        }
+        let steadyRecoveryWorkouts = workouts.filter { workout in
+            guard let context = contextsByDay[Calendar.current.startOfDay(for: workout.date)], workout.rpe != nil else {
+                return false
+            }
+            let enoughSleep = (context.sleepDurationHours ?? 0) >= 7
+            let steadySleep = (context.sleepConsistencyScore ?? 0) >= 75
+            return enoughSleep && steadySleep
+        }
+
+        let calendar = Calendar.current
+        let stepBaseline = median(of: dailyHealthContexts.compactMap(\.stepCount))
+        let energyBaseline = median(of: dailyHealthContexts.compactMap(\.activeEnergyKilocalories))
+        let highLoadWorkouts = workouts.filter { workout in
+            guard workout.feelRaw != nil,
+                  let previousDay = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: workout.date)),
+                  let context = contextsByDay[previousDay] else {
+                return false
+            }
+
+            let stepsHigh = stepBaseline.map { baseline in
+                (context.stepCount ?? 0) >= baseline * 1.2
+            } ?? false
+            let energyHigh = energyBaseline.map { baseline in
+                (context.activeEnergyKilocalories ?? 0) >= baseline * 1.15
+            } ?? false
+            return stepsHigh || energyHigh
+        }
+        let normalLoadWorkouts = workouts.filter { workout in
+            guard workout.feelRaw != nil,
+                  let previousDay = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: workout.date)),
+                  let context = contextsByDay[previousDay] else {
+                return false
+            }
+
+            let stepsNormal = stepBaseline.map { baseline in
+                (context.stepCount ?? 0) <= baseline * 1.05
+            } ?? false
+            let energyNormal = energyBaseline.map { baseline in
+                (context.activeEnergyKilocalories ?? 0) <= baseline * 1.05
+            } ?? false
+            return stepsNormal && energyNormal
+        }
+
+        let follicularContexts = dailyHealthContexts.filter { $0.phase == .follicular }
+        let lutealContexts = dailyHealthContexts.filter { $0.phase == .luteal }
+        let bloatedDaysWithContext = metrics.compactMap { metric -> DailyHealthContext? in
+            guard metric.isBloated else { return nil }
+            return contextsByDay[calendar.startOfDay(for: metric.date)]
+        }
+        let calmDaysWithContext = metrics.compactMap { metric -> DailyHealthContext? in
+            guard metric.isBloated == false else { return nil }
+            return contextsByDay[calendar.startOfDay(for: metric.date)]
+        }
+
+        PredictionDebug.event(
+            "insights.personalPatterns.diagnostics",
+            metadata: [
+                "persoenlicheMuster": "\(personalInsights.count)",
+                "trainingsGesamt": "\(workouts.count)",
+                "trainingsMitAnstrengung": "\(workoutsWithEffort.count)",
+                "appleHealthTrainings": "\(appleHealthWorkouts.count)",
+                "appleHealthMitAnstrengung": "\(appleHealthWorkoutsWithEffort.count)",
+                "lutealMitAnstrengung": "\(lutealWorkoutsWithEffort.count)",
+                "andereMitAnstrengung": "\(otherWorkoutsWithEffort.count)",
+                "starkeFollikelTrainings": "\(strongFollicularWorkouts.count)",
+                "bestleistungen": "\(bestleistungTrainings.count)",
+                "bestleistungenImPowerFenster": "\(bestleistungenImPowerFenster.count)",
+                "lutealVoelegefuehl": "\(lutealBloatedMetrics.count)",
+                "schlafSchwacheTrainings": "\(lowRecoveryWorkouts.count)",
+                "schlafStabileTrainings": "\(steadyRecoveryWorkouts.count)",
+                "hoheAlltagslastTrainings": "\(highLoadWorkouts.count)",
+                "normaleAlltagslastTrainings": "\(normalLoadWorkouts.count)",
+                "gesundheitstageFollikel": "\(follicularContexts.count)",
+                "gesundheitstageLuteal": "\(lutealContexts.count)",
+                "voelegefuehlMitGesundheitsdaten": "\(bloatedDaysWithContext.count)",
+                "ruhigeTageMitGesundheitsdaten": "\(calmDaysWithContext.count)",
+            ],
+            logger: PredictionLog.prediction,
+            level: personalInsights.isEmpty ? .notice : .info
+        )
     }
     
     private func calculateRPEInsight(workouts: [WorkoutEntry]) -> PersonalInsight? {
@@ -660,7 +837,334 @@ final class InsightsViewModel {
             phase: .luteal
         )
     }
-    
+
+    private func calculateSleepTrainingInsight(
+        workouts: [WorkoutEntry],
+        dailyHealthContexts: [DailyHealthContext]
+    ) -> PersonalInsight? {
+        let contextsByDay = dailyHealthContextsByDay(dailyHealthContexts)
+
+        let lowRecoveryWorkouts = workouts.filter { workout in
+            guard let context = contextsByDay[Calendar.current.startOfDay(for: workout.date)], workout.rpe != nil else {
+                return false
+            }
+            let shortSleep = (context.sleepDurationHours ?? 0) > 0 && (context.sleepDurationHours ?? 0) < 6.5
+            let irregularSleep = (context.sleepConsistencyScore ?? 100) < 70
+            return shortSleep || irregularSleep
+        }
+
+        let wellRecoveredWorkouts = workouts.filter { workout in
+            guard let context = contextsByDay[Calendar.current.startOfDay(for: workout.date)], workout.rpe != nil else {
+                return false
+            }
+            let enoughSleep = (context.sleepDurationHours ?? 0) >= 7
+            let steadySleep = (context.sleepConsistencyScore ?? 0) >= 75
+            return enoughSleep && steadySleep
+        }
+
+        guard lowRecoveryWorkouts.count >= 3, wellRecoveredWorkouts.count >= 3 else {
+            return nil
+        }
+
+        let lowRecoveryAverage = average(
+            of: lowRecoveryWorkouts.compactMap { workout in
+                workout.rpe.map(Double.init)
+            }
+        )
+        let steadyRecoveryAverage = average(
+            of: wellRecoveredWorkouts.compactMap { workout in
+                workout.rpe.map(Double.init)
+            }
+        )
+        let difference = lowRecoveryAverage - steadyRecoveryAverage
+
+        guard difference >= 0.8 else {
+            return nil
+        }
+
+        return PersonalInsight(
+            title: String(localized: "insight.personal.sleepTraining.title", defaultValue: "Schlaf beeinflusst dein Training"),
+            message: String(
+                format: String(
+                    localized: "insight.personal.sleepTraining.message",
+                    defaultValue: "Nach kurzen oder unregelmäßigen Nächten fühlt sich dein Training im Schnitt um %.1f Punkte anstrengender an als nach erholsamerem Schlaf."
+                ),
+                difference
+            ),
+            icon: "bed.double.fill",
+            color: .indigo,
+            importance: .high,
+            phase: nil
+        )
+    }
+
+    private func calculateDailyLoadInsight(
+        workouts: [WorkoutEntry],
+        dailyHealthContexts: [DailyHealthContext]
+    ) -> PersonalInsight? {
+        let calendar = Calendar.current
+        let contextsByDay = dailyHealthContextsByDay(dailyHealthContexts)
+        let stepBaseline = median(of: dailyHealthContexts.compactMap(\.stepCount))
+        let energyBaseline = median(of: dailyHealthContexts.compactMap(\.activeEnergyKilocalories))
+
+        let highLoadWorkouts = workouts.filter { workout in
+            guard workout.feelRaw != nil,
+                  let previousDay = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: workout.date)),
+                  let context = contextsByDay[previousDay] else {
+                return false
+            }
+
+            let highSteps = stepBaseline.map { baseline in
+                baseline >= 4000 && (context.stepCount ?? 0) >= baseline * 1.3
+            } ?? false
+            let highEnergy = energyBaseline.map { baseline in
+                baseline >= 150 && (context.activeEnergyKilocalories ?? 0) >= baseline * 1.25
+            } ?? false
+            return highSteps || highEnergy
+        }
+
+        let normalLoadWorkouts = workouts.filter { workout in
+            guard workout.feelRaw != nil,
+                  let previousDay = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: workout.date)),
+                  let context = contextsByDay[previousDay] else {
+                return false
+            }
+
+            let stepsNormal = stepBaseline.map { baseline in
+                (context.stepCount ?? 0) <= baseline * 1.05
+            } ?? false
+            let energyNormal = energyBaseline.map { baseline in
+                (context.activeEnergyKilocalories ?? 0) <= baseline * 1.05
+            } ?? false
+            return stepsNormal && energyNormal
+        }
+
+        guard highLoadWorkouts.count >= 3, normalLoadWorkouts.count >= 3 else {
+            return nil
+        }
+
+        let highLoadWeakShare = share(
+            count: highLoadWorkouts.filter { $0.feelRaw == WorkoutFeel.weak.rawValue }.count,
+            total: highLoadWorkouts.count
+        )
+        let normalLoadWeakShare = share(
+            count: normalLoadWorkouts.filter { $0.feelRaw == WorkoutFeel.weak.rawValue }.count,
+            total: normalLoadWorkouts.count
+        )
+
+        guard highLoadWeakShare >= normalLoadWeakShare + 0.2 else {
+            return nil
+        }
+
+        return PersonalInsight(
+            title: String(localized: "insight.personal.dailyLoad.title", defaultValue: "Hohe Alltagslast bremst dich"),
+            message: String(localized: "insight.personal.dailyLoad.message", defaultValue: "Nach Tagen mit besonders viel Bewegung oder Aktivität fühlst du dich im Training häufiger schwächer. Plane dann eher kontrolliert statt maximal."),
+            icon: "figure.walk",
+            color: .orange,
+            importance: .medium,
+            phase: nil
+        )
+    }
+
+    private func calculateRecoveryPhaseInsight(
+        dailyHealthContexts: [DailyHealthContext]
+    ) -> PersonalInsight? {
+        let follicularContexts = dailyHealthContexts.filter { $0.phase == .follicular }
+        let lutealContexts = dailyHealthContexts.filter { $0.phase == .luteal }
+
+        guard follicularContexts.count >= 5, lutealContexts.count >= 5 else {
+            return nil
+        }
+
+        let follicularVariabilityValues = follicularContexts.compactMap(\.heartRateVariability)
+        let lutealVariabilityValues = lutealContexts.compactMap(\.heartRateVariability)
+        let follicularRestingHeartRateValues = follicularContexts.compactMap(\.restingHeartRate)
+        let lutealRestingHeartRateValues = lutealContexts.compactMap(\.restingHeartRate)
+        let follicularTemperatureValues = follicularContexts.compactMap(\.temperatureMeasurementCelsius)
+        let lutealTemperatureValues = lutealContexts.compactMap(\.temperatureMeasurementCelsius)
+
+        let follicularVariability = average(of: follicularVariabilityValues)
+        let lutealVariability = average(of: lutealVariabilityValues)
+        let follicularRestingHeartRate = average(of: follicularRestingHeartRateValues)
+        let lutealRestingHeartRate = average(of: lutealRestingHeartRateValues)
+        let follicularTemperature = average(of: follicularTemperatureValues)
+        let lutealTemperature = average(of: lutealTemperatureValues)
+
+        let temperatureDifference = lutealTemperature - follicularTemperature
+        let restingHeartRateDifference = lutealRestingHeartRate - follicularRestingHeartRate
+        let variabilityDifference = follicularVariability - lutealVariability
+
+        let hasTemperatureSignal = follicularTemperatureValues.count >= 3 && lutealTemperatureValues.count >= 3 && temperatureDifference >= 0.15
+        let hasRestingHeartRateSignal = follicularRestingHeartRateValues.count >= 3 && lutealRestingHeartRateValues.count >= 3 && restingHeartRateDifference >= 2
+        let hasVariabilitySignal = follicularVariabilityValues.count >= 3 && lutealVariabilityValues.count >= 3 && variabilityDifference >= 6
+
+        guard hasTemperatureSignal || hasRestingHeartRateSignal || hasVariabilitySignal else {
+            return nil
+        }
+
+        let message: String
+        if hasTemperatureSignal && hasVariabilitySignal {
+            message = String(localized: "insight.personal.recoveryPhase.message.temperatureAndVariability", defaultValue: "Deine Lutealphase zeigt deutlich höhere Temperatur und etwas weniger Erholungssignale. Das erklärt, warum sich Belastung in dieser Phase oft anders anfühlt.")
+        } else if hasRestingHeartRateSignal {
+            message = String(localized: "insight.personal.recoveryPhase.message.restingHeartRate", defaultValue: "In deiner Lutealphase liegt dein Ruhepuls im Schnitt höher. Plane dort eher mit etwas mehr Erholung zwischen intensiven Einheiten.")
+        } else {
+            message = String(localized: "insight.personal.recoveryPhase.message.general", defaultValue: "Deine Erholungssignale verändern sich über die Phasen. Besonders in der Lutealphase reagiert dein Körper sensibler auf Belastung.")
+        }
+
+        return PersonalInsight(
+            title: String(localized: "insight.personal.recoveryPhase.title", defaultValue: "Erholung verändert sich mit der Phase"),
+            message: message,
+            icon: "waveform.path.ecg",
+            color: CyclePhase.luteal.accentColor,
+            importance: .high,
+            phase: .luteal
+        )
+    }
+
+    private func calculateWeightRecoveryInsight(
+        metrics: [BodyMetric],
+        dailyHealthContexts: [DailyHealthContext]
+    ) -> PersonalInsight? {
+        let contextsByDay = dailyHealthContextsByDay(dailyHealthContexts)
+
+        let bloatedDays = metrics.compactMap { metric -> DailyHealthContext? in
+            guard metric.isBloated else { return nil }
+            return contextsByDay[Calendar.current.startOfDay(for: metric.date)]
+        }
+        let calmDays = metrics.compactMap { metric -> DailyHealthContext? in
+            guard metric.isBloated == false else { return nil }
+            return contextsByDay[Calendar.current.startOfDay(for: metric.date)]
+        }
+
+        guard bloatedDays.count >= 2, calmDays.count >= 3 else {
+            return nil
+        }
+
+        let bloatedSleepValues = bloatedDays.compactMap(\.sleepConsistencyScore)
+        let calmSleepValues = calmDays.compactMap(\.sleepConsistencyScore)
+        let bloatedTemperatureValues = bloatedDays.compactMap(\.temperatureMeasurementCelsius)
+        let calmTemperatureValues = calmDays.compactMap(\.temperatureMeasurementCelsius)
+
+        let bloatedSleepConsistency = average(of: bloatedSleepValues)
+        let calmSleepConsistency = average(of: calmSleepValues)
+        let bloatedTemperature = average(of: bloatedTemperatureValues)
+        let calmTemperature = average(of: calmTemperatureValues)
+
+        let sleepDifference = calmSleepConsistency - bloatedSleepConsistency
+        let temperatureDifference = bloatedTemperature - calmTemperature
+
+        let hasSleepSignal = bloatedSleepValues.count >= 2 && calmSleepValues.count >= 3 && sleepDifference >= 8
+        let hasTemperatureSignal = bloatedTemperatureValues.count >= 2 && calmTemperatureValues.count >= 3 && temperatureDifference >= 0.12
+
+        guard hasSleepSignal || hasTemperatureSignal else {
+            return nil
+        }
+
+        return PersonalInsight(
+            title: String(localized: "insight.personal.weightRecovery.title", defaultValue: "Gewicht braucht Erholungskontext"),
+            message: String(localized: "insight.personal.weightRecovery.message", defaultValue: "An Tagen mit Völlegefühl zeigen sich bei dir oft auch veränderte Erholungssignale. Gewicht allein erklärt also nicht alles – Schlaf und Zyklusphase spielen mit hinein."),
+            icon: "scalemass.fill",
+            color: .teal,
+            importance: .medium,
+            phase: nil
+        )
+    }
+
+    private func calculateCycleIrregularityInsight(records: [CycleRecord]) -> PersonalInsight? {
+        let realRecords = records
+            .filter { !$0.isSeed }
+            .sorted { $0.startDate < $1.startDate }
+
+        guard realRecords.count >= 4 else { return nil }
+
+        // Calculate cycle lengths from consecutive real records
+        var lengths: [Double] = []
+        for i in 1..<realRecords.count {
+            let days = Calendar.current.dateComponents(
+                [.day],
+                from: realRecords[i - 1].startDate,
+                to: realRecords[i].startDate
+            ).day ?? 0
+            if days >= 14 && days <= 60 {
+                lengths.append(Double(days))
+            }
+        }
+
+        guard lengths.count >= 3 else { return nil }
+
+        let mean = lengths.reduce(0, +) / Double(lengths.count)
+        let variance = lengths.map { pow($0 - mean, 2) }.reduce(0, +) / Double(lengths.count)
+        let stdDev = sqrt(variance)
+
+        guard stdDev >= 5.0 else { return nil }
+
+        let minLen = Int(lengths.min() ?? mean)
+        let maxLen = Int(lengths.max() ?? mean)
+
+        return PersonalInsight(
+            title: String(localized: "insight.personal.irregularity.title", defaultValue: "Unregelmäßiger Zyklus"),
+            message: String(
+                format: String(
+                    localized: "insight.personal.irregularity.message",
+                    defaultValue: "Deine Zykluslängen schwanken zwischen %d und %d Tagen (Streuung ±%.0f Tage). Das macht Vorhersagen weniger präzise — bei dir zählt der aktuelle Zyklustag mehr als der Durchschnittswert."
+                ),
+                minLen,
+                maxLen,
+                stdDev
+            ),
+            icon: "waveform.path.ecg",
+            color: .orange,
+            importance: .high,
+            phase: nil
+        )
+    }
+
+    private func dailyHealthContextsByDay(_ contexts: [DailyHealthContext]) -> [Date: DailyHealthContext] {
+        Dictionary(
+            uniqueKeysWithValues: contexts.map { (Calendar.current.startOfDay(for: $0.date), $0) }
+        )
+    }
+
+    private func average(of values: [Double]) -> Double {
+        guard values.isEmpty == false else {
+            return 0
+        }
+        return values.reduce(0, +) / Double(values.count)
+    }
+
+    private func median(of values: [Double]) -> Double? {
+        guard values.isEmpty == false else {
+            return nil
+        }
+
+        let sortedValues = values.sorted()
+        let middleIndex = sortedValues.count / 2
+
+        if sortedValues.count.isMultiple(of: 2) {
+            return (sortedValues[middleIndex - 1] + sortedValues[middleIndex]) / 2
+        }
+
+        return sortedValues[middleIndex]
+    }
+
+    private func share(count: Int, total: Int) -> Double {
+        guard total > 0 else {
+            return 0
+        }
+        return Double(count) / Double(total)
+    }
+
+    private func importanceRank(_ importance: PersonalInsight.Importance) -> Int {
+        switch importance {
+        case .high:
+            return 0
+        case .medium:
+            return 1
+        case .low:
+            return 2
+        }
+    }
+
     // MARK: - Factory Methods
     
     private func makeCycleBlueprint(currentPhase: CyclePhase) -> [PhaseStructure] {
@@ -1051,5 +1555,12 @@ final class InsightsViewModel {
 
     private func relativeLabel(daysUntil: Int) -> String {
         "in \(daysUntil) Tagen"
+    }
+}
+
+private extension Array where Element == InsightsViewModel.PersonalInsight {
+    func uniquedByTitle() -> [Element] {
+        var seenTitles = Set<String>()
+        return filter { seenTitles.insert($0.title).inserted }
     }
 }

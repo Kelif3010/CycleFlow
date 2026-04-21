@@ -4,7 +4,26 @@
     "" : {
 
     },
+    "  ·  %@ %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "  ·  %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "–" : {
+
+    },
     "·" : {
+
+    },
+    "· %lld Min" : {
+
+    },
+    "· RPE %lld" : {
 
     },
     "/ 10" : {
@@ -33,6 +52,16 @@
         }
       }
     },
+    "%@ · Tag %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Tag %2$lld"
+          }
+        }
+      }
+    },
     "%@ • %@" : {
       "localizations" : {
         "de" : {
@@ -53,8 +82,38 @@
         }
       }
     },
+    "%@, %lld Minuten" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld Minuten"
+          }
+        }
+      }
+    },
+    "%@, %lld Minuten, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$lld Minuten, %3$@"
+          }
+        }
+      }
+    },
     "%lld" : {
 
+    },
+    "%lld / %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
     },
     "%lld %@" : {
       "localizations" : {
@@ -66,13 +125,25 @@
         }
       }
     },
+    "%lld %%" : {
+
+    },
     "%lld kcal" : {
 
     },
     "%lld min" : {
 
     },
+    "%lld Min" : {
+
+    },
+    "%lld ms" : {
+
+    },
     "%lld Tage" : {
+
+    },
+    "%lld von 5" : {
 
     },
     "%lld/%lld" : {
@@ -85,10 +156,29 @@
         }
       }
     },
+    "%lld/5" : {
+
+    },
     "%lld%%" : {
 
     },
+    "%lldh %lldm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lldh %2$lldm"
+          }
+        }
+      }
+    },
     "• %@" : {
+
+    },
+    "100 %" : {
+
+    },
+    "ALLE ZYKLEN" : {
 
     },
     "app.intent.error.settingsUnavailable" : {
@@ -170,6 +260,12 @@
           }
         }
       }
+    },
+    "Baseline" : {
+
+    },
+    "Basiert auf %lld Tagen mit Apple Health Daten." : {
+
     },
     "body.weight.context.follicular" : {
       "localizations" : {
@@ -856,6 +952,17 @@
         }
       }
     },
+    "calendar.nextMonth" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nächster Monat"
+          }
+        }
+      }
+    },
     "calendar.openDay" : {
       "localizations" : {
         "de" : {
@@ -868,6 +975,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opens day details"
+          }
+        }
+      }
+    },
+    "calendar.prevMonth" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Vorheriger Monat"
           }
         }
       }
@@ -927,68 +1045,101 @@
         }
       }
     },
-    "checkin.done" : {
+    "checkin.confirm.done" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Fertig"
+            "value" : "Bestätigt"
           }
         }
       }
     },
-    "checkin.energy.label" : {
+    "checkin.energy.inline" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "ENERGIE"
+            "value" : "Energie"
           }
         }
       }
     },
-    "checkin.motivation.high" : {
+    "checkin.energy.verdict.good" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Hoch"
+            "value" : "Gute Energie"
           }
         }
       }
     },
-    "checkin.motivation.label" : {
+    "checkin.energy.verdict.great" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "MOTIVATION"
+            "value" : "Voller Energie"
           }
         }
       }
     },
-    "checkin.motivation.low" : {
+    "checkin.energy.verdict.low" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Niedrig"
+            "value" : "Niedrige Energie"
           }
         }
       }
     },
-    "checkin.motivation.medium" : {
+    "checkin.energy.verdict.medium" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Mittel"
+            "value" : "Mittlere Energie"
+          }
+        }
+      }
+    },
+    "checkin.energy.verdict.tired" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Etwas müde"
+          }
+        }
+      }
+    },
+    "checkin.hero.subtitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nimm dir einen Moment fuer deinen taeglichen Check-in."
+          }
+        }
+      }
+    },
+    "checkin.mood.inline" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stimmung"
           }
         }
       }
@@ -999,7 +1150,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "NOTIZ (OPTIONAL)"
+            "value" : "Notiz"
           }
         }
       }
@@ -1010,29 +1161,128 @@
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Kurze Notiz zu heute…"
+            "value" : "Kurze Notiz zu heute..."
           }
         }
       }
     },
-    "checkin.pain.label" : {
+    "checkin.pain.inline" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "BESCHWERDEN"
+            "value" : "Schmerzintensitaet"
           }
         }
       }
     },
-    "checkin.pain.toggle" : {
+    "checkin.pain.none" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Schmerzen oder Beschwerden heute"
+            "value" : "Keine"
+          }
+        }
+      }
+    },
+    "checkin.pain.strong" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stark"
+          }
+        }
+      }
+    },
+    "checkin.readiness.inline" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trainingsbereitschaft"
+          }
+        }
+      }
+    },
+    "checkin.save" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Speichern"
+          }
+        }
+      }
+    },
+    "checkin.scale.high" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hoch"
+          }
+        }
+      }
+    },
+    "checkin.scale.low" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Niedrig"
+          }
+        }
+      }
+    },
+    "checkin.scale.medium" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mittel"
+          }
+        }
+      }
+    },
+    "checkin.section.mental" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mental"
+          }
+        }
+      }
+    },
+    "checkin.section.physical" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Koerperlich"
+          }
+        }
+      }
+    },
+    "checkin.section.training" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Training"
           }
         }
       }
@@ -1048,6 +1298,149 @@
         }
       }
     },
+    "checkin.sleep.confirm.adjust" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Anpassen"
+          }
+        }
+      }
+    },
+    "checkin.sleep.confirm.question" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Empfindest du das auch so?"
+          }
+        }
+      }
+    },
+    "checkin.sleep.confirm.yes" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ja, passt"
+          }
+        }
+      }
+    },
+    "checkin.sleep.inline" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Schlafqualität"
+          }
+        }
+      }
+    },
+    "checkin.sleep.verdict.good" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gut geschlafen"
+          }
+        }
+      }
+    },
+    "checkin.sleep.verdict.great" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Super Nacht"
+          }
+        }
+      }
+    },
+    "checkin.sleep.verdict.low" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Etwas wenig"
+          }
+        }
+      }
+    },
+    "checkin.sleep.verdict.ok" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ok"
+          }
+        }
+      }
+    },
+    "checkin.sleep.verdict.poor" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wenig Schlaf"
+          }
+        }
+      }
+    },
+    "checkin.stress.high" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hoch"
+          }
+        }
+      }
+    },
+    "checkin.stress.inline" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stress-Level"
+          }
+        }
+      }
+    },
+    "checkin.stress.low" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Niedrig"
+          }
+        }
+      }
+    },
+    "checkin.symptoms.inline" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Symptome heute"
+          }
+        }
+      }
+    },
     "checkin.title" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1055,6 +1448,17 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Wie geht es dir heute?"
+          }
+        }
+      }
+    },
+    "common.cancel" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Abbrechen"
           }
         }
       }
@@ -1070,6 +1474,28 @@
         }
       }
     },
+    "common.close.hint" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sheet schließen"
+          }
+        }
+      }
+    },
+    "common.decrease" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Verringern"
+          }
+        }
+      }
+    },
     "common.done" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1081,6 +1507,39 @@
         }
       }
     },
+    "common.increase" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Erhöhen"
+          }
+        }
+      }
+    },
+    "common.last30days" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Letzte 30 Tage"
+          }
+        }
+      }
+    },
+    "common.last60days" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Letzte 60 Tage"
+          }
+        }
+      }
+    },
     "common.ok" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1088,6 +1547,61 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "common.period.log" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Periode loggen"
+          }
+        }
+      }
+    },
+    "compare.higher" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "höher"
+          }
+        }
+      }
+    },
+    "compare.longer" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "länger"
+          }
+        }
+      }
+    },
+    "compare.lower" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "niedriger"
+          }
+        }
+      }
+    },
+    "compare.shorter" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "kürzer"
           }
         }
       }
@@ -1140,13 +1654,535 @@
         }
       }
     },
+    "cycle.avg.format" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ø %d"
+          }
+        }
+      }
+    },
+    "cycle.avg.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "AVG %d"
+          }
+        }
+      }
+    },
+    "cycle.chart.lastNCycles" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Letzte %d Zyklen"
+          }
+        }
+      }
+    },
+    "cycle.chart.subtitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zyklusdauer in Tagen"
+          }
+        }
+      }
+    },
+    "cycle.empty.description" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Logge deine Perioden um deinen Zykluslängen-Verlauf zu sehen."
+          }
+        }
+      }
+    },
+    "cycle.empty.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch keine Zyklen"
+          }
+        }
+      }
+    },
+    "cycle.footer.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Eine konstante Zykluslänge ist oft ein Zeichen für regelmäßige Eisprünge. Schwankungen von bis zu 7 Tagen gelten medizinisch noch als normal."
+          }
+        }
+      }
+    },
+    "cycle.footer.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wusstest du?"
+          }
+        }
+      }
+    },
+    "cycle.insight.constant" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Zyklus war in den letzten %1$d Perioden konstant bei %2$d Tagen."
+          }
+        }
+      }
+    },
+    "cycle.insight.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Trend-Insight"
+          }
+        }
+      }
+    },
+    "cycle.insight.range" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Zyklus lag in den letzten %1$d Perioden zwischen %2$d und %3$d Tagen (Ø %4$d)."
+          }
+        }
+      }
+    },
+    "cycle.metric.notEnoughData" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zu wenig Daten"
+          }
+        }
+      }
+    },
+    "cycle.metric.regularity" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Regelmäßigkeit"
+          }
+        }
+      }
+    },
+    "cycle.metric.variation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Variation"
+          }
+        }
+      }
+    },
+    "cycle.metric.yearComparison" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Vergleich Vorjahr"
+          }
+        }
+      }
+    },
+    "cycle.regularity.noData" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch wenig Daten"
+          }
+        }
+      }
+    },
+    "cycle.regularity.slightlyVariable" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Leicht variabel"
+          }
+        }
+      }
+    },
+    "cycle.regularity.variable" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Variabel"
+          }
+        }
+      }
+    },
+    "cycle.regularity.veryRegular" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sehr regelmäßig"
+          }
+        }
+      }
+    },
+    "cycle.table.count" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%d Zyklen"
+          }
+        }
+      }
+    },
+    "cycle.table.header.duration" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dauer"
+          }
+        }
+      }
+    },
+    "cycle.table.header.period" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zeitraum"
+          }
+        }
+      }
+    },
+    "cycle.table.header.status" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Status"
+          }
+        }
+      }
+    },
+    "cycle.table.ongoing" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Laufend"
+          }
+        }
+      }
+    },
+    "cycle.table.showAll" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Komplette Historie anzeigen"
+          }
+        }
+      }
+    },
+    "cycle.table.showLess" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Weniger anzeigen"
+          }
+        }
+      }
+    },
+    "cycle.table.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Alle Zyklen"
+          }
+        }
+      }
+    },
+    "cycle.table.until" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "bis %@"
+          }
+        }
+      }
+    },
+    "cycle.trend.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zykluslängen-Trend"
+          }
+        }
+      }
+    },
+    "cycle.variation.format" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "+/- %.0f Tage"
+          }
+        }
+      }
+    },
+    "cycle.yearDelta.longer" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Länger als letztes Jahr"
+          }
+        }
+      }
+    },
+    "cycle.yearDelta.same" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gleich wie letztes Jahr"
+          }
+        }
+      }
+    },
+    "cycle.yearDelta.shorter" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kürzer als letztes Jahr"
+          }
+        }
+      }
+    },
+    "date.daysAgo" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Vor %d Tagen"
+          }
+        }
+      }
+    },
+    "date.today" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heute"
+          }
+        }
+      }
+    },
+    "date.yesterday" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gestern"
+          }
+        }
+      }
+    },
     "Datum" : {
 
     },
     "Day" : {
 
     },
+    "day.summary.checkin" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check-in"
+          }
+        }
+      }
+    },
+    "day.summary.energy" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Energie"
+          }
+        }
+      }
+    },
+    "day.summary.health" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Energie & Schlaf"
+          }
+        }
+      }
+    },
+    "day.summary.noData.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Für diesen Tag wurden keine Symptome, kein Training und keine Health-Daten gespeichert."
+          }
+        }
+      }
+    },
+    "day.summary.noData.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kein Log für diesen Tag"
+          }
+        }
+      }
+    },
+    "day.summary.period" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Periode"
+          }
+        }
+      }
+    },
+    "day.summary.steps" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Schritte"
+          }
+        }
+      }
+    },
+    "day.summary.symptoms" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Symptome & Stimmung"
+          }
+        }
+      }
+    },
+    "day.summary.training" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Training"
+          }
+        }
+      }
+    },
+    "DEIN ERHOLUNGS-RHYTHMUS" : {
+
+    },
+    "Deine persönlichen Rekorde (PRs) am häufigsten während der %@." : {
+
+    },
+    "DETAILS" : {
+
+    },
+    "Doppeltippen um Details anzuzeigen" : {
+
+    },
+    "Doppeltippen um Monats-Picker zu öffnen" : {
+
+    },
+    "Dr. Lena Meier" : {
+
+    },
+    "Durchschnitt (Letzte %lld)" : {
+
+    },
+    "Durchschnitt deiner letzten Zyklen" : {
+
+    },
     "End" : {
+
+    },
+    "Energie" : {
 
     },
     "Energy" : {
@@ -1206,6 +2242,9 @@
           }
         }
       }
+    },
+    "Fertig" : {
+
     },
     "Flow" : {
 
@@ -1357,6 +2396,116 @@
         }
       }
     },
+    "heatmap.footer" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Farbintensität basiert auf dem RPE-Wert deiner Trainings. Nur geloggte Einheiten werden angezeigt."
+          }
+        }
+      }
+    },
+    "heatmap.legend.hard" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Intensiv (7+)"
+          }
+        }
+      }
+    },
+    "heatmap.legend.light" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Leicht (1–3)"
+          }
+        }
+      }
+    },
+    "heatmap.legend.none" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kein Training"
+          }
+        }
+      }
+    },
+    "heatmap.noWorkout" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kein Training"
+          }
+        }
+      }
+    },
+    "heatmap.noWorkoutWeek" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keine Einheit diese Woche"
+          }
+        }
+      }
+    },
+    "heatmap.stats.time" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zeit"
+          }
+        }
+      }
+    },
+    "heatmap.stats.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gesamt"
+          }
+        }
+      }
+    },
+    "heatmap.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trainingsaktivität"
+          }
+        }
+      }
+    },
+    "heatmap.weekSummary" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$d Training%2$@ · %3$@"
+          }
+        }
+      }
+    },
     "hero.summary.follicular" : {
       "localizations" : {
         "de" : {
@@ -1421,11 +2570,163 @@
         }
       }
     },
+    "Herzratenvariabilität im Phasen-Verlauf" : {
+
+    },
     "Heutigen Fokus abrufen" : {
 
     },
     "Heutiger Fokus" : {
 
+    },
+    "HRV" : {
+
+    },
+    "HRV & Zyklus" : {
+
+    },
+    "hrv.byPhase.insight" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deine HRV ist in der %@ am höchsten — typisch für steigendes Östrogen."
+          }
+        }
+      }
+    },
+    "hrv.byPhase.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "HRV nach Phase"
+          }
+        }
+      }
+    },
+    "hrv.chart.baseline" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Basis"
+          }
+        }
+      }
+    },
+    "hrv.chart.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Verlauf"
+          }
+        }
+      }
+    },
+    "hrv.deviation.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ ms vs. Baseline"
+          }
+        }
+      }
+    },
+    "hrv.empty.description" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Verbinde Apple Health und aktiviere die HRV-Erfassung, damit deine Daten hier erscheinen."
+          }
+        }
+      }
+    },
+    "hrv.empty.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch keine HRV-Daten"
+          }
+        }
+      }
+    },
+    "hrv.hero.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "HRV & Zyklus"
+          }
+        }
+      }
+    },
+    "hrv.hero.lastMeasurement" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Letzter Messwert"
+          }
+        }
+      }
+    },
+    "hrv.info.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "HRV (Herzratenvariabilität) misst die Variation zwischen deinen Herzschlägen — ein Zeichen für Erholungsfähigkeit. Höhere HRV bedeutet meist bessere Regeneration. Östrogen in der Follikelphase unterstützt das Nervensystem, was sich oft in einer höheren HRV zeigt. In der Lutealphase kann Progesteron die HRV leicht senken — das ist physiologisch normal."
+          }
+        }
+      }
+    },
+    "hrv.info.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Was sagt deine HRV?"
+          }
+        }
+      }
+    },
+    "hrv.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "HRV & Zyklus"
+          }
+        }
+      }
+    },
+    "hrv.unit.avg" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "ms Ø"
+          }
+        }
+      }
     },
     "insight.blueprint.title" : {
       "extractionState" : "extracted_with_value",
@@ -1636,6 +2937,17 @@
         }
       }
     },
+    "insight.hrv_diff" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deine HRV ist in dieser Phase durchschnittlich %1$d ms %2$@ als in der %3$@."
+          }
+        }
+      }
+    },
     "insight.performance.title" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1643,6 +2955,28 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Performance Level"
+          }
+        }
+      }
+    },
+    "insight.personal.dailyLoad.message" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nach Tagen mit besonders viel Bewegung oder Aktivität fühlst du dich im Training häufiger schwächer. Plane dann eher kontrolliert statt maximal."
+          }
+        }
+      }
+    },
+    "insight.personal.dailyLoad.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hohe Alltagslast bremst dich"
           }
         }
       }
@@ -1669,6 +3003,28 @@
         }
       }
     },
+    "insight.personal.irregularity.message" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deine Zykluslängen schwanken zwischen %1$d und %2$d Tagen (Streuung ±%3$.0f Tage). Das macht Vorhersagen weniger präzise — bei dir zählt der aktuelle Zyklustag mehr als der Durchschnittswert."
+          }
+        }
+      }
+    },
+    "insight.personal.irregularity.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unregelmäßiger Zyklus"
+          }
+        }
+      }
+    },
     "insight.personal.pr.message" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -1687,6 +3043,50 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Power-Fenster Match"
+          }
+        }
+      }
+    },
+    "insight.personal.recoveryPhase.message.general" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deine Erholungssignale verändern sich über die Phasen. Besonders in der Lutealphase reagiert dein Körper sensibler auf Belastung."
+          }
+        }
+      }
+    },
+    "insight.personal.recoveryPhase.message.restingHeartRate" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In deiner Lutealphase liegt dein Ruhepuls im Schnitt höher. Plane dort eher mit etwas mehr Erholung zwischen intensiven Einheiten."
+          }
+        }
+      }
+    },
+    "insight.personal.recoveryPhase.message.temperatureAndVariability" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deine Lutealphase zeigt deutlich höhere Temperatur und etwas weniger Erholungssignale. Das erklärt, warum sich Belastung in dieser Phase oft anders anfühlt."
+          }
+        }
+      }
+    },
+    "insight.personal.recoveryPhase.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Erholung verändert sich mit der Phase"
           }
         }
       }
@@ -1724,6 +3124,28 @@
         }
       }
     },
+    "insight.personal.sleepTraining.message" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nach kurzen oder unregelmäßigen Nächten fühlt sich dein Training im Schnitt um %.1f Punkte anstrengender an als nach erholsamerem Schlaf."
+          }
+        }
+      }
+    },
+    "insight.personal.sleepTraining.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Schlaf beeinflusst dein Training"
+          }
+        }
+      }
+    },
     "insight.personal.weight.message" : {
       "localizations" : {
         "de" : {
@@ -1752,6 +3174,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cycle Validation"
+          }
+        }
+      }
+    },
+    "insight.personal.weightRecovery.message" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "An Tagen mit Völlegefühl zeigen sich bei dir oft auch veränderte Erholungssignale. Gewicht allein erklärt also nicht alles – Schlaf und Zyklusphase spielen mit hinein."
+          }
+        }
+      }
+    },
+    "insight.personal.weightRecovery.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gewicht braucht Erholungskontext"
           }
         }
       }
@@ -1851,6 +3295,28 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Coach Tipp"
+          }
+        }
+      }
+    },
+    "insight.rhr_diff" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Ruhepuls liegt hier %1$d Schläge %2$@ als in der %3$@."
+          }
+        }
+      }
+    },
+    "insight.sleep_diff" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Du schläfst in dieser Phase durchschnittlich %1$d Minuten %2$@ als in der %3$@."
           }
         }
       }
@@ -2080,6 +3546,28 @@
         }
       }
     },
+    "insights.feedback.hint.subtitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gib nach dem Training Feedback (zu intensiv / genau richtig / zu leicht), um deine persönliche Trefferquote zu sehen."
+          }
+        }
+      }
+    },
+    "insights.feedback.hint.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trefferquote noch nicht verfügbar"
+          }
+        }
+      }
+    },
     "insights.feedback.subtitle" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -2181,6 +3669,28 @@
         }
       }
     },
+    "insights.heatmap.details" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Details"
+          }
+        }
+      }
+    },
+    "insights.heatmap.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trainingsaktivität"
+          }
+        }
+      }
+    },
     "insights.meso.current" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -2199,6 +3709,17 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Trainingsplan nach Zyklus"
+          }
+        }
+      }
+    },
+    "insights.more_stats" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mehr Statistiken"
           }
         }
       }
@@ -2226,7 +3747,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Logge Trainings direkt in CycleFlow mit Anstrengungsgrad und Körpergefühl — dann erkennt die App deine persönlichen Phasen-Muster."
+            "value" : "Trainings mit Anstrengungswert und Körpergefühl geben der App genug Kontext für persönliche Phasen-Muster. Direkt in CycleFlow geloggte Einheiten sind dafür am vollständigsten."
           }
         },
         "en" : {
@@ -2238,7 +3759,7 @@
       }
     },
     "insights.personal.hkHint" : {
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2376,6 +3897,50 @@
         }
       }
     },
+    "insights.phases.noData" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch keine Daten"
+          }
+        }
+      }
+    },
+    "insights.phases.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Phasen-Details"
+          }
+        }
+      }
+    },
+    "insights.phases.workoutCount" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$d Training%2$@"
+          }
+        }
+      }
+    },
+    "insights.picker.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bereich"
+          }
+        }
+      }
+    },
     "insights.segment.overview" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -2492,6 +4057,28 @@
         }
       }
     },
+    "insights.weighttrend.count" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%d Messungen"
+          }
+        }
+      }
+    },
+    "insights.weighttrend.empty" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch keine Messungen"
+          }
+        }
+      }
+    },
     "insights.weightTrend.empty.hint" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -2510,6 +4097,17 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Noch zu wenig Gewichtsdaten"
+          }
+        }
+      }
+    },
+    "insights.weighttrend.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gewichtstrend"
           }
         }
       }
@@ -2572,10 +4170,35 @@
     "km" : {
 
     },
+    "Kraft & Ausdauer nach Phase" : {
+
+    },
     "lbs" : {
 
     },
     "Leicht" : {
+
+    },
+    "Level %lld" : {
+
+    },
+    "Level %lld – %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Level %1$lld – %2$@"
+          }
+        }
+      }
+    },
+    "Logge Trainings um dein Profil zu sehen." : {
+
+    },
+    "Markiere Workouts als PR um deinen Trend zu sehen." : {
+
+    },
+    "max" : {
 
     },
     "meso.directive.follicular" : {
@@ -2752,6 +4375,16 @@
     "Monat" : {
 
     },
+    "Monat wählen: %@ %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Monat wählen: %1$@ %2$@"
+          }
+        }
+      }
+    },
     "mood.anxious.name" : {
       "localizations" : {
         "de" : {
@@ -2864,7 +4497,646 @@
         }
       }
     },
-    "Neuer Rekord!" : {
+    "ms" : {
+
+    },
+    "ms HRV" : {
+
+    },
+    "muster.chart.day1" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tag 1"
+          }
+        }
+      }
+    },
+    "muster.chart.lastDay" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tag %d"
+          }
+        }
+      }
+    },
+    "muster.chart.peak" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ (Peak)"
+          }
+        }
+      }
+    },
+    "muster.chart.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Auftreten im Zyklus"
+          }
+        }
+      }
+    },
+    "muster.context.acne" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hormonelle Schwankungen — besonders erhöhtes Progesteron — können die Talgproduktion steigern und Ausbrüche begünstigen."
+          }
+        }
+      }
+    },
+    "muster.context.backPain" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rückenschmerzen während der Periode können durch Prostaglandine verursacht werden, die sich auf die umliegenden Muskeln auswirken."
+          }
+        }
+      }
+    },
+    "muster.context.bloating" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wassereinlagerungen können durch Progesteron-Schwankungen ausgelöst werden. Sie sind physiologisch normal und kein Zeichen einer Gewichtszunahme."
+          }
+        }
+      }
+    },
+    "muster.context.breastTenderness" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Brustspannen tritt häufig in der Lutealphase auf, wenn Progesteron und Östrogen erhöht sind. Es klingt meist mit Einsetzen der Periode ab."
+          }
+        }
+      }
+    },
+    "muster.context.cramps" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Krämpfe entstehen durch Prostaglandine, die die Gebärmutter zur Kontraktion anregen. Sie treten meist kurz vor oder zu Beginn der Periode auf."
+          }
+        }
+      }
+    },
+    "muster.context.fatigue" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Müdigkeit ist besonders in der Menstruations- und der späten Lutealphase häufig. Eisenmangel durch die Periode kann ein Faktor sein."
+          }
+        }
+      }
+    },
+    "muster.context.headache" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kopfschmerzen rund um den Eisprung oder vor der Periode können mit dem Abfall der Östrogenwerte zusammenhängen."
+          }
+        }
+      }
+    },
+    "muster.context.nausea" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Übelkeit kann mit starken Östrogen-Schwankungen rund um den Eisprung oder mit Prostaglandinen zu Beginn der Periode zusammenhängen."
+          }
+        }
+      }
+    },
+    "muster.footer.quote" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Körper spricht zu dir. Diese Einblicke basieren ausschließlich auf deinen eigenen Einträgen — kein Algorithmus, keine Hochrechnung."
+          }
+        }
+      }
+    },
+    "muster.hero.cycleCount" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "von %d\nZyklen"
+          }
+        }
+      }
+    },
+    "muster.hero.dataSource" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Analysiert aus %1$d Einträgen über %2$d Zyklen."
+          }
+        }
+      }
+    },
+    "muster.hero.symptomPattern" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@-Muster"
+          }
+        }
+      }
+    },
+    "muster.recommendations.badge" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expert-Rat"
+          }
+        }
+      }
+    },
+    "muster.recommendations.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Empfehlungen"
+          }
+        }
+      }
+    },
+    "muster.stats.cycles" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zyklen"
+          }
+        }
+      }
+    },
+    "muster.stats.dayRange" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tag %1$d–%2$d"
+          }
+        }
+      }
+    },
+    "muster.stats.entries" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Einträge"
+          }
+        }
+      }
+    },
+    "muster.stats.loggedDays" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "geloggte Tage"
+          }
+        }
+      }
+    },
+    "muster.stats.peakWindow" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Peak-Fenster"
+          }
+        }
+      }
+    },
+    "muster.stats.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fakten"
+          }
+        }
+      }
+    },
+    "muster.tip.acne.1.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reinigungsroutine konstant halten — zu häufiges Reinigen reizt die Haut und kann Ausbrüche verstärken."
+          }
+        }
+      }
+    },
+    "muster.tip.acne.1.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Routine konstant halten"
+          }
+        }
+      }
+    },
+    "muster.tip.acne.2.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zuckerarme Ernährung kann hormonelle Ausbrüche in der Lutealphase abmildern."
+          }
+        }
+      }
+    },
+    "muster.tip.acne.2.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zuckerarme Ernährung"
+          }
+        }
+      }
+    },
+    "muster.tip.backPain.1.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sanfte Dehnübungen für den Lendenbereich können Linderung bringen und die Muskulatur lockern."
+          }
+        }
+      }
+    },
+    "muster.tip.backPain.1.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dehnübungen"
+          }
+        }
+      }
+    },
+    "muster.tip.backPain.2.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wärme im unteren Rückenbereich entspannt die Muskulatur und lindert Prostaglandin-bedingte Schmerzen."
+          }
+        }
+      }
+    },
+    "muster.tip.backPain.2.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wärme im Rücken"
+          }
+        }
+      }
+    },
+    "muster.tip.bloating.1.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Salzarme, kaliumreiche Lebensmittel wie Bananen und Spinat können Wassereinlagerungen reduzieren."
+          }
+        }
+      }
+    },
+    "muster.tip.bloating.1.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ernährung anpassen"
+          }
+        }
+      }
+    },
+    "muster.tip.bloating.2.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ausreichend Wasser trinken unterstützt den Abtransport von eingelagertem Wasser im Gewebe."
+          }
+        }
+      }
+    },
+    "muster.tip.bloating.2.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Viel Wasser"
+          }
+        }
+      }
+    },
+    "muster.tip.breastTenderness.1.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gut sitzende, supportive Wäsche — besonders beim Training — reduziert Bewegungsschmerzen spürbar."
+          }
+        }
+      }
+    },
+    "muster.tip.breastTenderness.1.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Supportive Wäsche"
+          }
+        }
+      }
+    },
+    "muster.tip.breastTenderness.2.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Koffein und Alkohol können Brustspannen in der Lutealphase verstärken — Reduktion hilft vielen."
+          }
+        }
+      }
+    },
+    "muster.tip.breastTenderness.2.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Koffein reduzieren"
+          }
+        }
+      }
+    },
+    "muster.tip.cramps.1.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wärmflasche oder warmes Bad entspannt die Gebärmuttermuskulatur und lindert die Krämpfe spürbar."
+          }
+        }
+      }
+    },
+    "muster.tip.cramps.1.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wärme hilft"
+          }
+        }
+      }
+    },
+    "muster.tip.cramps.2.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Leichte Bewegung wie Yoga oder Spazierengehen setzt Endorphine frei, die natürliche Schmerzlinder sind."
+          }
+        }
+      }
+    },
+    "muster.tip.cramps.2.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sanfte Bewegung"
+          }
+        }
+      }
+    },
+    "muster.tip.fatigue.1.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Eisenreiche Mahlzeiten nach der Periode helfen den Verlust durch Menstruationsblutung auszugleichen."
+          }
+        }
+      }
+    },
+    "muster.tip.fatigue.1.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Eisenreich essen"
+          }
+        }
+      }
+    },
+    "muster.tip.fatigue.2.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Training-Intensität in dieser Phase bewusst senken — das ist kein Rückschritt, sondern kluge Regeneration."
+          }
+        }
+      }
+    },
+    "muster.tip.fatigue.2.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Intensität reduzieren"
+          }
+        }
+      }
+    },
+    "muster.tip.headache.1.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pfefferminze und Magnesium können helfen, die Gefäße zu entspannen und Spannungskopfschmerzen zu lindern."
+          }
+        }
+      }
+    },
+    "muster.tip.headache.1.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Magnesium & Kräutertee"
+          }
+        }
+      }
+    },
+    "muster.tip.headache.2.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Koffein-Konsum in dieser Phase gleichmäßig halten oder reduzieren — starke Schwankungen verstärken den Schmerz."
+          }
+        }
+      }
+    },
+    "muster.tip.headache.2.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sanfte Bewegung"
+          }
+        }
+      }
+    },
+    "muster.tip.nausea.1.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kleine, regelmäßige Mahlzeiten statt großer Portionen reduzieren Übelkeit deutlich."
+          }
+        }
+      }
+    },
+    "muster.tip.nausea.1.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kleine Mahlzeiten"
+          }
+        }
+      }
+    },
+    "muster.tip.nausea.2.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ingwertee kann Übelkeit auf natürlichem Weg lindern und ist magenfreundlich."
+          }
+        }
+      }
+    },
+    "muster.tip.nausea.2.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ingwertee"
+          }
+        }
+      }
+    },
+    "muster.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Muster-Analyse"
+          }
+        }
+      }
+    },
+    "Nächster Monat" : {
+
+    },
+    "Noch keine abgeschlossenen Zyklen." : {
+
+    },
+    "Noch keine Daten" : {
 
     },
     "notification.action.feedbackJustRight" : {
@@ -3261,6 +5533,17 @@
         }
       }
     },
+    "nutrition.card.personalized.context.checkin_symptom" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Du hast heute %@ erwähnt — dieser Tipp passt deshalb besonders gut."
+          }
+        }
+      }
+    },
     "nutrition.card.personalized.context.cramps" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3308,6 +5591,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Because you often log headaches across your last 3 cycles, hydration is especially relevant today."
+          }
+        }
+      }
+    },
+    "nutrition.card.personalized.context.heavy_flow" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Weil du in den letzten 3 Zyklen öfter stärkere Blutungen hattest, ist Eisen-Versorgung heute besonders relevant."
           }
         }
       }
@@ -4022,6 +6316,28 @@
         }
       }
     },
+    "onboarding.progress.accessibility.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fortschritt"
+          }
+        }
+      }
+    },
+    "onboarding.progress.accessibility.value" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Schritt %1$@ von %2$@"
+          }
+        }
+      }
+    },
     "onboarding.setup.body" : {
       "localizations" : {
         "de" : {
@@ -4354,6 +6670,9 @@
         }
       }
     },
+    "Östrogen und Progesteron beeinflussen direkt deinen Schlaf-Wach-Rhythmus. In der Lutealphase steigt Progesteron — das kann die Schlaftiefe beeinflussen und die HRV leicht senken. In der Follikelphase, wenn Östrogen dominiert, schläfst du häufig besser und dein Ruhepuls ist niedriger." : {
+
+    },
     "paywall.features.title" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -4383,6 +6702,28 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Verstehe deinen Körper tiefer"
+          }
+        }
+      }
+    },
+    "paywall.pending.message" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Kauf wartet auf die Freigabe durch einen Erziehungsberechtigten. Du erhältst eine Benachrichtigung, sobald er genehmigt wurde."
+          }
+        }
+      }
+    },
+    "paywall.pending.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Freigabe ausstehend"
           }
         }
       }
@@ -4431,6 +6772,17 @@
         }
       }
     },
+    "paywall.subscriptionTerms" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Abonnements verlängern sich automatisch zum angegebenen Preis, bis du sie mindestens 24 Stunden vor Ende des Abrechnungszeitraums in den App-Store-Einstellungen kündigst. Mit dem Kauf stimmst du unseren Nutzungsbedingungen und der Datenschutzerklärung zu."
+          }
+        }
+      }
+    },
     "paywall.terms" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -4449,6 +6801,218 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "CycleFlow Premium"
+          }
+        }
+      }
+    },
+    "Performance-Profil" : {
+
+    },
+    "performance.chart.subtitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kraft vs. Ausdauer"
+          }
+        }
+      }
+    },
+    "performance.chart.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trainings nach Phase"
+          }
+        }
+      }
+    },
+    "performance.empty.description" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Logge deine ersten Workouts um dein Performance-Profil zu sehen."
+          }
+        }
+      }
+    },
+    "performance.empty.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch keine Trainings"
+          }
+        }
+      }
+    },
+    "performance.hero.insight.noData" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Markiere Workouts als PR um dein Performance-Fenster zu entdecken."
+          }
+        }
+      }
+    },
+    "performance.hero.insight.withPR" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In der %@ hast du die meisten persönlichen Rekorde gesetzt."
+          }
+        }
+      }
+    },
+    "performance.hero.insight.withRPE" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Du trainierst in der %1$@ am intensivsten — %2$d Kraft-Einheiten mit Ø RPE %3$@."
+          }
+        }
+      }
+    },
+    "performance.hero.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Performance Profil"
+          }
+        }
+      }
+    },
+    "performance.hero.title.noData" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Performance-Fenster"
+          }
+        }
+      }
+    },
+    "performance.hero.title.phase" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Kraft-Fenster: %@"
+          }
+        }
+      }
+    },
+    "performance.info.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Östrogen in der Follikel- und Ovulationsphase steigert Kraft, Explosivität und Regeneration. Progesteron in der Lutealphase kann die Ausdauerleistung beeinflussen — Krafteinheiten bleiben oft stabil. Dein Körper gibt dir Signale: Höre auf dein RPE."
+          }
+        }
+      }
+    },
+    "performance.info.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Warum variiert deine Leistung?"
+          }
+        }
+      }
+    },
+    "performance.legend.endurance" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ausdauer"
+          }
+        }
+      }
+    },
+    "performance.legend.strength" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kraft"
+          }
+        }
+      }
+    },
+    "performance.pr.count" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%d PRs gesetzt"
+          }
+        }
+      }
+    },
+    "performance.pr.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Power-Fenster"
+          }
+        }
+      }
+    },
+    "performance.rpe.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ø Belastung (RPE) nach Phase"
+          }
+        }
+      }
+    },
+    "performance.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Performance-Profil"
+          }
+        }
+      }
+    },
+    "period.log.privacy" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deine Daten bleiben verschluesselt und werden nur fuer deine persoenlichen Zyklus-Eintraege verwendet."
           }
         }
       }
@@ -4475,11 +7039,77 @@
         }
       }
     },
+    "period.log.tip.cramps" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "CycleFlow Tipp: Viel trinken und Waerme koennen heute bei Kraempfen helfen."
+          }
+        }
+      }
+    },
     "Periode loggen" : {
 
     },
     "Periode mit ${flow} loggen" : {
 
+    },
+    "phase.activities.empty.description" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In dieser Phase wurden noch keine Workouts erfasst."
+          }
+        }
+      }
+    },
+    "phase.activities.empty.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keine Einheiten"
+          }
+        }
+      }
+    },
+    "phase.activities.more" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "+ %d weitere Einheiten"
+          }
+        }
+      }
+    },
+    "phase.activities.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Activities"
+          }
+        }
+      }
+    },
+    "phase.bodySignals.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Körpersignale"
+          }
+        }
+      }
     },
     "phase.desc.follicular" : {
       "extractionState" : "extracted_with_value",
@@ -4653,6 +7283,61 @@
         }
       }
     },
+    "phase.duration.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dauer"
+          }
+        }
+      }
+    },
+    "phase.editorial.follicular" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Aufbau-Phase"
+          }
+        }
+      }
+    },
+    "phase.editorial.luteal" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Balance & Kraft"
+          }
+        }
+      }
+    },
+    "phase.editorial.menstruation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Regeneration"
+          }
+        }
+      }
+    },
+    "phase.editorial.ovulation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Energie-Peak"
+          }
+        }
+      }
+    },
     "phase.energy.label.high" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -4693,6 +7378,105 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Peak"
+          }
+        }
+      }
+    },
+    "phase.expertTip.body.follicular" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Steigendes Östrogen macht diese Phase ideal für intensive Einheiten und neue Kraft-PRs. Dein Körper erholt sich schneller und die Motivation ist natürlich hoch."
+          }
+        }
+      }
+    },
+    "phase.expertTip.body.luteal" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Progesteron steigt an und kann die Ausdauer beeinflussen. Halte die Intensität moderat — Kraft bleibt oft erhalten, Ausdauer variiert. Höre auf deinen Körper."
+          }
+        }
+      }
+    },
+    "phase.expertTip.body.menstruation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In dieser Phase liegt dein Östrogen und Testosteron auf dem Tiefpunkt. Sanfte Bewegung fördert die Durchblutung und kann Krämpfe lindern — ohne den Körper zu überlasten."
+          }
+        }
+      }
+    },
+    "phase.expertTip.body.ovulation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Östrogen und LH erreichen ihren Höhepunkt. Neuromuskuläre Koordination und Maximalkraft sind auf dem Peak — ideal für schwere Lifts und High-Intensity-Training."
+          }
+        }
+      }
+    },
+    "phase.expertTip.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Expertentipp"
+          }
+        }
+      }
+    },
+    "phase.expertTip.title.follicular" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Jetzt Kraft aufbauen"
+          }
+        }
+      }
+    },
+    "phase.expertTip.title.luteal" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Intensität bewusst steuern"
+          }
+        }
+      }
+    },
+    "phase.expertTip.title.menstruation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zeit für Regeneration"
+          }
+        }
+      }
+    },
+    "phase.expertTip.title.ovulation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nutze dein Power-Fenster"
           }
         }
       }
@@ -4805,6 +7589,281 @@
         }
       }
     },
+    "phase.preview.badge" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Vorschau"
+          }
+        }
+      }
+    },
+    "phase.preview.energy" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Energie"
+          }
+        }
+      }
+    },
+    "phase.preview.energy.high" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hoch"
+          }
+        }
+      }
+    },
+    "phase.preview.energy.low" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Niedrig"
+          }
+        }
+      }
+    },
+    "phase.preview.energy.rising" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Steigend"
+          }
+        }
+      }
+    },
+    "phase.preview.energy.variable" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Variabel"
+          }
+        }
+      }
+    },
+    "phase.preview.footer" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Diese Vorschau basiert auf deiner Phasenlänge. Dein Körper entscheidet — nutze dies als Kontext, nicht als Vorgabe."
+          }
+        }
+      }
+    },
+    "phase.preview.mood.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stimmungs-Check"
+          }
+        }
+      }
+    },
+    "phase.preview.navSuffix" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Vorschau"
+          }
+        }
+      }
+    },
+    "phase.preview.recovery" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Erholung"
+          }
+        }
+      }
+    },
+    "phase.preview.recovery.important" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wichtig"
+          }
+        }
+      }
+    },
+    "phase.preview.recovery.light" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Leicht"
+          }
+        }
+      }
+    },
+    "phase.preview.recovery.priority" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Priorität"
+          }
+        }
+      }
+    },
+    "phase.preview.recovery.short" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kurz"
+          }
+        }
+      }
+    },
+    "phase.preview.rhythm.follicular" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Aufbau & Energie"
+          }
+        }
+      }
+    },
+    "phase.preview.rhythm.luteal" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sanfte Kraft"
+          }
+        }
+      }
+    },
+    "phase.preview.rhythm.menstruation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zeit der Ruhe"
+          }
+        }
+      }
+    },
+    "phase.preview.rhythm.ovulation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Power-Peak"
+          }
+        }
+      }
+    },
+    "phase.preview.rhythm.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Rhythmus"
+          }
+        }
+      }
+    },
+    "phase.preview.tendency.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Körper & Energie"
+          }
+        }
+      }
+    },
+    "phase.prs.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "PRs"
+          }
+        }
+      }
+    },
+    "phase.stats.accessibility" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ Einheiten, Dauer %2$@, Ø RPE %3$@"
+          }
+        }
+      }
+    },
+    "phase.stats.avgRPE" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ø RPE"
+          }
+        }
+      }
+    },
+    "phase.stats.duration" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dauer"
+          }
+        }
+      }
+    },
+    "phase.stats.units" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Einheiten"
+          }
+        }
+      }
+    },
     "phase.strength.label.high" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -4848,6 +7907,374 @@
           }
         }
       }
+    },
+    "phase.tagRange.days" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tag 1–%d"
+          }
+        }
+      }
+    },
+    "phase.tagRange.days_range" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tag %1$d–%2$d"
+          }
+        }
+      }
+    },
+    "phase.workouts.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Workouts"
+          }
+        }
+      }
+    },
+    "PR" : {
+
+    },
+    "PR-Trend Analyse" : {
+
+    },
+    "pr.biology.follicular" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In der Follikelphase steigt Östrogen kontinuierlich an. Das verbessert die Stimmung, Energie und Kraftausdauer spürbar. Viele Sportlerinnen erleben in dieser Phase ihre stärksten Trainingseinheiten."
+          }
+        }
+      }
+    },
+    "pr.biology.luteal" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Die frühe Lutealphase kann trotz erhöhtem Progesteron kraftvoll sein. Deine Daten zeigen, dass du auch in dieser Phase PRs erreichst — das spricht für eine starke Grundfitness."
+          }
+        }
+      }
+    },
+    "pr.biology.menstruation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "PRs während der Menstruationsphase zeugen von bemerkenswerter mentaler Stärke. Trotz möglicher Beschwerden bringst du in dieser Phase Bestleistungen — das ist außergewöhnlich."
+          }
+        }
+      }
+    },
+    "pr.biology.ovulation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Während der Ovulationsphase erreichen Östrogen und Testosteron ihren zyklischen Höhepunkt. Diese hormonelle Synergie optimiert die neuromuskuläre Ansteuerung und fördert die Maximalkraft — dein biologisches Fenster für Bestleistungen."
+          }
+        }
+      }
+    },
+    "pr.biology.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Warum das funktioniert"
+          }
+        }
+      }
+    },
+    "pr.byPhase.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "PRs nach Phase"
+          }
+        }
+      }
+    },
+    "pr.hero.count" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%d neue PRs"
+          }
+        }
+      }
+    },
+    "pr.hero.insight" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deine Ovulationsphase zeigt ihre Wirkung. Die meisten PRs fallen in die %@."
+          }
+        }
+      }
+    },
+    "pr.hero.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Power-Zeit"
+          }
+        }
+      }
+    },
+    "pr.hero.subtitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "diesen Zyklus"
+          }
+        }
+      }
+    },
+    "pr.metrics.avgRPE" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ø RPE bei PRs"
+          }
+        }
+      }
+    },
+    "pr.metrics.maxRPE" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Maximales RPE"
+          }
+        }
+      }
+    },
+    "pr.metrics.normalAvg" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Normal Ø"
+          }
+        }
+      }
+    },
+    "pr.metrics.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Belastungs-Metriken"
+          }
+        }
+      }
+    },
+    "pr.ovulation.peak.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ovulation (Peak)"
+          }
+        }
+      }
+    },
+    "pr.rate.high" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hoch"
+          }
+        }
+      }
+    },
+    "pr.rate.low" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gering"
+          }
+        }
+      }
+    },
+    "pr.rate.medium" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mittel"
+          }
+        }
+      }
+    },
+    "pr.recent.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kürzliche Rekorde"
+          }
+        }
+      }
+    },
+    "pr.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "PR-Analyse"
+          }
+        }
+      }
+    },
+    "pr.unit" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "PRs"
+          }
+        }
+      }
+    },
+    "pr.verlauf.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "PR-Verlauf"
+          }
+        }
+      }
+    },
+    "quickAdd.checkin" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check-In tracken"
+          }
+        }
+      }
+    },
+    "quickAdd.period" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Periode tracken"
+          }
+        }
+      }
+    },
+    "quickAdd.subtitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wähle einen Eintrag aus"
+          }
+        }
+      }
+    },
+    "quickAdd.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Was möchtest du tracken?"
+          }
+        }
+      }
+    },
+    "quickAdd.weight" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gewicht tracken"
+          }
+        }
+      }
+    },
+    "quickAdd.workout" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Workout tracken"
+          }
+        }
+      }
+    },
+    "Regeneration" : {
+
+    },
+    "Regeneration nach Phase" : {
+
+    },
+    "Regenerations-Muster" : {
+
+    },
+    "Reps" : {
+
+    },
+    "RPE %lld" : {
+
+    },
+    "Schlaf" : {
+
+    },
+    "Schlaf & HRV pro Phase — basiert auf %lld Tagen" : {
+
     },
     "Sehr stark" : {
 
@@ -5572,6 +8999,22 @@
         }
       }
     },
+    "settings.exportData.title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten exportieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export data"
+          }
+        }
+      }
+    },
     "settings.exportData.warning.body" : {
       "localizations" : {
         "de" : {
@@ -5636,22 +9079,6 @@
         }
       }
     },
-    "settings.exportData.title" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daten exportieren"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Export data"
-          }
-        }
-      }
-    },
     "settings.group.app" : {
       "localizations" : {
         "de" : {
@@ -5712,6 +9139,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Information"
+          }
+        }
+      }
+    },
+    "settings.group.privacy" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Datenschutz & Vertrauen"
           }
         }
       }
@@ -7105,6 +10543,28 @@
         }
       }
     },
+    "settings.transparency.subtitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lokal, HealthKit, Empfehlungen"
+          }
+        }
+      }
+    },
+    "settings.transparency.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Was die App über dich weiß"
+          }
+        }
+      }
+    },
     "settings.version" : {
       "localizations" : {
         "de" : {
@@ -7501,6 +10961,17 @@
         }
       }
     },
+    "sheet.optional" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Optional"
+          }
+        }
+      }
+    },
     "sheet.save" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -7523,17 +10994,6 @@
         }
       }
     },
-    "sheet.save.failed.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Speichern fehlgeschlagen"
-          }
-        }
-      }
-    },
     "Speichert fuer heute einen Periodeneintrag mit Flow-Intensitaet." : {
 
     },
@@ -7544,6 +11004,108 @@
 
     },
     "Start" : {
+
+    },
+    "stimmung.energy.hint" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nur geloggte Check-in Tage werden angezeigt."
+          }
+        }
+      }
+    },
+    "stimmung.energy.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Energie (letzte 28 Tage)"
+          }
+        }
+      }
+    },
+    "stimmung.footer" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Basiert auf deinen %d Morning Check-ins der letzten 28 Tage. Nur was du geloggt hast wird angezeigt."
+          }
+        }
+      }
+    },
+    "stimmung.mood.count" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%d ×"
+          }
+        }
+      }
+    },
+    "stimmung.mood.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stimmungen"
+          }
+        }
+      }
+    },
+    "stimmung.noData.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mach mindestens 3 Morning Check-ins um deinen Stimmungsverlauf zu sehen."
+          }
+        }
+      }
+    },
+    "stimmung.noData.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch zu wenig Check-in Daten"
+          }
+        }
+      }
+    },
+    "stimmung.sleep.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Schlafqualität (letzte 28 Tage)"
+          }
+        }
+      }
+    },
+    "stimmung.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stimmungsverlauf"
+          }
+        }
+      }
+    },
+    "Stimmungsverlauf" : {
 
     },
     "symptom.acne.name" : {
@@ -7594,6 +11156,17 @@
         }
       }
     },
+    "symptom.bloating.short" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bloating"
+          }
+        }
+      }
+    },
     "symptom.breast_tenderness.name" : {
       "localizations" : {
         "de" : {
@@ -7622,6 +11195,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cramps"
+          }
+        }
+      }
+    },
+    "symptom.cramps.short" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Krämpfe"
           }
         }
       }
@@ -7658,6 +11242,17 @@
         }
       }
     },
+    "symptom.headache.short" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kopfschmerz"
+          }
+        }
+      }
+    },
     "symptom.nausea.name" : {
       "localizations" : {
         "de" : {
@@ -7680,6 +11275,23 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "T%1$lld–T%2$lld"
+          }
+        }
+      }
+    },
+    "tab.add" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
           }
         }
       }
@@ -7712,6 +11324,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Insights"
+          }
+        }
+      }
+    },
+    "tab.knowledge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wissen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knowledge"
           }
         }
       }
@@ -7757,6 +11385,12 @@
           }
         }
       }
+    },
+    "Tag %lld auswählen" : {
+
+    },
+    "Tage" : {
+
     },
     "today.confidence" : {
       "localizations" : {
@@ -8020,6 +11654,17 @@
         }
       }
     },
+    "today.decision.explanation.moderate.learnedCaution" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "An ähnlichen Tagen war die Belastung bei dir zuletzt öfter zu hoch. Heute passt deshalb eine kontrollierte Einheit besser."
+          }
+        }
+      }
+    },
     "today.decision.explanation.moderate.luteal" : {
       "localizations" : {
         "de" : {
@@ -8032,6 +11677,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep the intensity solid, but avoid unnecessary peak stress. Technique and planned volume fit better today."
+          }
+        }
+      }
+    },
+    "today.decision.explanation.moderate.recoveryContext" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Schlaf- oder Belastungskontext spricht heute eher für eine kontrollierte Einheit als für ein Maximum."
           }
         }
       }
@@ -8064,6 +11720,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your current phase supports strength and resilience. If you feel stable, todays session can be more demanding."
+          }
+        }
+      }
+    },
+    "today.decision.explanation.recovery.checkin" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein heutiger Check-in zeigt wenig Erholung. Ein leichterer Tag passt deshalb besser als Spitzenbelastung."
+          }
+        }
+      }
+    },
+    "today.decision.explanation.recovery.healthContext" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Schlaf- und Belastungskontext spricht heute eher für Entlastung als für Druck."
+          }
+        }
+      }
+    },
+    "today.decision.explanation.recovery.learnedCaution" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ähnliche Tage waren bei dir zuletzt öfter zu intensiv. Ein leichterer Tag schützt heute eher deine Erholung."
+          }
+        }
+      }
+    },
+    "today.decision.explanation.recovery.learnedPowerWindowCaution" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Verlauf zeigt, dass selbst starke Phasen bei zu wenig Erholung schnell zu viel werden. Heute ist Entlastung sinnvoller."
           }
         }
       }
@@ -8292,6 +11992,17 @@
         }
       }
     },
+    "today.decision.signal.bestPerformancePattern" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bestleistungen häufen sich hier"
+          }
+        }
+      }
+    },
     "today.decision.signal.checkinNegative" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
@@ -8330,13 +12041,68 @@
         }
       }
     },
-    "today.decision.signal.hrvSuppressed" : {
+    "today.decision.signal.heartRateVariabilitySuppressed" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "HRV deutlich unter deinem Schnitt"
+            "value" : "Deine Herzfrequenzvariabilität liegt deutlich unter deinem üblichen Wert"
+          }
+        }
+      }
+    },
+    "today.decision.signal.highDailyLoad" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gestern war deine Alltagsbelastung höher als üblich"
+          }
+        }
+      }
+    },
+    "today.decision.signal.irregularSleep" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Schlafrhythmus war zuletzt unregelmäßig"
+          }
+        }
+      }
+    },
+    "today.decision.signal.learnedCaution" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ähnliche Tage waren bei dir zuletzt öfter zu intensiv"
+          }
+        }
+      }
+    },
+    "today.decision.signal.learnedPowerWindowCaution" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Im Power Window brauchst du bei wenig Erholung eher Zurückhaltung"
+          }
+        }
+      }
+    },
+    "today.decision.signal.learnedPowerWindowSupport" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mit stabiler Erholung funktioniert dein Power Window besonders gut"
           }
         }
       }
@@ -8357,7 +12123,30 @@
         }
       }
     },
+    "today.decision.signal.lowDeepSleep" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wenig Tiefschlaf letzte Nacht — Erholung möglicherweise eingeschränkt"
+          }
+        }
+      }
+    },
+    "today.decision.signal.lutealPerceivedEffort" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trainings fühlen sich in der Lutealphase oft anstrengender an"
+          }
+        }
+      }
+    },
     "today.decision.signal.lutealRPE" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8390,6 +12179,7 @@
       }
     },
     "today.decision.signal.prPattern" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8401,6 +12191,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PRs cluster here"
+          }
+        }
+      }
+    },
+    "today.decision.signal.restingHeartRateElevated" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Ruhepuls liegt über deinem üblichen Wert"
           }
         }
       }
@@ -8421,13 +12222,13 @@
         }
       }
     },
-    "today.decision.signal.rhrElevated" : {
+    "today.decision.signal.sleepCheckin" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Ruhepuls übersteigt deinen Schnitt"
+            "value" : "Dein Check-in zeigt heute schlechte Schlafqualität"
           }
         }
       }
@@ -8438,7 +12239,18 @@
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Wenig Schlaf heute Nacht"
+            "value" : "Wenig Schlaf in den letzten Nächten"
+          }
+        }
+      }
+    },
+    "today.decision.signal.stressCheckin" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Check-in zeigt heute erhöhten Stress"
           }
         }
       }
@@ -8641,6 +12453,50 @@
         }
       }
     },
+    "today.hero.nextPhase" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nächste Phase"
+          }
+        }
+      }
+    },
+    "today.hero.nextPhase.inDays" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In %d Tagen"
+          }
+        }
+      }
+    },
+    "today.hero.nextPhase.inOneDay" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In 1 Tag"
+          }
+        }
+      }
+    },
+    "today.hero.nextPhase.today" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heute"
+          }
+        }
+      }
+    },
     "today.hero.powerWindow.badge" : {
       "localizations" : {
         "de" : {
@@ -8674,6 +12530,7 @@
       }
     },
     "today.logPeriodButton" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8690,6 +12547,7 @@
       }
     },
     "today.logPeriodDetailsButton" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8706,6 +12564,7 @@
       }
     },
     "today.logWeightButton" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8722,6 +12581,7 @@
       }
     },
     "today.logWorkoutButton" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8862,6 +12722,7 @@
       }
     },
     "today.quickPeriod.loggedSubtitle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8878,6 +12739,7 @@
       }
     },
     "today.quickPeriod.loggedTitle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8894,6 +12756,7 @@
       }
     },
     "today.quickPeriod.subtitle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8910,6 +12773,7 @@
       }
     },
     "today.quickPeriod.title" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8953,6 +12817,732 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recent entries"
+          }
+        }
+      }
+    },
+    "today.recentWorkouts.hint" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Alle Aktivitäten anzeigen"
+          }
+        }
+      }
+    },
+    "today.recentWorkouts.showAll" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Alle ansehen"
+          }
+        }
+      }
+    },
+    "today.recentWorkouts.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Letzte Aktivität"
+          }
+        }
+      }
+    },
+    "today.recommendations.checkin.summary" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Check-in: Energie %1$d/5 · Bereitschaft %2$@"
+          }
+        }
+      }
+    },
+    "today.recommendations.hrv.value" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%.0f ms HRV"
+          }
+        }
+      }
+    },
+    "today.recommendations.nutrition" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ernährung"
+          }
+        }
+      }
+    },
+    "today.recommendations.nutrition.foodsTitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Beispiel-Lebensmittel"
+          }
+        }
+      }
+    },
+    "today.recommendations.nutrition.hint" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tippe fuer phasenpassende Lebensmittel und Hintergruende."
+          }
+        }
+      }
+    },
+    "today.recommendations.nutrition.moreTitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Weitere passende Optionen"
+          }
+        }
+      }
+    },
+    "today.recommendations.nutrition.phaseFallback" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dieser Hinweis ist an deine aktuelle Zyklusphase gekoppelt und wird nicht als medizinische Aussage dargestellt."
+          }
+        }
+      }
+    },
+    "today.recommendations.nutrition.trust" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "CycleFlow zeigt hier phasenbasierte Hinweise und bereits geloggte Muster. Das ersetzt keine medizinische Beratung."
+          }
+        }
+      }
+    },
+    "today.recommendations.nutrition.whyTitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Warum heute?"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Erholung & Energie"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.action.checkinPrompt" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ein kurzer Morgen-Check-in macht die Empfehlung persönlicher."
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.action.generic" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wenn sich dein Körper heute anders anfühlt als erwartet, richte dich lieber nach deinem Gefühl."
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.action.phaseOnly" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Nutze die Phase als Kontext, nicht als starre Vorgabe."
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.actionTitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Empfehlungen für heute"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.defaultTitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kontext"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.fallback" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ordnet deinen heutigen Kontext aus Phase und vorhandenen Signalen ein."
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.gaugeCaption" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Einordnung heute"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.hero.moderate" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dosiert"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.hero.push" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stabil"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.hero.recovery" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ruhiger"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.hint" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tippe fuer die heutige Einordnung aus Phase, Check-in und vorhandenen Health-Daten."
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.noData.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Die Einordnung basiert im Moment nur auf Phase und optionalem Check-in. Mit Apple Health werden hier Schlaf, HRV und Ruhepuls sichtbar."
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.noData.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch keine Tagesdaten"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.phaseBased" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Phasenbasiert"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.rowTitle.adjustment" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wenn es anders fühlt"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.rowTitle.primary" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heute priorisieren"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.rowTitle.training" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Im Training"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.title.moderate" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Belastung eher dosieren"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.title.push" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Belastung wirkt heute stabil"
+          }
+        }
+      }
+    },
+    "today.recommendations.recovery.title.recovery" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Erholung darf heute Vorrang haben"
+          }
+        }
+      }
+    },
+    "today.recommendations.selected" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heute"
+          }
+        }
+      }
+    },
+    "today.recommendations.sleep.hours" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%.1f h Schlaf"
+          }
+        }
+      }
+    },
+    "today.recommendations.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heute für dich"
+          }
+        }
+      }
+    },
+    "today.recommendations.training" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Training"
+          }
+        }
+      }
+    },
+    "today.recommendations.training.hint" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tippe fuer phasen- und zielgenaue Trainingshinweise fuer heute."
+          }
+        }
+      }
+    },
+    "today.recovery.bedtime" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Bettzeit"
+          }
+        }
+      }
+    },
+    "today.recovery.deepSleep" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tiefschlaf"
+          }
+        }
+      }
+    },
+    "today.recovery.deepSleepUnavailable" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch keine Tiefschlafdaten"
+          }
+        }
+      }
+    },
+    "today.recovery.deepSleepValue" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Anteil"
+          }
+        }
+      }
+    },
+    "today.recovery.expert.follicular" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In der Follikelphase sorgt der Anstieg von Östrogen für eine effizientere Zellreparatur. Dein Körper verwertet Proteine jetzt schneller."
+          }
+        }
+      }
+    },
+    "today.recovery.expert.luteal" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Progesteron erhöht deine Körpertemperatur leicht. Das kann deinen Ruhepuls heben – achte heute auf ausreichend Hydrierung."
+          }
+        }
+      }
+    },
+    "today.recovery.expert.menstruation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Körper leistet gerade Schwerstarbeit bei der Gebärmutterschleimhaut-Erneuerung. Gönne dir heute die nötige Ruhe."
+          }
+        }
+      }
+    },
+    "today.recovery.expert.ovulation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Testosteron-Peak heute sorgt für maximale Kraft, erfordert aber auch eine bewusste Cooldown-Phase für das Nervensystem."
+          }
+        }
+      }
+    },
+    "today.recovery.expert.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "FemFit Expertin"
+          }
+        }
+      }
+    },
+    "today.recovery.hrv.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "HRV ist hier ein einzelner Messwert aus Apple Health. Fuer eine belastbare Einordnung ist vor allem der Verlauf zusammen mit Schlaf, Ruhepuls und deinem Check-in wichtig."
+          }
+        }
+      }
+    },
+    "today.recovery.hrv.today" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "HRV Heute"
+          }
+        }
+      }
+    },
+    "today.recovery.hrv.trust" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Messwert aus Apple Health, sinnvoll vor allem im Verlauf."
+          }
+        }
+      }
+    },
+    "today.recovery.hrv.unavailable" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wenn Apple Health HRV-Daten liefert, erscheint hier dein aktueller Messwert."
+          }
+        }
+      }
+    },
+    "today.recovery.quality" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Qualität"
+          }
+        }
+      }
+    },
+    "today.recovery.sleepAnalysis" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Schlafanalyse"
+          }
+        }
+      }
+    },
+    "today.recovery.sleepDelta.same" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wie dein Durchschnitt"
+          }
+        }
+      }
+    },
+    "today.recovery.sleepDeltaUnavailable" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch kein Vergleich zum Durchschnitt"
+          }
+        }
+      }
+    },
+    "today.recovery.sleepQualityCheckin" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "subjektiv aus deinem Check-in"
+          }
+        }
+      }
+    },
+    "today.recovery.sleepQualityUnavailable" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch kein Morgen-Check-in"
+          }
+        }
+      }
+    },
+    "today.recovery.stress" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stresslevel"
+          }
+        }
+      }
+    },
+    "today.recovery.stress.highBody" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Check-in zeigt heute erhoehten Stress. Mehr Puffer und etwas weniger Intensitaet koennen sinnvoll sein. %@"
+          }
+        }
+      }
+    },
+    "today.recovery.stress.lowBody" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Check-in wirkt heute eher ruhig. %@"
+          }
+        }
+      }
+    },
+    "today.recovery.stress.mediumBody" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dein Check-in zeigt mittlere Belastung. Plane heute eher mit klarer Struktur als mit harten Spitzen. %@"
+          }
+        }
+      }
+    },
+    "today.recovery.stress.noDataBody" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ohne Morgen-Check-in zeigt CycleFlow hier bewusst keinen Stresswert an. Die Phase allein reicht dafuer nicht."
+          }
+        }
+      }
+    },
+    "today.recovery.stress.phaseContext" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Die Zyklusphase liefert dabei nur zusaetzlichen Kontext."
+          }
+        }
+      }
+    },
+    "today.recovery.stress.source" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Basierend auf deinem Check-in"
+          }
+        }
+      }
+    },
+    "today.recovery.stressUnavailable" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kein Check-in"
+          }
+        }
+      }
+    },
+    "today.recovery.wakeTime" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Aufstehen"
           }
         }
       }
@@ -9097,24 +13687,13 @@
         }
       }
     },
-    "today.zeroState.ctaPeriod" : {
+    "today.zeroState.plusHint" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Periode loggen"
-          }
-        }
-      }
-    },
-    "today.zeroState.ctaWorkout" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Training"
+            "value" : "Neue Einträge findest du unten über das Plus."
           }
         }
       }
@@ -9126,6 +13705,94 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Noch kein Eintrag"
+          }
+        }
+      }
+    },
+    "training.plan.adjustedByCheckin" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Angepasst durch deinen Check-in von heute"
+          }
+        }
+      }
+    },
+    "training.plan.coach.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Im Training beachten"
+          }
+        }
+      }
+    },
+    "training.plan.intensity.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heutiger Kontext"
+          }
+        }
+      }
+    },
+    "training.plan.log.cta" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Training loggen"
+          }
+        }
+      }
+    },
+    "training.plan.primary.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fokus heute"
+          }
+        }
+      }
+    },
+    "training.plan.suggestion.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Passend für heute"
+          }
+        }
+      }
+    },
+    "training.plan.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Training planen"
+          }
+        }
+      }
+    },
+    "training.plan.trust" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dieser Hinweis basiert auf deiner Phase, deinem Trainingsziel und deinem Check-in. Er ist Kontext, kein Programm. Richte dich immer nach deinem Körpergefühl."
           }
         }
       }
@@ -9218,10 +13885,537 @@
         }
       }
     },
-    "Unit" : {
+    "transparency.action.delete" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lokale Daten löschen"
+          }
+        }
+      }
+    },
+    "transparency.action.export" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Daten exportieren"
+          }
+        }
+      }
+    },
+    "transparency.delete.confirm.action" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Daten löschen"
+          }
+        }
+      }
+    },
+    "transparency.delete.confirm.message" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Dieser Vorgang kann nicht rückgängig gemacht werden. Deine HealthKit-Daten bleiben erhalten."
+          }
+        }
+      }
+    },
+    "transparency.delete.confirm.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Alle lokalen Daten löschen?"
+          }
+        }
+      }
+    },
+    "transparency.footer" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kein Account erforderlich. Keine Werbung. Keine Weitergabe an Dritte."
+          }
+        }
+      }
+    },
+    "transparency.healthkit.intro" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wenn du die HealthKit-Verbindung aktiviert hast, liest die App folgende Werte — ausschließlich lesend, niemals schreibend:"
+          }
+        }
+      }
+    },
+    "transparency.healthkit.item.energy" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Aktive Energie"
+          }
+        }
+      }
+    },
+    "transparency.healthkit.item.hrv" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Herzratenvariabilität (HRV)"
+          }
+        }
+      }
+    },
+    "transparency.healthkit.item.rhr" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Ruhepuls"
+          }
+        }
+      }
+    },
+    "transparency.healthkit.item.sleep" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Schlafdauer, Bettzeit & Aufstehzeit"
+          }
+        }
+      }
+    },
+    "transparency.healthkit.item.steps" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Schritte"
+          }
+        }
+      }
+    },
+    "transparency.healthkit.item.temp" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Körpertemperatur"
+          }
+        }
+      }
+    },
+    "transparency.healthkit.item.weight" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gewicht"
+          }
+        }
+      }
+    },
+    "transparency.healthkit.note" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Du kannst den Zugriff jederzeit in iOS-Einstellungen → Datenschutz → Gesundheit widerrufen."
+          }
+        }
+      }
+    },
+    "transparency.healthkit.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Von Apple Health gelesen"
+          }
+        }
+      }
+    },
+    "transparency.hero.subtitle" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kein Account. Keine Cloud-Pflicht. Keine Weitergabe."
+          }
+        }
+      }
+    },
+    "transparency.hero.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deine Daten gehören dir"
+          }
+        }
+      }
+    },
+    "transparency.local.icloud" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Optional kannst du iCloud-Sync in den iOS-Einstellungen aktivieren. Dann werden deine Daten Ende-zu-Ende verschlüsselt in deiner persönlichen iCloud gespeichert."
+          }
+        }
+      }
+    },
+    "transparency.local.intro" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Folgende Daten werden ausschließlich lokal in der App gespeichert:"
+          }
+        }
+      }
+    },
+    "transparency.local.item.checkins" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Morning Check-ins"
+          }
+        }
+      }
+    },
+    "transparency.local.item.cycles" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Zyklusdaten & Periodeneinträge"
+          }
+        }
+      }
+    },
+    "transparency.local.item.settings" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Einstellungen & Präferenzen"
+          }
+        }
+      }
+    },
+    "transparency.local.item.weight" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gewichtsmessungen"
+          }
+        }
+      }
+    },
+    "transparency.local.item.workouts" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trainingseinheiten & Leistungsdaten"
+          }
+        }
+      }
+    },
+    "transparency.local.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lokal auf deinem Gerät gespeichert"
+          }
+        }
+      }
+    },
+    "transparency.recs.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Alle Empfehlungen werden direkt auf deinem Gerät berechnet — ohne Server, ohne externe KI, ohne dass deine Daten die App verlassen. Die Grundlage ist immer eine Kombination aus deiner aktuellen Zyklusphase und deinen geloggten Daten. Es gibt keine Black-Box."
+          }
+        }
+      }
+    },
+    "transparency.recs.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wie Empfehlungen entstehen"
+          }
+        }
+      }
+    },
+    "transparency.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Deine Daten"
+          }
+        }
+      }
+    },
+    "unit.days" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tage"
+          }
+        }
+      }
+    },
+    "unit.kg" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "kg"
+          }
+        }
+      }
+    },
+    "Verbinde Apple Health für HRV-Daten." : {
 
     },
-    "Value" : {
+    "Verbinde Apple Health für Schlaf- & HRV-Auswertung." : {
+
+    },
+    "Verbinde Apple Health, damit CycleFlow Schlaf, HRV und Ruhepuls auslesen kann. Nach einigen Tagen siehst du hier dein Erholungsmuster." : {
+
+    },
+    "Vorheriger Monat" : {
+
+    },
+    "VS VORHERIGE" : {
+
+    },
+    "W%lld" : {
+
+    },
+    "Warum schwankt mein Schlaf?" : {
+
+    },
+    "weight.current.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Aktuelles Gewicht"
+          }
+        }
+      }
+    },
+    "weight.empty.description" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Logge dein Gewicht oder verbinde Apple Health um deinen Verlauf zu sehen."
+          }
+        }
+      }
+    },
+    "weight.empty.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch keine Gewichtsdaten"
+          }
+        }
+      }
+    },
+    "weight.info.body1" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Schwankungen von **0,5 – 2,0 kg** sind während der Luteal- und Menstruationsphase vollkommen normal."
+          }
+        }
+      }
+    },
+    "weight.info.body2" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Verantwortlich ist vor allem das Hormon Progesteron, das Wasser im Gewebe einlagert. Das ist kein Fettaufbau, sondern ein natürlicher biologischer Prozess."
+          }
+        }
+      }
+    },
+    "weight.info.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wichtig zu wissen"
+          }
+        }
+      }
+    },
+    "weight.legend.measured" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gemessen"
+          }
+        }
+      }
+    },
+    "weight.legend.waterRetention" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wassereinlagerung"
+          }
+        }
+      }
+    },
+    "weight.log.button" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Heutiges Gewicht loggen"
+          }
+        }
+      }
+    },
+    "weight.phase.baseAvg" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Basis Ø"
+          }
+        }
+      }
+    },
+    "weight.phase.deltaAvg" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%+.1f kg Ø"
+          }
+        }
+      }
+    },
+    "weight.phaseComparison.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Phasen-Vergleich"
+          }
+        }
+      }
+    },
+    "weight.trend.analyse.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Trend-Analyse"
+          }
+        }
+      }
+    },
+    "weight.trend.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gewichtstrend"
+          }
+        }
+      }
+    },
+    "weight.trend.vs_lastmonth" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%+.1f kg vs. Vormonat"
+          }
+        }
+      }
+    },
+    "Woche %lld" : {
+
+    },
+    "Woche vom %@" : {
 
     },
     "workout.completion.hkSuggested" : {
@@ -9299,6 +14493,7 @@
       }
     },
     "workout.log.date" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9318,12 +14513,34 @@
         }
       }
     },
+    "workout.log.duration.minutes" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ Minuten"
+          }
+        }
+      }
+    },
+    "workout.log.feel.question" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Wie fühlst du dich?"
+          }
+        }
+      }
+    },
     "workout.log.feel.title" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Titel"
+            "value" : "Körpergefühl"
           }
         }
       }
@@ -9370,12 +14587,100 @@
         }
       }
     },
+    "workout.log.phase.follicular" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Aufbau & Energie"
+          }
+        }
+      }
+    },
+    "workout.log.phase.luteal" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Kontrolle & Balance"
+          }
+        }
+      }
+    },
+    "workout.log.phase.menstruation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sanft & bewusst"
+          }
+        }
+      }
+    },
+    "workout.log.phase.ovulation" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Power & Fokus"
+          }
+        }
+      }
+    },
+    "workout.log.pr.details" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "PR Details eingeben"
+          }
+        }
+      }
+    },
     "workout.log.pr.label" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Label"
+            "value" : "Persönlicher Rekord"
+          }
+        }
+      }
+    },
+    "workout.log.pr.placeholder" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "z.B. 80"
+          }
+        }
+      }
+    },
+    "workout.log.pr.unit" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Einheit"
+          }
+        }
+      }
+    },
+    "workout.log.progress" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Schritt 2 von 3"
           }
         }
       }
@@ -9405,7 +14710,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Titel"
+            "value" : "Anstrengung"
           }
         }
       }
@@ -9444,11 +14749,23 @@
       }
     },
     "workout.log.type" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Typ"
+          }
+        }
+      }
+    },
+    "workout.log.type.pick" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Sportart auswählen"
           }
         }
       }
@@ -9569,6 +14886,17 @@
         }
       }
     },
+    "workout.type.default" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Training"
+          }
+        }
+      }
+    },
     "workout.type.hiit" : {
       "localizations" : {
         "de" : {
@@ -9584,7 +14912,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mobilitaet"
+            "value" : "Mobilität"
           }
         },
         "en" : {
@@ -9615,7 +14943,131 @@
         }
       }
     },
+    "workout.type.unknown" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Training"
+          }
+        }
+      }
+    },
+    "workoutHistory.empty.filtered" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Für diese Phase wurden bisher keine Trainings geloggt."
+          }
+        }
+      }
+    },
+    "workoutHistory.empty.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Keine Aktivitäten"
+          }
+        }
+      }
+    },
+    "workoutHistory.filter.all" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Alle Phasen"
+          }
+        }
+      }
+    },
+    "workoutHistory.stats.total" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "gesamt"
+          }
+        }
+      }
+    },
+    "workoutHistory.summary.body" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Einheiten seit Zyklusstart."
+          }
+        }
+      }
+    },
+    "workoutHistory.summary.empty" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Noch keine Aktivitäten in diesem Zyklus."
+          }
+        }
+      }
+    },
+    "workoutHistory.summary.label" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Aktueller Zyklus"
+          }
+        }
+      }
+    },
+    "workoutHistory.summary.plural" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Workouts"
+          }
+        }
+      }
+    },
+    "workoutHistory.summary.singular" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Workout"
+          }
+        }
+      }
+    },
+    "workoutHistory.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Alle Aktivitäten"
+          }
+        }
+      }
+    },
     "Zeigt die aktuelle Zyklusphase, den Zyklustag und die aktuelle Trainingsempfehlung." : {
+
+    },
+    "Zykluslängen-Trend" : {
 
     },
     "Zyklusphase" : {

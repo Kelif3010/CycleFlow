@@ -29,8 +29,7 @@ final class CycleFlow2_0UITests: XCTestCase {
         app.launch()
 
         XCTAssertTrue(app.tabBars.buttons["Heute"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Training loggen"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Periode eintragen"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Tracken"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Gewichts-Kontext"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Apple Health"].waitForExistence(timeout: 5))
 

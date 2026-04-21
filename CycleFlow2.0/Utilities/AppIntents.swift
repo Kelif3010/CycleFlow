@@ -3,8 +3,8 @@ import Foundation
 import SwiftData
 
 struct CyclePhaseEntity: AppEntity {
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Zyklusphase"
-    static var defaultQuery = CyclePhaseQuery()
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Zyklusphase"
+    static let defaultQuery = CyclePhaseQuery()
 
     let id: String
     let name: String
@@ -68,9 +68,9 @@ enum PeriodFlowIntentValue: String, AppEnum {
     case heavy = "heavy"
     case veryHeavy = "very_heavy"
 
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Flow"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Flow"
 
-    static var caseDisplayRepresentations: [PeriodFlowIntentValue: DisplayRepresentation] = [
+    static let caseDisplayRepresentations: [PeriodFlowIntentValue: DisplayRepresentation] = [
         .spotting: DisplayRepresentation(title: "Spotting"),
         .light: DisplayRepresentation(title: "Leicht"),
         .medium: DisplayRepresentation(title: "Mittel"),
@@ -88,9 +88,9 @@ enum PeriodFlowIntentValue: String, AppEnum {
 }
 
 struct GetTodayFocusIntent: AppIntent {
-    static var title: LocalizedStringResource = "Heutigen Fokus abrufen"
-    static var description = IntentDescription("Zeigt die aktuelle Zyklusphase, den Zyklustag und die aktuelle Trainingsempfehlung.")
-    static var openAppWhenRun = false
+    static let title: LocalizedStringResource = "Heutigen Fokus abrufen"
+    static let description = IntentDescription("Zeigt die aktuelle Zyklusphase, den Zyklustag und die aktuelle Trainingsempfehlung.")
+    static let openAppWhenRun = false
 
     func perform() async throws -> some IntentResult & ReturnsValue<CyclePhaseEntity> & ProvidesDialog {
         let entity = try await AppIntentRuntime.currentFocusEntity()
@@ -110,9 +110,9 @@ struct GetTodayFocusIntent: AppIntent {
 }
 
 struct LogPeriodIntent: AppIntent {
-    static var title: LocalizedStringResource = "Periode loggen"
-    static var description = IntentDescription("Speichert fuer heute einen Periodeneintrag mit Flow-Intensitaet.")
-    static var openAppWhenRun = false
+    static let title: LocalizedStringResource = "Periode loggen"
+    static let description = IntentDescription("Speichert fuer heute einen Periodeneintrag mit Flow-Intensitaet.")
+    static let openAppWhenRun = false
 
     @Parameter(title: "Flow", default: .medium)
     var flow: PeriodFlowIntentValue

@@ -9,7 +9,7 @@ enum FlowIntensity: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var localizedName: String {
+    nonisolated var localizedName: String {
         switch self {
         case .spotting:
             String(localized: "flow.spotting.name")
@@ -33,7 +33,7 @@ enum CyclePhase: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var localizedName: String {
+    nonisolated var localizedName: String {
         switch self {
         case .menstruation:
             String(localized: "phase.menstruation")
@@ -46,7 +46,7 @@ enum CyclePhase: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    var energyScore: Int {
+    nonisolated var energyScore: Int {
         switch self {
         case .menstruation: return 20
         case .follicular: return 72
@@ -55,7 +55,7 @@ enum CyclePhase: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    var strengthScore: Int {
+    nonisolated var strengthScore: Int {
         switch self {
         case .menstruation: return 25
         case .follicular: return 68
@@ -156,7 +156,7 @@ enum Mood: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum ConfidenceLevel: String, CaseIterable, Identifiable {
+enum ConfidenceLevel: String, Codable, CaseIterable, Identifiable {
     case high
     case medium
     case low
@@ -211,12 +211,12 @@ enum TodaySection: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     /// All sections in preferred display order (user can reorder/hide via settings).
-    static var defaultOrder: [TodaySection] {
+    nonisolated static var defaultOrder: [TodaySection] {
         [.recentEntries, .nutrition, .quickStats, .timeline, .phases, .metrics]
     }
 
     /// Sections hidden by default for a clean first-launch experience.
-    static var defaultHidden: [TodaySection] {
+    nonisolated static var defaultHidden: [TodaySection] {
         [.nutrition, .quickStats, .timeline, .phases, .metrics]
     }
 

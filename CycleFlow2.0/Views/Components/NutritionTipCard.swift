@@ -95,7 +95,7 @@ private struct NutritionTipsDetailSheet: View {
                 }
                 .padding(AppDesign.Spacing.screenPadding)
             }
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(AppDesign.Palette.screenBackground)
             .navigationTitle(
                 String(localized: "nutrition.sheet.title", defaultValue: "Ernährung · \(phase.localizedName)")
             )
@@ -139,7 +139,7 @@ private struct NutritionTipRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(AppDesign.Spacing.cardPadding)
         .background(
-            Color(uiColor: .secondarySystemGroupedBackground),
+            AppDesign.Palette.cardBackground,
             in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
         )
         .overlay {

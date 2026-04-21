@@ -24,9 +24,15 @@ struct CycleFlow2_0App: App {
         // Listen for StoreKit transactions (renewals, Family Sharing, refunds, Ask to Buy)
         transactionListenerTask = Task.detached {
             for await result in Transaction.updates {
-                guard case .verified(let transaction) = result else { continue }
-                await PurchaseManager.shared.updateEntitlements()
-                await transaction.finish()
+                switch result {
+                case .verified(let transaction):
+                    await PurchaseManager.shared.updateEntitlements()
+                    await transaction.finish()
+                case .unverified(let transaction, _):
+                    // Finish unverified transactions so they leave the queue.
+                    // Do NOT grant entitlements — the transaction failed verification.
+                    await transaction.finish()
+                }
             }
         }
         _ = NotificationManager.shared

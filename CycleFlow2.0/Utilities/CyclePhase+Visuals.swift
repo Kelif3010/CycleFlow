@@ -92,7 +92,7 @@ extension CyclePhase {
         }
     }
 
-    var trainingFocus: String {
+    nonisolated var trainingFocus: String {
         switch self {
         case .menstruation:
             String(localized: "phase.detail.trainingFocus.menstruation")

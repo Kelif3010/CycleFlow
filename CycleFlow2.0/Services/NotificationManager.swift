@@ -1,5 +1,5 @@
 import Foundation
-import UserNotifications
+@preconcurrency import UserNotifications
 import Observation
 
 // MARK: - Errors
@@ -513,25 +513,26 @@ final class NotificationManager {
     // MARK: - Shared Helpers
 
     private func addRequest(_ request: UNNotificationRequest) async throws {
+        let identifier = request.identifier
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             center.add(request) { error in
                 if error != nil {
                     PredictionDebug.event(
                         "notifications.request.failed",
                         metadata: [
-                            "identifier": request.identifier,
+                            "identifier": identifier,
                         ],
                         logger: PredictionLog.notifications,
                         level: .error
                     )
-                    continuation.resume(throwing: NotificationSchedulingError.requestFailed(identifier: request.identifier))
+                    continuation.resume(throwing: NotificationSchedulingError.requestFailed(identifier: identifier))
                     return
                 }
 
                 PredictionDebug.event(
                     "notifications.request.added",
                     metadata: [
-                        "identifier": request.identifier,
+                        "identifier": identifier,
                     ],
                     logger: PredictionLog.notifications
                 )
