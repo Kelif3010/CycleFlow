@@ -51,40 +51,45 @@ enum AppModelContainer {
         ])
         let storeURL = resolvedStoreURL()
 
-        do {
-            let cloudConfiguration = ModelConfiguration(
-                schema: schema,
-                url: storeURL,
-                cloudKitDatabase: .private(cloudKitIdentifier)
-            )
-            let container = try ModelContainer(for: schema, configurations: [cloudConfiguration])
-            applyCompleteFileProtectionIfPossible(to: container)
-            logger.info(
-                "ModelContainer ready — CloudKit sync active (\(cloudKitIdentifier, privacy: .public)) call=\(makeCallCount, privacy: .public)"
-            )
-            lastStorageMode = .cloudKit
-            _sharedContainer = container
-            return container
-        } catch {
-            logger.error("CloudKit ModelContainer failed: \(error.localizedDescription, privacy: .public). Falling back to local storage.")
+        if shouldAttemptCloudKitStartup() {
             do {
-                let localConfiguration = ModelConfiguration(
+                let cloudConfiguration = ModelConfiguration(
                     schema: schema,
                     url: storeURL,
-                    cloudKitDatabase: .none
+                    cloudKitDatabase: .private(cloudKitIdentifier)
                 )
-                let container = try ModelContainer(for: schema, configurations: [localConfiguration])
+                let container = try ModelContainer(for: schema, configurations: [cloudConfiguration])
                 applyCompleteFileProtectionIfPossible(to: container)
-                logger.warning("ModelContainer ready — local-only mode (no CloudKit sync). Reason: CloudKit init failed.")
-                lastStorageMode = .local
+                logger.info(
+                    "ModelContainer ready — CloudKit sync active (\(cloudKitIdentifier, privacy: .public)) call=\(makeCallCount, privacy: .public)"
+                )
+                lastStorageMode = .cloudKit
                 _sharedContainer = container
                 return container
             } catch {
-                logger.fault("Local ModelContainer also failed: \(error.localizedDescription, privacy: .public). Using in-memory storage — DATA WILL NOT BE PERSISTED.")
-                let inMemoryConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-                lastStorageMode = .inMemory
-                return try! ModelContainer(for: schema, configurations: [inMemoryConfiguration])
+                logger.error(
+                    "CloudKit ModelContainer failed: \(error.localizedDescription, privacy: .public). Falling back to local storage."
+                )
             }
+        }
+
+        do {
+            let localConfiguration = ModelConfiguration(
+                schema: schema,
+                url: storeURL,
+                cloudKitDatabase: .none
+            )
+            let container = try ModelContainer(for: schema, configurations: [localConfiguration])
+            applyCompleteFileProtectionIfPossible(to: container)
+            logger.warning("ModelContainer ready — local-only mode (no CloudKit sync).")
+            lastStorageMode = .local
+            _sharedContainer = container
+            return container
+        } catch {
+            logger.fault("Local ModelContainer also failed: \(error.localizedDescription, privacy: .public). Using in-memory storage — DATA WILL NOT BE PERSISTED.")
+            let inMemoryConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+            lastStorageMode = .inMemory
+            return try! ModelContainer(for: schema, configurations: [inMemoryConfiguration])
         }
     }
 
@@ -155,5 +160,18 @@ enum AppModelContainer {
 
             return URL(fileURLWithPath: storeURL.path + suffix)
         }
+    }
+
+    private static func shouldAttemptCloudKitStartup() -> Bool {
+        #if targetEnvironment(simulator)
+        if ProcessInfo.processInfo.environment["CYCLEFLOW_ENABLE_CLOUDKIT_SIMULATOR"] != "1" {
+            logger.notice(
+                "CloudKit disabled on simulator. Set CYCLEFLOW_ENABLE_CLOUDKIT_SIMULATOR=1 to force-enable for signed simulator builds."
+            )
+            return false
+        }
+        #endif
+
+        return true
     }
 }

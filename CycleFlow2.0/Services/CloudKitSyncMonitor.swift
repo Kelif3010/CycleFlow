@@ -32,8 +32,9 @@ final class CloudKitSyncMonitor {
     init(storageMode: AppModelContainer.StorageMode) {
         switch storageMode {
         case .cloudKit:
-            let iCloudAvailable = FileManager.default.ubiquityIdentityToken != nil
-            status = iCloudAvailable ? .cloudKit(lastSync: nil) : .iCloudUnavailable
+            // Avoid synchronous iCloud account lookups during launch.
+            // AppModelContainer already preflights CloudKit support.
+            status = .cloudKit(lastSync: nil)
         case .local:
             logger.warning("CloudKitSyncMonitor starting in local-fallback mode")
             status = .localFallback

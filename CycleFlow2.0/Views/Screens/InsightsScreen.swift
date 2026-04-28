@@ -25,6 +25,7 @@ struct InsightsScreen: View {
     @State private var showingRegenMuster = false
     @State private var showingHRVTrend = false
     @State private var showingPerformanceProfil = false
+    @State private var showingDesignPreview = false
 
     private enum InsightSegment: String, CaseIterable {
         case overview, patterns, progress
@@ -63,16 +64,7 @@ struct InsightsScreen: View {
             }
             .background(AppDesign.Palette.screenBackground)
             .safeAreaInset(edge: .top) {
-                Picker(String(localized: "insights.picker.label", defaultValue: "Bereich"), selection: $selectedSegment) {
-                    ForEach(InsightSegment.allCases, id: \.self) { segment in
-                        Text(segment.title).tag(segment)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, AppDesign.Spacing.screenPadding)
-                .padding(.top, 8)
-                .padding(.bottom, 6)
-                .background(AppDesign.Palette.screenBackground)
+                insightTabBar
             }
             .navigationTitle(String(localized: "tab.insights"))
             .task(id: refreshKey) {
@@ -159,6 +151,9 @@ struct InsightsScreen: View {
         .sheet(isPresented: $showingPerformanceProfil) {
             PerformanceProfilSheet()
         }
+        .sheet(isPresented: $showingDesignPreview) {
+            DesignPreviewSheet()
+        }
     }
 
     private let insightsWorkoutThreshold = 5
@@ -199,32 +194,28 @@ struct InsightsScreen: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(
                         remaining == 0
-                            ? String(localized: "insights.personal.almostThere", defaultValue: "Fast da – noch etwas mehr Variation nötig.")
+                            ? String(localized: "insights.personal.almostThere", defaultValue: "Fast da — noch etwas mehr Variation.")
                             : String(format: String(localized: "insights.personal.remaining", defaultValue: "Noch %d Training%@ bis zu deinem ersten Muster."), remaining, remaining == 1 ? "" : "s")
                     )
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
 
-                    Text(String(localized: "insights.personal.hint", defaultValue: "Trainings mit Anstrengungswert und Körpergefühl geben der App genug Kontext für persönliche Phasen-Muster. Direkt in CycleFlow geloggte Einheiten sind dafür am vollständigsten."))
+                    Text(String(localized: "insights.personal.hint", defaultValue: "Logge Trainings mit Anstrengungswert für persönliche Phasen-Muster."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
 
-                    if appleHealthWithoutEffortCount > 0 || appleHealthWithEffortCount > 0 {
-                        HStack(alignment: .top, spacing: 6) {
-                            Image(systemName: "info.circle")
-                                .font(.caption.weight(.semibold))
-                                .padding(.top, 1)
-                            Text(appleHealthImportHint(
+                    if appleHealthWithoutEffortCount > 0 {
+                        Label(
+                            appleHealthImportHint(
                                 workoutsWithEffort: appleHealthWithEffortCount,
                                 workoutsWithoutEffort: appleHealthWithoutEffortCount
-                            ))
-                                .font(.caption)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                            ),
+                            systemImage: "info.circle"
+                        )
+                        .font(.caption)
                         .foregroundStyle(.orange)
                         .padding(10)
-                        .background(.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .background(.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                     }
                 }
             }
@@ -295,6 +286,95 @@ struct InsightsScreen: View {
         return hasher.finalize()
     }
 
+    // MARK: - Custom Tab Bar
+
+    private var currentPhaseAccent: Color {
+        viewModel.currentPhaseInsight?.phase.accentColor ?? .purple
+    }
+
+    private var insightTabBar: some View {
+        HStack(spacing: 6) {
+            ForEach(InsightSegment.allCases, id: \.self) { segment in
+                let isActive = selectedSegment == segment
+                let count = insightCount(for: segment)
+                Button {
+                    withAnimation(AppDesign.Motion.snappy) {
+                        AppDesign.Haptics.selection()
+                        selectedSegment = segment
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Text(segment.title)
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        if count > 0 {
+                            Text("\(count)")
+                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundStyle(isActive ? currentPhaseAccent : .secondary)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 2)
+                                .background(
+                                    isActive ? Color.white.opacity(0.25) : currentPhaseAccent.opacity(0.12),
+                                    in: Capsule()
+                                )
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .foregroundStyle(isActive ? .white : .secondary)
+                    .background(isActive ? currentPhaseAccent : Color.clear, in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 20))
+        .padding(.horizontal, AppDesign.Spacing.screenPadding)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+        .background(AppDesign.Palette.screenBackground)
+    }
+
+    private func insightCount(for segment: InsightSegment) -> Int {
+        switch segment {
+        case .overview:
+            var n = 0
+            if viewModel.currentPhaseInsight != nil { n += 1 }
+            if viewModel.predictionAccuracy != nil { n += 1 }
+            if !viewModel.energyForecast.isEmpty { n += 1 }
+            if viewModel.weightContextSummary != nil { n += 1 }
+            n += 1 // phase tiles immer vorhanden
+            if !workouts.filter({ $0.isPR }).isEmpty { n += 1 }
+            if dailyHealthContexts.filter({ $0.phase != nil }).count >= 5 { n += 1 }
+            if dailyHealthContexts.compactMap(\.heartRateVariability).first != nil { n += 1 }
+            if !workouts.isEmpty { n += 1 }
+            return n
+        case .patterns:
+            guard purchaseManager.isPremium else { return 0 }
+            var n = 0
+            n += viewModel.personalInsights.count
+            if !viewModel.feedbackAccuracy.isEmpty { n += 1 }
+            if viewModel.workoutByPhase.reduce(0, { $0 + $1.workouts }) > 0 { n += 1 }
+            n += viewModel.symptomPatterns.count
+            if !entries.isEmpty { n += 1 }
+            return n
+        case .progress:
+            guard purchaseManager.isPremium else { return 0 }
+            var n = 0
+            if !viewModel.mesoBlocks.isEmpty { n += 1 }
+            if viewModel.cycleComparison != nil { n += 1 }
+            n += 1 // Zyklustrend
+            if !viewModel.weightChartPoints.isEmpty { n += 1 }
+            if viewModel.performanceMetrics != nil { n += 1 }
+            if !viewModel.cycleBlueprint.isEmpty { n += 1 }
+            if !viewModel.cycleEvents.isEmpty { n += 1 }
+            return n
+        }
+    }
+
+    // MARK: - Overview Content
+
     @ViewBuilder private var overviewContent: some View {
         if let insight = viewModel.currentPhaseInsight {
             CoachHeroCard(insight: insight)
@@ -313,6 +393,7 @@ struct InsightsScreen: View {
         regenMusterEntryCard
         hrvTrendEntryCard
         performanceProfilEntryCard
+        designPreviewEntryCard
     }
 
     private var phaseTilesSection: some View {
@@ -320,67 +401,116 @@ struct InsightsScreen: View {
             Text(String(localized: "insights.phases.title", defaultValue: "Phasen-Details"))
                 .font(.headline.weight(.semibold))
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                ForEach(CyclePhase.allCases) { phase in
-                    Button {
-                        selectedPhaseDetail = phase
-                    } label: {
-                        phaseTile(phase: phase)
+            let currentPhase = viewModel.currentPhaseInsight?.phase
+
+            if let current = currentPhase {
+                Button { selectedPhaseDetail = current } label: {
+                    currentPhaseTile(current)
+                }
+                .buttonStyle(.plain)
+
+                HStack(spacing: 10) {
+                    ForEach(CyclePhase.allCases.filter { $0 != current }) { phase in
+                        Button { selectedPhaseDetail = phase } label: {
+                            compactPhaseTile(phase)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
+                }
+            } else {
+                LazyVGrid(
+                    columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+                    spacing: 10
+                ) {
+                    ForEach(CyclePhase.allCases) { phase in
+                        Button { selectedPhaseDetail = phase } label: {
+                            compactPhaseTile(phase)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
         }
     }
 
-    private func phaseTile(phase: CyclePhase) -> some View {
-        let phaseWorkoutCount = workouts.filter { $0.phase == phase }.count
+    /// Breite Hero-Kachel für die aktuelle Phase
+    private func currentPhaseTile(_ phase: CyclePhase) -> some View {
+        let count = workouts.filter { $0.phase == phase }.count
+        return HStack(spacing: 16) {
+            ZStack {
+                Circle()
+                    .fill(phase.accentColor.opacity(0.15))
+                    .frame(width: 52, height: 52)
+                Image(systemName: phase.symbolName)
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(phase.accentColor)
+            }
 
-        return VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(phase.localizedName)
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .foregroundStyle(.primary)
+                    Text(String(localized: "insights.phases.current.badge", defaultValue: "Aktuell"))
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundStyle(phase.accentColor)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(phase.accentColor.opacity(0.12), in: Capsule())
+                }
+                Text(count > 0
+                     ? String(format: String(localized: "insights.phases.workoutCount", defaultValue: "%d Training%@"), count, count == 1 ? "" : "s")
+                     : phase.trainingFocus)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+
+            Spacer()
+
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary.opacity(0.4))
+        }
+        .padding(16)
+        .background(phase.accentColor.opacity(0.07), in: RoundedRectangle(cornerRadius: 18))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18)
+                .strokeBorder(phase.accentColor.opacity(0.2), lineWidth: 1)
+        }
+    }
+
+    /// Kleine Kachel für nicht-aktive Phasen
+    private func compactPhaseTile(_ phase: CyclePhase) -> some View {
+        let count = workouts.filter { $0.phase == phase }.count
+        return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 ZStack {
                     Circle()
-                        .fill(phase.accentColor.opacity(0.14))
-                        .frame(width: 36, height: 36)
-                    Image(systemName: phaseIconName(phase))
-                        .font(.system(size: 15, weight: .semibold))
+                        .fill(phase.accentColor.opacity(0.12))
+                        .frame(width: 32, height: 32)
+                    Image(systemName: phase.symbolName)
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(phase.accentColor)
                 }
                 Spacer()
                 Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary.opacity(0.5))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary.opacity(0.4))
             }
-
             Text(phase.localizedName)
-                .font(.subheadline.weight(.semibold))
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
                 .foregroundStyle(.primary)
-
-            if phaseWorkoutCount > 0 {
-                Text(String(format: String(localized: "insights.phases.workoutCount", defaultValue: "%d Training%@"), phaseWorkoutCount, phaseWorkoutCount == 1 ? "" : "s"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text(String(localized: "insights.phases.noData", defaultValue: "Noch keine Daten"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Text(count > 0 ? "\(count)" : "–")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(12)
+        .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 16))
         .overlay {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(phase.accentColor.opacity(0.12), lineWidth: 1)
-        }
-    }
-
-    private func phaseIconName(_ phase: CyclePhase) -> String {
-        switch phase {
-        case .menstruation: return "drop.fill"
-        case .follicular:   return "leaf.fill"
-        case .ovulation:    return "sparkles"
-        case .luteal:       return "moon.fill"
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(phase.accentColor.opacity(0.10), lineWidth: 1)
         }
     }
 
@@ -405,102 +535,81 @@ struct InsightsScreen: View {
         return Button {
             showingPRAnalyse = true
         } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack {
                         Circle()
-                            .fill(CyclePhase.ovulation.accentColor.opacity(0.18))
+                            .fill(CyclePhase.ovulation.accentColor.opacity(0.15))
                             .frame(width: 44, height: 44)
-                        Image(systemName: "arrow.up.right")
-                            .font(.system(size: 18, weight: .bold))
+                        Image(systemName: "trophy.fill")
+                            .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(CyclePhase.ovulation.accentColor)
                     }
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("PR-Trend Analyse")
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(String(localized: "insights.pr.title", defaultValue: "PR-Trend"))
                             .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
-                        Text(
-                            totalPRs > 0
-                                ? "Deine persönlichen Rekorde (PRs) am häufigsten während der \(bestPhase?.localizedName ?? "Ovulationsphase")."
-                                : "Markiere Workouts als PR um deinen Trend zu sehen."
-                        )
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .lineSpacing(2)
+                        Text(totalPRs > 0
+                             ? String(format: String(localized: "insights.pr.subtitle", defaultValue: "%d Rekorde — meist in der %@"), totalPRs, bestPhase?.localizedName ?? "Ovulation")
+                             : String(localized: "insights.pr.empty", defaultValue: "Markiere Workouts als PR"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary.opacity(0.4))
                 }
-                .padding(16)
 
                 if totalPRs > 0 {
-                    // Stats row
-                    HStack(spacing: 0) {
-                        prStatColumn(
-                            label: "MAX RPE",
-                            value: maxRPE.map { "\($0)" } ?? "–"
-                        )
-                        Divider().frame(height: 30)
-                        prStatColumn(
-                            label: "BESTE PHASE",
-                            value: bestPhase.map { $0.localizedName } ?? "–"
-                        )
-                        Divider().frame(height: 30)
-                        prStatColumn(
-                            label: "PR RATE",
-                            value: prRateLabel,
-                            valueColor: prPerCycle >= 3 ? CyclePhase.ovulation.accentColor : .primary
-                        )
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
+                    prPhaseBarChart(prWorkouts: prWorkouts)
                 }
-
-                HStack {
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Text(String(localized: "insights.more_stats", defaultValue: "Mehr Statistiken"))
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
-                            .tracking(0.6)
-                            .textCase(.uppercase)
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
             }
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(CyclePhase.ovulation.accentColor)
-                    .frame(width: 4)
-                    .padding(.vertical, 12)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            }
+            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22))
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(CyclePhase.ovulation.accentColor.opacity(0.15), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 22)
+                    .strokeBorder(CyclePhase.ovulation.accentColor.opacity(0.12), lineWidth: 1)
             }
-            .shadow(color: CyclePhase.ovulation.accentColor.opacity(0.08), radius: 16, x: 0, y: 6)
         }
         .buttonStyle(.plain)
     }
 
-    private func prStatColumn(label: String, value: String, valueColor: Color = .primary) -> some View {
-        VStack(spacing: 3) {
-            Text(label)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.secondary)
-                .tracking(0.6)
-            Text(value)
-                .font(.system(size: 16, weight: .bold, design: .rounded))
-                .foregroundStyle(valueColor)
+    private func prPhaseBarChart(prWorkouts: [WorkoutEntry]) -> some View {
+        let counts = CyclePhase.allCases.map { phase in
+            prWorkouts.filter { $0.phase == phase }.count
         }
-        .frame(maxWidth: .infinity)
+        let maxCount = max(counts.max() ?? 1, 1)
+
+        return HStack(spacing: 6) {
+            ForEach(Array(CyclePhase.allCases.enumerated()), id: \.offset) { idx, phase in
+                let count = counts[idx]
+                VStack(spacing: 4) {
+                    Text(count > 0 ? "\(count)" : "")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundStyle(phase.accentColor)
+                        .frame(height: 14)
+
+                    GeometryReader { geo in
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 0)
+                            RoundedRectangle(cornerRadius: 4)
+                                .fill(phase.accentColor.opacity(count > 0 ? 0.75 : 0.12))
+                                .frame(height: max(4, CGFloat(count) / CGFloat(maxCount) * geo.size.height))
+                        }
+                    }
+                    .frame(height: 32)
+
+                    Text(phase.shortName)
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.horizontal, 4)
     }
 
     // MARK: - Regenerations-Muster Entry Card
@@ -525,85 +634,84 @@ struct InsightsScreen: View {
         }()
 
         return Button { showingRegenMuster = true } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack {
                         Circle()
-                            .fill(Color.purple.opacity(0.15))
+                            .fill(Color.purple.opacity(0.13))
                             .frame(width: 44, height: 44)
                         Image(systemName: "bed.double.fill")
                             .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(Color.purple.opacity(0.85))
                     }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Regenerations-Muster")
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(String(localized: "insights.regen.title", defaultValue: "Regeneration"))
                             .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
-                        Text(
-                            totalDays >= 5
-                                ? "Schlaf & HRV pro Phase — basiert auf \(totalDays) Tagen"
-                                : "Verbinde Apple Health für Schlaf- & HRV-Auswertung."
-                        )
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .lineSpacing(2)
+                        Text(totalDays >= 5
+                             ? String(format: String(localized: "insights.regen.subtitle", defaultValue: "Schlaf & HRV — %d Tage"), totalDays)
+                             : String(localized: "insights.regen.empty", defaultValue: "Apple Health verbinden"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary.opacity(0.4))
                 }
-                .padding(16)
 
                 if totalDays >= 5 {
-                    HStack(spacing: 0) {
-                        insightStatColumn(
-                            label: "BEST SCHLAF",
-                            value: bestSleepPhase?.localizedName ?? "–"
-                        )
-                        Divider().frame(height: 30)
-                        insightStatColumn(
-                            label: "HRV AKTUELL",
-                            value: latestHRV.map { "\(Int($0.rounded())) ms" } ?? "–"
-                        )
-                        Divider().frame(height: 30)
-                        insightStatColumn(
-                            label: "RUHEPULS Ø",
-                            value: avgRHR.map { "\(Int($0.rounded())) bpm" } ?? "–"
-                        )
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
+                    sleepPhaseBarChart(contexts: contexts)
                 }
-
-                HStack {
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Text("DETAILS")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
-                            .tracking(0.6)
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
             }
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color.purple.opacity(0.8))
-                    .frame(width: 4)
-                    .padding(.vertical, 12)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            }
+            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22))
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(Color.purple.opacity(0.12), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 22)
+                    .strokeBorder(Color.purple.opacity(0.10), lineWidth: 1)
             }
-            .shadow(color: Color.purple.opacity(0.07), radius: 14, x: 0, y: 5)
         }
         .buttonStyle(.plain)
+    }
+
+    private func sleepPhaseBarChart(contexts: [DailyHealthContext]) -> some View {
+        let sleepByPhase: [(CyclePhase, Double)] = CyclePhase.allCases.compactMap { phase in
+            let vals = contexts.filter { $0.phase == phase }.compactMap(\.sleepDurationHours)
+            guard vals.count >= 2 else { return nil }
+            return (phase, vals.reduce(0, +) / Double(vals.count))
+        }
+        let maxSleep = sleepByPhase.map(\.1).max() ?? 1
+
+        return VStack(spacing: 6) {
+            ForEach(sleepByPhase, id: \.0) { phase, avg in
+                HStack(spacing: 8) {
+                    Text(phase.shortName)
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundStyle(phase.accentColor)
+                        .frame(width: 26, alignment: .leading)
+
+                    GeometryReader { geo in
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(phase.accentColor.opacity(0.25))
+                            .frame(width: geo.size.width)
+                            .overlay(alignment: .leading) {
+                                RoundedRectangle(cornerRadius: 4)
+                                    .fill(phase.accentColor.opacity(0.75))
+                                    .frame(width: geo.size.width * CGFloat(avg / maxSleep))
+                            }
+                    }
+                    .frame(height: 8)
+
+                    Text(String(format: "%.1fh", avg))
+                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 34, alignment: .trailing)
+                }
+            }
+        }
+        .padding(.horizontal, 4)
     }
 
     // MARK: - HRV Trend Entry Card
@@ -618,85 +726,80 @@ struct InsightsScreen: View {
         let currentPhaseForHRV: CyclePhase? = dailyHealthContexts.first(where: { $0.heartRateVariability != nil })?.phase
 
         return Button { showingHRVTrend = true } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack {
                         Circle()
-                            .fill(CyclePhase.follicular.accentColor.opacity(0.15))
+                            .fill(CyclePhase.follicular.accentColor.opacity(0.13))
                             .frame(width: 44, height: 44)
                         Image(systemName: "waveform.path.ecg")
                             .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(CyclePhase.follicular.accentColor)
                     }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("HRV & Zyklus")
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(String(localized: "insights.hrv.title", defaultValue: "HRV & Zyklus"))
                             .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
-                        Text(
-                            latestHRV != nil
-                                ? "Herzratenvariabilität im Phasen-Verlauf"
-                                : "Verbinde Apple Health für HRV-Daten."
-                        )
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .lineSpacing(2)
+                        Text(latestHRV != nil
+                             ? String(localized: "insights.hrv.subtitle", defaultValue: "Herzratenvariabilität nach Phase")
+                             : String(localized: "insights.hrv.empty", defaultValue: "Apple Health verbinden"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
-                }
-                .padding(16)
-
-                if latestHRV != nil {
-                    HStack(spacing: 0) {
-                        insightStatColumn(
-                            label: "AKTUELL",
-                            value: latestHRV.map { "\(Int($0.rounded())) ms" } ?? "–",
-                            valueColor: CyclePhase.follicular.accentColor
-                        )
-                        Divider().frame(height: 30)
-                        insightStatColumn(
-                            label: "VS BASELINE",
-                            value: deviation.map { String(format: "%+.0f ms", $0) } ?? "–",
-                            valueColor: deviation.map { $0 >= 0 ? Color(red: 0.18, green: 0.61, blue: 0.44) : .orange } ?? .primary
-                        )
-                        Divider().frame(height: 30)
-                        insightStatColumn(
-                            label: "PHASE",
-                            value: currentPhaseForHRV?.localizedName ?? "–"
-                        )
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
-                }
-
-                HStack {
                     Spacer()
-                    HStack(spacing: 4) {
-                        Text("DETAILS")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
-                            .tracking(0.6)
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary.opacity(0.4))
+                }
+
+                if let hrv = latestHRV {
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(Int(hrv.rounded())) ms")
+                                .font(.system(size: 22, weight: .bold, design: .rounded))
+                                .foregroundStyle(CyclePhase.follicular.accentColor)
+                            Text(String(localized: "insights.hrv.current", defaultValue: "Aktuell"))
+                                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                .foregroundStyle(.secondary)
+                        }
+
+                        if let dev = deviation {
+                            let devColor: Color = dev >= 0 ? Color(red: 0.18, green: 0.61, blue: 0.44) : .orange
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 3) {
+                                    Image(systemName: dev >= 0 ? "arrow.up" : "arrow.down")
+                                        .font(.system(size: 11, weight: .bold))
+                                    Text(String(format: "%d ms", abs(Int(dev.rounded()))))
+                                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                                }
+                                .foregroundStyle(devColor)
+                                Text(String(localized: "insights.hrv.vsBaseline", defaultValue: "vs Baseline"))
+                                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+
+                        Spacer()
+
+                        if let phaseLabel = currentPhaseForHRV {
+                            Text(phaseLabel.localizedName)
+                                .font(.system(size: 11, weight: .bold, design: .rounded))
+                                .foregroundStyle(phaseLabel.accentColor)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(phaseLabel.accentColor.opacity(0.12), in: Capsule())
+                        }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
             }
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(CyclePhase.follicular.accentColor)
-                    .frame(width: 4)
-                    .padding(.vertical, 12)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            }
+            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22))
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(CyclePhase.follicular.accentColor.opacity(0.15), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 22)
+                    .strokeBorder(CyclePhase.follicular.accentColor.opacity(0.12), lineWidth: 1)
             }
-            .shadow(color: CyclePhase.follicular.accentColor.opacity(0.07), radius: 14, x: 0, y: 5)
         }
         .buttonStyle(.plain)
     }
@@ -726,103 +829,103 @@ struct InsightsScreen: View {
         }()
 
         return Button { showingPerformanceProfil = true } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack {
                         Circle()
-                            .fill(CyclePhase.ovulation.accentColor.opacity(0.15))
+                            .fill(CyclePhase.ovulation.accentColor.opacity(0.13))
                             .frame(width: 44, height: 44)
                         Image(systemName: "chart.bar.fill")
                             .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(CyclePhase.ovulation.accentColor)
                     }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Performance-Profil")
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(String(localized: "insights.performance.title", defaultValue: "Performance-Profil"))
                             .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
-                        Text(
-                            workouts.isEmpty
-                                ? "Logge Trainings um dein Profil zu sehen."
-                                : "Kraft & Ausdauer nach Phase"
-                        )
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .lineSpacing(2)
+                        Text(workouts.isEmpty
+                             ? String(localized: "insights.performance.empty", defaultValue: "Trainings loggen für dein Profil")
+                             : String(localized: "insights.performance.subtitle", defaultValue: "Kraft & Ausdauer nach Phase"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary.opacity(0.4))
                 }
-                .padding(16)
 
                 if !workouts.isEmpty {
-                    HStack(spacing: 0) {
-                        insightStatColumn(
-                            label: "KRAFT PEAK",
-                            value: kraftPhase?.localizedName ?? "–"
-                        )
-                        Divider().frame(height: 30)
-                        insightStatColumn(
-                            label: "AUSDAUER",
-                            value: ausdauerPhase?.localizedName ?? "–"
-                        )
-                        Divider().frame(height: 30)
-                        insightStatColumn(
-                            label: "TOP PR-PHASE",
-                            value: topPRPhase?.localizedName ?? "–",
-                            valueColor: topPRPhase != nil ? CyclePhase.ovulation.accentColor : .primary
-                        )
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
-                }
-
-                HStack {
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Text("DETAILS")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
-                            .tracking(0.6)
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        ForEach([
+                            (String(localized: "insights.performance.strength", defaultValue: "Kraft"), kraftPhase),
+                            (String(localized: "insights.performance.endurance", defaultValue: "Ausdauer"), ausdauerPhase)
+                        ], id: \.0) { label, phase in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(label)
+                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .foregroundStyle(.secondary)
+                                Text(phase?.localizedName ?? "–")
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .foregroundStyle(phase?.accentColor ?? .secondary)
+                                    .lineLimit(1)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 8)
+                            .background(
+                                (phase?.accentColor ?? Color.secondary).opacity(0.08),
+                                in: RoundedRectangle(cornerRadius: 10)
+                            )
+                        }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
             }
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(CyclePhase.ovulation.accentColor)
-                    .frame(width: 4)
-                    .padding(.vertical, 12)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            }
+            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22))
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(CyclePhase.ovulation.accentColor.opacity(0.15), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 22)
+                    .strokeBorder(CyclePhase.ovulation.accentColor.opacity(0.12), lineWidth: 1)
             }
-            .shadow(color: CyclePhase.ovulation.accentColor.opacity(0.07), radius: 14, x: 0, y: 5)
         }
         .buttonStyle(.plain)
     }
 
-    // MARK: - Shared stat column helper (for all entry cards)
-
-    private func insightStatColumn(label: String, value: String, valueColor: Color = .primary) -> some View {
-        VStack(spacing: 3) {
-            Text(label)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.secondary)
-                .tracking(0.6)
-            Text(value)
-                .font(.system(size: 14, weight: .bold, design: .rounded))
-                .foregroundStyle(valueColor)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+    private var designPreviewEntryCard: some View {
+        Button { showingDesignPreview = true } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(Color.purple.opacity(0.13))
+                        .frame(width: 44, height: 44)
+                    Image(systemName: "paintpalette.fill")
+                        .font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(.purple)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Design Preview")
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
+                        .foregroundStyle(.primary)
+                    Text("Schriften, Farben, Schatten & Animationen")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary.opacity(0.4))
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22))
+            .overlay {
+                RoundedRectangle(cornerRadius: 22)
+                    .strokeBorder(Color.purple.opacity(0.12), lineWidth: 1)
+            }
         }
-        .frame(maxWidth: .infinity)
+        .buttonStyle(.plain)
     }
 
     private func isKraftWorkout(_ w: WorkoutEntry) -> Bool {
@@ -850,108 +953,79 @@ struct InsightsScreen: View {
         let delta: Int? = avg3.flatMap { a in prevAvg.map { a - $0 } }
 
         return Button { showingZyklusTrend = true } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack {
                         Circle()
-                            .fill(Color.purple.opacity(0.14))
+                            .fill(Color.purple.opacity(0.13))
                             .frame(width: 44, height: 44)
                         Image(systemName: "arrow.trianglehead.2.clockwise")
                             .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(Color.purple.opacity(0.85))
                     }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Zykluslängen-Trend")
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(String(localized: "insights.zyklus.title", defaultValue: "Zykluslänge"))
                             .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
-                        Text(
-                            completed.isEmpty
-                                ? "Noch keine abgeschlossenen Zyklen."
-                                : "Durchschnitt deiner letzten Zyklen"
-                        )
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .lineSpacing(2)
+                        Text(completed.isEmpty
+                             ? String(localized: "insights.zyklus.empty", defaultValue: "Noch keine abgeschlossenen Zyklen")
+                             : String(localized: "insights.zyklus.subtitle", defaultValue: "Durchschnitt deiner letzten Zyklen"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary.opacity(0.4))
                 }
-                .padding(16)
 
                 if let avg = avg3 {
-                    HStack(spacing: 0) {
-                        // Big number
-                        VStack(spacing: 2) {
-                            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    HStack(spacing: 16) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
                                 Text("\(avg)")
-                                    .font(.system(size: 36, weight: .heavy, design: .rounded))
+                                    .font(.system(size: 28, weight: .heavy, design: .rounded))
                                     .foregroundStyle(Color.purple.opacity(0.9))
-                                Text("Tage")
-                                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                                Text(String(localized: "insights.zyklus.days", defaultValue: "Tage"))
+                                    .font(.system(size: 13, weight: .semibold, design: .rounded))
                                     .foregroundStyle(Color.purple.opacity(0.7))
                             }
-                            Text("Durchschnitt (Letzte \(min(last3.count, 3)))")
-                                .font(.caption2.weight(.medium)).fontDesign(.rounded)
+                            Text(String(format: String(localized: "insights.zyklus.last", defaultValue: "Ø letzte %d"), min(last3.count, 3)))
+                                .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
-                        .frame(maxWidth: .infinity)
 
-                        Divider().frame(height: 44)
-
-                        // Trend vs previous
-                        VStack(spacing: 3) {
-                            if let d = delta {
-                                let icon = d > 0 ? "arrow.up" : d < 0 ? "arrow.down" : "minus"
-                                let color: Color = d == 0 ? .secondary : (abs(d) <= 1 ? Color(red:0.18,green:0.61,blue:0.44) : .orange)
-                                Image(systemName: icon)
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundStyle(color)
-                                Text(d == 0 ? "Stabil" : String(format: "%+d Tage", d))
-                                    .font(.system(size: 13, weight: .bold, design: .rounded))
-                                    .foregroundStyle(color)
-                            } else {
-                                Text("–")
-                                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                        if let d = delta {
+                            let icon = d > 0 ? "arrow.up" : d < 0 ? "arrow.down" : "minus"
+                            let color: Color = d == 0 ? .secondary : (abs(d) <= 1 ? Color(red: 0.18, green: 0.61, blue: 0.44) : .orange)
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 3) {
+                                    Image(systemName: icon)
+                                        .font(.system(size: 11, weight: .bold))
+                                    Text(d == 0
+                                         ? String(localized: "insights.zyklus.stable", defaultValue: "Stabil")
+                                         : String(format: "%+d", d))
+                                        .font(.system(size: 16, weight: .bold, design: .rounded))
+                                }
+                                .foregroundStyle(color)
+                                Text(String(localized: "insights.zyklus.vsPrev", defaultValue: "vs. Vorherige"))
+                                    .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
-                            Text("VS VORHERIGE")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.secondary)
-                                .tracking(0.5)
                         }
-                        .frame(maxWidth: .infinity)
+
+                        Spacer()
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
                 }
 
-                HStack {
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Text("ALLE ZYKLEN")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
-                            .tracking(0.6)
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color.purple.opacity(0.8))
-                    .frame(width: 4)
-                    .padding(.vertical, 12)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            }
+            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22))
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(Color.purple.opacity(0.12), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 22)
+                    .strokeBorder(Color.purple.opacity(0.10), lineWidth: 1)
             }
-            .shadow(color: Color.purple.opacity(0.07), radius: 14, x: 0, y: 5)
         }
         .buttonStyle(.plain)
     }
@@ -1054,77 +1128,53 @@ struct InsightsScreen: View {
         let hasData = !entries.isEmpty
 
         return Button { showingStimmungsverlauf = true } label: {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack {
                         Circle()
-                            .fill(Color.pink.opacity(0.14))
+                            .fill(Color.pink.opacity(0.13))
                             .frame(width: 44, height: 44)
                         Image(systemName: "face.smiling.fill")
                             .font(.system(size: 17, weight: .bold))
                             .foregroundStyle(Color.pink.opacity(0.85))
                     }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Stimmungsverlauf")
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(String(localized: "insights.mood.title", defaultValue: "Stimmungsverlauf"))
                             .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(.primary)
                         Text(insightText)
-                            .font(.system(size: 12))
+                            .font(.caption)
                             .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .lineSpacing(2)
+                            .lineLimit(2)
                     }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary.opacity(0.4))
                 }
-                .padding(16)
 
                 if hasData {
-                    // W1–W4 emoji row
                     HStack(spacing: 0) {
                         ForEach(Array(CyclePhase.allCases.enumerated()), id: \.offset) { idx, phase in
                             VStack(spacing: 4) {
                                 Text(moodEmoji(for: phase))
                                     .font(.system(size: 22))
-                                Text("W\(idx + 1)")
-                                    .font(.caption.weight(.bold)).fontDesign(.rounded)
+                                Text(phase.shortName)
+                                    .font(.system(size: 9, weight: .bold, design: .rounded))
                                     .foregroundStyle(phase.accentColor.opacity(0.8))
-                                    .tracking(0.3)
                             }
                             .frame(maxWidth: .infinity)
                         }
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 14)
                 }
-
-                HStack {
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Text("DETAILS")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
-                            .tracking(0.6)
-                        Image(systemName: "chevron.right")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
             }
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 4, style: .continuous)
-                    .fill(Color.pink.opacity(0.8))
-                    .frame(width: 4)
-                    .padding(.vertical, 12)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            }
+            .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: 22))
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(Color.pink.opacity(0.12), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 22)
+                    .strokeBorder(Color.pink.opacity(0.10), lineWidth: 1)
             }
-            .shadow(color: Color.pink.opacity(0.07), radius: 14, x: 0, y: 5)
         }
         .buttonStyle(.plain)
     }

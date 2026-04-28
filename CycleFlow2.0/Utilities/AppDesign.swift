@@ -32,32 +32,15 @@ enum AppDesign {
 
     enum Palette {
         static var screenBackground: Color {
-            dynamicColor(
-                light: .systemGroupedBackground,
-                dark: UIColor(red: 26 / 255, green: 20 / 255, blue: 21 / 255, alpha: 1)
-            )
+            Color(uiColor: .systemGroupedBackground)
         }
 
         static var cardBackground: Color {
-            dynamicColor(
-                light: .secondarySystemGroupedBackground,
-                dark: UIColor(red: 36 / 255, green: 27 / 255, blue: 29 / 255, alpha: 1)
-            )
+            Color(uiColor: .secondarySystemGroupedBackground)
         }
 
         static var elevatedBackground: Color {
-            dynamicColor(
-                light: .secondarySystemBackground,
-                dark: UIColor(red: 45 / 255, green: 34 / 255, blue: 37 / 255, alpha: 1)
-            )
-        }
-
-        private static func dynamicColor(light: UIColor, dark: UIColor) -> Color {
-            Color(
-                uiColor: UIColor { traits in
-                    traits.userInterfaceStyle == .dark ? dark : light
-                }
-            )
+            Color(uiColor: .secondarySystemBackground)
         }
     }
 

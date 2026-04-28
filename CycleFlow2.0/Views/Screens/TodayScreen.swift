@@ -21,106 +21,70 @@ struct TodayScreen: View {
     @State private var checkinDismissedThisSession = false
     @State private var feedbackDismissedThisSession = false
 
+    // MARK: - Body
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: AppDesign.Spacing.sectionSpacing) {
-                    if healthKitManager.dailyHealthSyncStatus.isVisible {
-                        DailyHealthSyncStatusCard(status: healthKitManager.dailyHealthSyncStatus)
-                            .premiumEntrance(delay: 0.02)
-                    }
+                VStack(spacing: 0) {
+                    // Hero — vollbreit, kein horizontales Padding
+                    heroSection
 
-                    TodayHeroView(
-                        phase: viewModel.currentPhase,
-                        cycleDay: viewModel.cycleDay,
-                        cycleLength: viewModel.cycleLength,
-                        periodDuration: viewModel.periodDuration,
-                        isInPowerWindow: viewModel.isInPowerWindow,
-                    )
-                    .onTapGesture {
-                        selectedPhase = viewModel.currentPhase
-                    }
-                    .premiumEntrance()
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(
-                        "\(viewModel.currentPhase.localizedName), \(String(localized: "today.hero.accessibility")) \(viewModel.cycleDay)"
-                    )
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { selectedPhase = viewModel.currentPhase }
+                    // Restlicher Inhalt — mit Padding
+                    VStack(alignment: .leading, spacing: AppDesign.Spacing.sectionSpacing) {
 
-                    TodayRecommendationCarousel(
-                        phase: viewModel.currentPhase,
-                        cycleDay: viewModel.cycleDay,
-                        nutritionRecommendation: viewModel.nutritionRecommendation,
-                        recoveryDetailData: viewModel.recoveryDetailData,
-                        dailyDecision: viewModel.dailyDecision,
-                        healthContext: todayHealthContext,
-                        checkin: MorningCheckinViewModel.todaysData(),
-                        settings: settings,
-                        records: records
-                    )
-                    .premiumEntrance(delay: 0.06)
+                        // Check-in Pille (nur vor 10 Uhr morgens)
+                        if shouldShowCheckinPill {
+                            CheckInPill(phase: viewModel.currentPhase) {
+                                showingCheckin = true
+                            }
+                            .premiumEntrance(delay: 0.04)
+                        }
 
-                    if viewModel.shouldShowCheckin && !checkinDismissedThisSession {
-                        checkinCard
-                            .premiumEntrance(delay: 0.08)
-                    }
-
-                    if let dailyDecision = viewModel.dailyDecision {
-                        TodayDecisionCard(
-                            decision: dailyDecision,
-                            phase: viewModel.currentPhase
+                        // Haupt-Karussell
+                        TodayRecommendationCarousel(
+                            phase: viewModel.currentPhase,
+                            cycleDay: viewModel.cycleDay,
+                            nutritionRecommendation: viewModel.nutritionRecommendation,
+                            recoveryDetailData: viewModel.recoveryDetailData,
+                            dailyDecision: viewModel.dailyDecision,
+                            healthContext: todayHealthContext,
+                            checkin: MorningCheckinViewModel.todaysData(),
+                            settings: settings,
+                            records: records
                         )
-                        .premiumEntrance(delay: 0.1)
-                    }
+                        .premiumEntrance(delay: 0.06)
 
-                    if let workout = todayFeedbackWorkout, !feedbackDismissedThisSession {
-                        feedbackCard(for: workout)
-                            .premiumEntrance(delay: 0.11)
-                    }
+                        // Feedback (nur abends, nach Training)
+                        if let workout = todayFeedbackWorkout, !feedbackDismissedThisSession {
+                            feedbackCard(for: workout)
+                                .premiumEntrance(delay: 0.08)
+                        }
 
-                    if let weightSummary = viewModel.weightSummary {
-                        BodyWeightContextCard(summary: weightSummary)
-                            .padding(.top, 2)
+                        // Körpergewicht-Kontext
+                        if let weightSummary = viewModel.weightSummary {
+                            BodyWeightContextCard(summary: weightSummary)
+                                .premiumEntrance(delay: 0.10)
+                        }
+
+                        // Workout-Pill-Tags (kompakte horizontale Anzeige)
+                        if !workouts.isEmpty {
+                            workoutPillSection
+                                .premiumEntrance(delay: 0.12)
+                        }
+
+                        // Eine Kontext-Sektion — phasenabhängig
+                        contextSection
                             .premiumEntrance(delay: 0.15)
                     }
-
-                    if !workouts.isEmpty {
-                        recentWorkoutsCard
-                            .premiumEntrance(delay: 0.18)
-                    }
-
-                    ForEach(Array(settings.visibleTodaySections.enumerated()), id: \.offset) { index, section in
-                        todaySectionView(section)
-                            .premiumEntrance(delay: 0.2 + Double(index) * 0.05)
-                    }
+                    .padding(.horizontal, AppDesign.Spacing.screenPadding)
+                    .padding(.top, 20)
+                    .padding(.bottom, 40)
                 }
-                .padding(.horizontal, AppDesign.Spacing.screenPadding)
-                .padding(.vertical, 16)
             }
             .background(AppDesign.Palette.screenBackground)
-            .refreshable {
-                await synchronizeHealthData()
-            }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                HStack {
-                    Spacer()
-                    Button {
-                        onShowSettings()
-                    } label: {
-                        Image(systemName: "person.circle.fill")
-                            .font(.system(size: 26, weight: .medium))
-                            .foregroundStyle(viewModel.currentPhase.accentColor)
-                            .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
-                    }
-                    .buttonStyle(ScaleButtonStyle())
-                    .padding(.trailing, AppDesign.Spacing.screenPadding)
-                    .accessibilityLabel(String(localized: "today.settingsButton", defaultValue: "Einstellungen"))
-                }
-                .padding(.top, 10)
-                .padding(.bottom, 6)
-                .background(.clear)
-            }
+            .refreshable { await synchronizeHealthData() }
+            .safeAreaInset(edge: .top, spacing: 0) { topBar }
             .toolbar(.hidden, for: .navigationBar)
         }
         .task(id: refreshKey) {
@@ -136,7 +100,6 @@ struct TodayScreen: View {
                 ],
                 logger: PredictionLog.lifecycle
             )
-            // Step 1: immediate synchronous update (no HK latency)
             PredictionDebug.measure("TodayScreen.task") {
                 viewModel.update(
                     settings: settings,
@@ -147,7 +110,6 @@ struct TodayScreen: View {
                     dailyHealthContexts: dailyHealthContexts
                 )
             }
-            // Step 2: enrich with async recovery snapshot
             let snapshot = await healthKitManager.fetchRecoverySnapshot(
                 settings: settings,
                 records: records
@@ -192,113 +154,159 @@ struct TodayScreen: View {
                         dailyHealthContexts: dailyHealthContexts
                     )
                 },
-                onSkip: {
-                    checkinDismissedThisSession = true
-                },
+                onSkip: { checkinDismissedThisSession = true },
                 sleepContext: todayHealthContext
             )
         }
         .onAppear {
             PredictionDebug.counter("TodayScreen.appear")
-            PredictionDebug.event(
-                "today.screen.appear",
-                metadata: [
-                    "refreshKey": "\(refreshKey)",
-                ],
-                logger: PredictionLog.lifecycle,
-                level: .info
-            )
+            PredictionDebug.event("today.screen.appear", metadata: ["refreshKey": "\(refreshKey)"], logger: PredictionLog.lifecycle, level: .info)
             AnalyticsService.shared.trackTodayOpened()
             applyPendingFeedbackIfNeeded()
         }
         .predictionDebugRenderProbe("TodayScreen")
     }
 
-    private var checkinCard: some View {
-        Button {
-            showingCheckin = true
-        } label: {
-            HStack(spacing: 14) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(String(localized: "checkin.card.title", defaultValue: "Wie geht es dir heute?"))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    Text(String(localized: "checkin.card.subtitle", defaultValue: "Kurz einchecken — beeinflusst deinen Trainings-Tipp"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+    // MARK: - Top Bar (transparent, floats über Hero)
 
-                Spacer()
+    private var topBar: some View {
+        HStack(alignment: .center, spacing: 12) {
+            // Heutiges Datum
+            Text(Date.now, format: .dateTime.weekday(.wide).day().month(.wide))
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundStyle(.primary.opacity(0.70))
 
-                Image(systemName: "sun.horizon.fill")
-                    .font(.title2)
+            Spacer()
+
+            // Winziger Sync-Indikator (nur beim aktiven Sync sichtbar)
+            if healthKitManager.dailyHealthSyncStatus.isVisible {
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .tint(viewModel.currentPhase.accentColor)
+                    .scaleEffect(0.65)
+                    .transition(.opacity.combined(with: .scale))
+            }
+
+            // Settings
+            Button { onShowSettings() } label: {
+                Image(systemName: "person.circle.fill")
+                    .font(.system(size: 26, weight: .medium))
                     .foregroundStyle(viewModel.currentPhase.accentColor)
+                    .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
-            .overlay(alignment: .topTrailing) {
-                Button {
-                    checkinDismissedThisSession = true
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.secondary)
-                        .padding(8)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "checkin.skip", defaultValue: "Überspringen"))
-            }
+            .buttonStyle(ScaleButtonStyle())
+            .accessibilityLabel(String(localized: "today.settingsButton", defaultValue: "Einstellungen"))
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "checkin.card.title", defaultValue: "Wie geht es dir heute?"))
-        .accessibilityHint(String(localized: "checkin.card.subtitle", defaultValue: "Kurz einchecken — beeinflusst deinen Trainings-Tipp"))
+        .padding(.horizontal, AppDesign.Spacing.screenPadding)
+        .padding(.top, 14)
+        .padding(.bottom, 8)
+        .background(.ultraThinMaterial.opacity(0.001)) // transparent
     }
 
-    private var recentWorkoutsCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
+    // MARK: - Hero Section (vollbreite Anzeige)
+
+    private var heroSection: some View {
+        TodayHeroView(
+            phase: viewModel.currentPhase,
+            cycleDay: viewModel.cycleDay,
+            cycleLength: viewModel.cycleLength,
+            periodDuration: viewModel.periodDuration,
+            isInPowerWindow: viewModel.isInPowerWindow,
+            focusLabel: heroFocusLabel
+        )
+        .onTapGesture { selectedPhase = viewModel.currentPhase }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "\(viewModel.currentPhase.localizedName), \(String(localized: "today.hero.accessibility")) \(viewModel.cycleDay)"
+        )
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { selectedPhase = viewModel.currentPhase }
+    }
+
+    private var heroFocusLabel: String? {
+        viewModel.dailyDecision?.kind.localizedTitle
+    }
+
+    // MARK: - Check-in Pille
+
+    private var shouldShowCheckinPill: Bool {
+        guard viewModel.shouldShowCheckin && !checkinDismissedThisSession else { return false }
+        let hour = Calendar.current.component(.hour, from: .now)
+        return hour < 10
+    }
+
+    // MARK: - Workout Pill Section
+
+    private var workoutPillSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(String(localized: "today.recentWorkouts.title", defaultValue: "Letzte Aktivität"))
-                    .font(.title3.weight(.semibold))
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .textCase(.uppercase)
+                    .tracking(0.6)
+
                 Spacer()
-                Button {
-                    showingWorkoutHistory = true
-                } label: {
-                    Text(String(localized: "today.recentWorkouts.showAll", defaultValue: "Alle ansehen"))
-                        .font(.subheadline.weight(.semibold))
+
+                Button { showingWorkoutHistory = true } label: {
+                    Text(String(localized: "today.recentWorkouts.showAll", defaultValue: "Alle"))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(viewModel.currentPhase.accentColor)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "today.recentWorkouts.showAll", defaultValue: "Alle"))
             }
 
-            if let last = workouts.first {
-                Button {
-                    showingWorkoutHistory = true
-                } label: {
-                    RecentWorkoutRow(workout: last)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(Array(workouts.prefix(5))) { workout in
+                        Button { showingWorkoutHistory = true } label: {
+                            WorkoutPillTag(workout: workout)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if workouts.count > 5 {
+                        Text("+\(workouts.count - 5)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .background(.thinMaterial, in: Capsule())
+                    }
                 }
-                .buttonStyle(.plain)
             }
+            .scrollClipDisabled()
         }
         .accessibilityElement(children: .contain)
     }
 
-    private var todayFeedbackWorkout: WorkoutEntry? {
-        let hour = Calendar.current.component(.hour, from: .now)
-        guard hour >= 17, hour < 23 else { return nil }
-        let today = Calendar.current.startOfDay(for: .now)
-        return workouts.first(where: {
-            Calendar.current.startOfDay(for: $0.date) == today && $0.decisionFeedback == nil
-        })
+    // MARK: - Kontext-Sektion (eine pro Phase)
+
+    @ViewBuilder
+    private var contextSection: some View {
+        switch viewModel.currentPhase {
+        case .menstruation:
+            // Recovery-Metriken in der Menstruation am relevantesten
+            metricsSection
+        case .follicular:
+            // Ernährungs-Tipp in der Aufbauphase
+            NutritionTipCard(
+                phase: viewModel.currentPhase,
+                recommendation: viewModel.nutritionRecommendation
+            )
+        case .ovulation:
+            // Performance-Statistiken am Peak
+            quickStats
+        case .luteal:
+            // Ernährungs-Tipp (PMS-Prävention) in der Lutealphase
+            NutritionTipCard(
+                phase: viewModel.currentPhase,
+                recommendation: viewModel.nutritionRecommendation
+            )
+        }
     }
 
-    private var todayHealthContext: DailyHealthContext? {
-        let today = Calendar.current.startOfDay(for: .now)
-        return dailyHealthContexts.first(where: {
-            Calendar.current.startOfDay(for: $0.date) == today
-        })
-    }
+    // MARK: - Feedback Card (abends)
 
     @ViewBuilder
     private func feedbackCard(for workout: WorkoutEntry) -> some View {
@@ -312,9 +320,7 @@ struct TodayScreen: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button {
-                    feedbackDismissedThisSession = true
-                } label: {
+                Button { feedbackDismissedThisSession = true } label: {
                     Image(systemName: "xmark")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(.secondary)
@@ -323,6 +329,7 @@ struct TodayScreen: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "checkin.skip", defaultValue: "Überspringen"))
             }
+
             HStack(spacing: 8) {
                 ForEach(DecisionFeedbackKind.allCases) { kind in
                     Button {
@@ -353,55 +360,7 @@ struct TodayScreen: View {
         .accessibilityElement(children: .contain)
     }
 
-    private var quickStats: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(String(localized: "today.quickStats"))
-                .font(.title3.weight(.semibold))
-
-            HStack(spacing: 12) {
-                QuickStatCard(
-                    title: String(localized: "today.untilPeriod"),
-                    value: "\(viewModel.daysUntilPeriod)",
-                    detail: String(localized: "today.days")
-                )
-                QuickStatCard(
-                    title: String(localized: "today.untilOvulation"),
-                    value: "\(viewModel.daysUntilOvulation)",
-                    detail: String(localized: "today.days")
-                )
-                QuickStatCard(
-                    title: String(localized: "today.confidence"),
-                    value: viewModel.confidenceLevel.localizedDescription,
-                    detail: viewModel.currentPhase.localizedName
-                )
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func todaySectionView(_ section: TodaySection) -> some View {
-        switch section {
-        case .timeline:
-            CycleTimelineView(
-                cycleDay: viewModel.cycleDay,
-                cycleLength: viewModel.cycleLength,
-                periodDuration: viewModel.periodDuration
-            )
-        case .phases:
-            phaseOverviewSection
-        case .metrics:
-            metricsSection
-        case .quickStats:
-            quickStats
-        case .recentEntries:
-            recentEntriesSection
-        case .nutrition:
-            NutritionTipCard(
-                phase: viewModel.currentPhase,
-                recommendation: viewModel.nutritionRecommendation
-            )
-        }
-    }
+    // MARK: - Metriken-Sektion
 
     private var metricsSection: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -426,125 +385,48 @@ struct TodayScreen: View {
         }
     }
 
-    private var phaseOverviewSection: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.elementSpacing) {
-            Text(String(localized: "today.phases.title"))
-                .font(.title3.weight(.semibold))
+    // MARK: - Quick Stats
 
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: AppDesign.Spacing.elementSpacing) {
-                ForEach(CyclePhase.allCases) { phase in
-                    Button {
-                        selectedPhase = phase
-                    } label: {
-                        PhaseOverviewCard(
-                            phase: phase,
-                            rangeLabel: phaseRangeLabel(for: phase),
-                            isCurrentPhase: phase == viewModel.currentPhase
-                        )
-                    }
-                    .buttonStyle(ScaleButtonStyle())
-                }
+    private var quickStats: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(String(localized: "today.quickStats"))
+                .font(.title3.weight(.semibold))
+            HStack(spacing: 12) {
+                QuickStatCard(
+                    title: String(localized: "today.untilPeriod"),
+                    value: "\(viewModel.daysUntilPeriod)",
+                    detail: String(localized: "today.days")
+                )
+                QuickStatCard(
+                    title: String(localized: "today.untilOvulation"),
+                    value: "\(viewModel.daysUntilOvulation)",
+                    detail: String(localized: "today.days")
+                )
+                QuickStatCard(
+                    title: String(localized: "today.confidence"),
+                    value: viewModel.confidenceLevel.localizedDescription,
+                    detail: viewModel.currentPhase.localizedName
+                )
             }
         }
     }
 
-    private func phaseRangeLabel(for phase: CyclePhase) -> String {
-        let days = phaseDays()
-        guard let phaseDays = days[phase], let first = phaseDays.first, let last = phaseDays.last else {
-            return "T-"
-        }
+    // MARK: - Hilfsfunktionen (unverändert)
 
-        if first == last {
-            return "T\(first)"
-        }
-
-        return "T\(first)-\(last)"
+    private var todayFeedbackWorkout: WorkoutEntry? {
+        let hour = Calendar.current.component(.hour, from: .now)
+        guard hour >= 17, hour < 23 else { return nil }
+        let today = Calendar.current.startOfDay(for: .now)
+        return workouts.first(where: {
+            Calendar.current.startOfDay(for: $0.date) == today && $0.decisionFeedback == nil
+        })
     }
 
-    private func phaseDays() -> [CyclePhase: [Int]] {
-        var grouped: [CyclePhase: [Int]] = [:]
-
-        for day in 1...viewModel.cycleLength {
-            let phase = CycleCalculator().phase(
-                cycleDay: day,
-                periodDuration: viewModel.periodDuration,
-                cycleLength: viewModel.cycleLength
-            )
-            grouped[phase, default: []].append(day)
-        }
-
-        return grouped
-    }
-
-    private var recentEntriesSection: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.elementSpacing) {
-            Text(String(localized: "today.recentEntries"))
-                .font(.title3.weight(.semibold))
-
-            if viewModel.recentEntries.isEmpty {
-                VStack(alignment: .leading, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(String(localized: "today.zeroState.title", defaultValue: "Noch kein Eintrag"))
-                            .font(.headline.weight(.semibold))
-                        Text(String(localized: "today.zeroState.body", defaultValue: "Starte jetzt – ein erster Eintrag hilft der App, dich besser zu verstehen."))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Label(
-                        String(localized: "today.zeroState.plusHint", defaultValue: "Neue Einträge findest du unten über das Plus."),
-                        systemImage: "plus.circle.fill"
-                    )
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(viewModel.currentPhase.accentColor)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(AppDesign.Spacing.cardPadding)
-                .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
-                        .strokeBorder(Color.primary.opacity(0.04), lineWidth: 1)
-                }
-            } else {
-                ForEach(viewModel.recentEntries) { entry in
-                    HStack(alignment: .top, spacing: 14) {
-                        Circle()
-                            .fill((entry.flow ?? .medium) == .heavy || (entry.flow ?? .medium) == .veryHeavy ? CyclePhase.menstruation.accentColor : viewModel.currentPhase.secondaryColor)
-                            .frame(width: 12, height: 12)
-                            .padding(.top, 6)
-                            .accessibilityHidden(true)
-
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(entry.date, format: .dateTime.day().month(.wide))
-                                .font(.headline)
-                            Text(entry.flow?.localizedName ?? String(localized: "today.entry.defaultFlow"))
-                                .font(.subheadline.weight(.medium))
-                            if let notes = entry.notes, notes.isEmpty == false {
-                                Text(notes)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-
-                        Spacer()
-
-                        if let mood = entry.mood {
-                            Text(mood.localizedName)
-                                .font(.footnote.weight(.semibold))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 8)
-                                .background(.ultraThinMaterial, in: Capsule())
-                        }
-                    }
-                    .padding(AppDesign.Spacing.cardPadding)
-                    .background(AppDesign.Palette.cardBackground, in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(0.03), lineWidth: 1)
-                    }
-                }
-            }
-        }
+    private var todayHealthContext: DailyHealthContext? {
+        let today = Calendar.current.startOfDay(for: .now)
+        return dailyHealthContexts.first(where: {
+            Calendar.current.startOfDay(for: $0.date) == today
+        })
     }
 
     private var refreshKey: Int {
@@ -560,16 +442,12 @@ struct TodayScreen: View {
 
     private func combineRecords(into hasher: inout Hasher) {
         hasher.combine(records.count)
-        for record in records {
-            hasher.combine(record.predictionStateSignature)
-        }
+        for record in records { hasher.combine(record.predictionStateSignature) }
     }
 
     private func combineEntries(into hasher: inout Hasher) {
         hasher.combine(entries.count)
-        for entry in entries {
-            hasher.combine(entry.predictionStateSignature)
-        }
+        for entry in entries { hasher.combine(entry.predictionStateSignature) }
     }
 
     private func combineWorkouts(into hasher: inout Hasher) {
@@ -611,48 +489,34 @@ struct TodayScreen: View {
         }
     }
 
+    private func phaseRangeLabel(for phase: CyclePhase) -> String {
+        let days = phaseDays()
+        guard let phaseDays = days[phase], let first = phaseDays.first, let last = phaseDays.last else { return "T-" }
+        return first == last ? "T\(first)" : "T\(first)-\(last)"
+    }
+
+    private func phaseDays() -> [CyclePhase: [Int]] {
+        var grouped: [CyclePhase: [Int]] = [:]
+        for day in 1...viewModel.cycleLength {
+            let phase = CycleCalculator().phase(cycleDay: day, periodDuration: viewModel.periodDuration, cycleLength: viewModel.cycleLength)
+            grouped[phase, default: []].append(day)
+        }
+        return grouped
+    }
+
     @MainActor
     private func synchronizeHealthData() async {
         await healthKitManager.requestAuthorizationIfNeeded()
-
-        _ = await healthKitManager.importWorkouts(
-            modelContext: modelContext,
-            settings: settings,
-            records: records,
-            existingWorkouts: workouts
-        )
-
-        let syncResult = await healthKitManager.synchronizeDailyHealthContextsWithVisibleProgress(
-            modelContext: modelContext,
-            settings: settings,
-            records: records
-        )
+        _ = await healthKitManager.importWorkouts(modelContext: modelContext, settings: settings, records: records, existingWorkouts: workouts)
+        let syncResult = await healthKitManager.synchronizeDailyHealthContextsWithVisibleProgress(modelContext: modelContext, settings: settings, records: records)
         let resolvedContexts = syncResult.contexts.isEmpty ? dailyHealthContexts : syncResult.contexts
         let resolvedWorkouts = currentWorkouts()
-
-        viewModel.update(
-            settings: settings,
-            records: records,
-            entries: entries,
-            workouts: resolvedWorkouts,
-            metrics: metrics,
-            dailyHealthContexts: resolvedContexts
-        )
-        viewModel.applyRecoverySnapshot(
-            syncResult.snapshot,
-            workouts: resolvedWorkouts,
-            metrics: metrics,
-            records: records,
-            dailyHealthContexts: resolvedContexts
-        )
+        viewModel.update(settings: settings, records: records, entries: entries, workouts: resolvedWorkouts, metrics: metrics, dailyHealthContexts: resolvedContexts)
+        viewModel.applyRecoverySnapshot(syncResult.snapshot, workouts: resolvedWorkouts, metrics: metrics, records: records, dailyHealthContexts: resolvedContexts)
     }
 
     private func currentWorkouts() -> [WorkoutEntry] {
-        (try? modelContext.fetch(
-            FetchDescriptor<WorkoutEntry>(
-                sortBy: [SortDescriptor(\.date, order: .reverse)]
-            )
-        )) ?? workouts
+        (try? modelContext.fetch(FetchDescriptor<WorkoutEntry>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? workouts
     }
 
     @MainActor
@@ -666,276 +530,100 @@ struct TodayScreen: View {
     }
 }
 
-private struct DailyHealthSyncStatusCard: View {
-    let status: HealthKitManager.DailyHealthSyncStatus
+// MARK: - Check-in Pille
 
-    private var tintColor: Color {
-        switch status.state {
-        case .synchronized:
-            return .green
-        case .failed:
-            return .red
-        case .hidden, .synchronizing:
-            return .blue
-        }
-    }
+private struct CheckInPill: View {
+    let phase: CyclePhase
+    let onTap: () -> Void
+
+    @State private var pulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(tintColor.opacity(status.isSuccessful ? 0.18 : 0.12))
-                    .frame(width: 42, height: 42)
-
-                if status.state == .synchronizing {
-                    ProgressView(value: status.progressValue)
-                        .progressViewStyle(.circular)
-                        .tint(tintColor)
-                        .frame(width: 26, height: 26)
-                } else {
-                    Image(systemName: iconName)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(tintColor)
+        Button(action: onTap) {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(phase.accentColor.opacity(0.15))
+                        .frame(width: 36, height: 36)
+                    Circle()
+                        .fill(phase.accentColor)
+                        .frame(width: 9, height: 9)
+                        .scaleEffect(pulse ? 1.35 : 1.0)
                 }
-            }
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(status.title)
+                Text(String(localized: "checkin.pill.title", defaultValue: "Wie geht es dir heute?"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
 
-                if let detail = status.detail, detail.isEmpty == false {
-                    Text(detail)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            Spacer()
-
-            if status.state == .synchronizing {
-                Text("\(status.progressPercent) %")
-                    .font(.headline.monospacedDigit())
-                    .foregroundStyle(tintColor)
-            } else if status.isSuccessful {
-                Text("100 %")
-                    .font(.headline.monospacedDigit())
-                    .foregroundStyle(.green)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(
-            RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
-                .fill(status.isSuccessful ? Color.green.opacity(0.12) : AppDesign.Palette.cardBackground)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
-                .strokeBorder(tintColor.opacity(status.isSuccessful ? 0.35 : 0.2), lineWidth: 1)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var iconName: String {
-        switch status.state {
-        case .synchronized:
-            return "checkmark.circle.fill"
-        case .failed:
-            return "exclamationmark.circle.fill"
-        case .hidden, .synchronizing:
-            return "arrow.triangle.2.circlepath.circle.fill"
-        }
-    }
-}
-
-private struct PhaseOverviewCard: View {
-    let phase: CyclePhase
-    let rangeLabel: String
-    let isCurrentPhase: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(phase.localizedName)
-                        .font(.headline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    Text(rangeLabel)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-
                 Spacer()
 
-                if isCurrentPhase {
-                    Text(String(localized: "today.phases.current"))
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(phase.accentColor)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 6)
-                        .background(phase.secondaryColor, in: Capsule())
-                }
-            }
-
-            MiniMetricRow(
-                title: String(localized: "today.energy"),
-                value: phase.energyScore,
-                qualitativeLabel: phase.energyLabel,
-                tint: phase.accentColor
-            )
-
-            MiniMetricRow(
-                title: String(localized: "today.strength"),
-                value: phase.strengthScore,
-                qualitativeLabel: phase.strengthLabel,
-                tint: phase.accentColor.opacity(0.72)
-            )
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(isCurrentPhase ? phase.accentColor.opacity(0.45) : .white.opacity(0.18), lineWidth: isCurrentPhase ? 1.5 : 1)
-        }
-    }
-}
-
-private struct MiniMetricRow: View {
-    let title: String
-    let value: Int
-    let qualitativeLabel: String
-    let tint: Color
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(title)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text(qualitativeLabel)
+                Image(systemName: "chevron.right")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(tint)
+                    .foregroundStyle(.secondary)
             }
-
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(.primary.opacity(0.08))
-                    Capsule()
-                        .fill(tint)
-                        .frame(width: proxy.size.width * CGFloat(value) / 100)
-                }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(phase.accentColor.opacity(0.20), lineWidth: 1)
             }
-            .frame(height: 8)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "checkin.pill.title", defaultValue: "Wie geht es dir heute?"))
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true)) {
+                pulse = true
+            }
         }
     }
 }
 
-private struct PhaseDetailSheet: View {
-    @Environment(\.dismiss) private var dismiss
+// MARK: - Workout Pill Tag
 
-    let phase: CyclePhase
-    let rangeLabel: String
-    let isCurrentPhase: Bool
+private struct WorkoutPillTag: View {
+    let workout: WorkoutEntry
+
+    private var durationMinutes: Int { Int(workout.durationSeconds / 60) }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            PhaseBadge(phase: phase)
-                            if isCurrentPhase {
-                                Text(String(localized: "today.phases.current"))
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(phase.accentColor)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 7)
-                                    .background(phase.secondaryColor, in: Capsule())
-                            }
-                        }
+        HStack(spacing: 8) {
+            Image(systemName: workout.sfSymbol)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(workout.phase.accentColor)
 
-                        Text(phase.localizedName)
-                            .font(.system(size: 30, weight: .bold, design: .rounded))
-                            .accessibilityAddTraits(.isHeader)
-
-                        Text(rangeLabel)
-                            .font(.headline.weight(.semibold))
-                            .foregroundStyle(.secondary)
-
-                        Text(phase.heroSummary)
-                            .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 4) {
+                    Text(workout.displayName)
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                    if workout.isPR {
+                        Text("PR")
+                            .font(.system(size: 8, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 2)
+                            .background(workout.phase.accentColor, in: Capsule())
                     }
-
-                    VStack(alignment: .leading, spacing: 12) {
-                        PhaseDetailRow(title: String(localized: "today.energy"), value: phase.energyLabel)
-                        PhaseDetailRow(title: String(localized: "today.strength"), value: phase.strengthLabel)
-                    }
-                    .padding(20)
-                    .background(phase.secondaryColor.opacity(0.95), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-
-                    detailCard(
-                        title: String(localized: "today.phaseDetail.bodyImpact"),
-                        body: phase.bodyImpact
-                    )
-
-                    detailCard(
-                        title: String(localized: "today.phaseDetail.trainingFocus"),
-                        body: phase.trainingFocus
-                    )
-
-                    detailCard(
-                        title: String(localized: "today.gymTip"),
-                        body: phase.gymTip
-                    )
                 }
-                .padding(20)
-            }
-            .navigationTitle(String(localized: "today.phaseDetail.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "sheet.log.cancel")) {
-                        dismiss()
-                    }
+                if durationMinutes > 0 {
+                    Text("\(durationMinutes) Min")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
-    }
-
-    @ViewBuilder
-    private func detailCard(title: String, body: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title)
-                .font(.headline)
-            Text(body)
-                .foregroundStyle(.secondary)
-        }
-        .padding(20)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(workout.phase.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(workout.displayName), \(durationMinutes) Minuten")
     }
 }
 
-private struct PhaseDetailRow: View {
-    let title: String
-    let value: String
-
-    var body: some View {
-        HStack {
-            Text(title)
-                .foregroundStyle(.secondary)
-            Spacer()
-            Text(value)
-                .fontWeight(.semibold)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue(value)
-    }
-}
+// MARK: - Quick Stat Card
 
 private struct QuickStatCard: View {
     let title: String
@@ -961,65 +649,86 @@ private struct QuickStatCard: View {
     }
 }
 
-private struct RecentWorkoutRow: View {
-    let workout: WorkoutEntry
+// MARK: - Phase Detail Sheet (unverändert)
 
-    private var durationMinutes: Int {
-        Int(workout.durationSeconds / 60)
-    }
+private struct PhaseDetailSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    let phase: CyclePhase
+    let rangeLabel: String
+    let isCurrentPhase: Bool
 
     var body: some View {
-        HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(workout.phase.accentColor.opacity(0.14))
-                    .frame(width: 44, height: 44)
-                Image(systemName: workout.sfSymbol)
-                    .font(.headline.weight(.semibold))
-                    .foregroundStyle(workout.phase.accentColor)
-            }
-
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Text(workout.displayName)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                    if workout.isPR {
-                        Text("PR")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(workout.phase.accentColor, in: Capsule())
-                    }
-                }
-                HStack(spacing: 6) {
-                    Text(workout.date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    if durationMinutes > 0 {
-                        Text("· \(durationMinutes) Min")
-                            .font(.caption)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            PhaseBadge(phase: phase)
+                            if isCurrentPhase {
+                                Text(String(localized: "today.phases.current"))
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(phase.accentColor)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 7)
+                                    .background(phase.secondaryColor, in: Capsule())
+                            }
+                        }
+                        Text(phase.localizedName)
+                            .font(.system(size: 30, weight: .bold, design: .rounded))
+                            .accessibilityAddTraits(.isHeader)
+                        Text(rangeLabel)
+                            .font(.headline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        Text(phase.heroSummary)
                             .foregroundStyle(.secondary)
                     }
+
+                    VStack(alignment: .leading, spacing: 12) {
+                        PhaseDetailRow(title: String(localized: "today.energy"), value: phase.energyLabel)
+                        PhaseDetailRow(title: String(localized: "today.strength"), value: phase.strengthLabel)
+                    }
+                    .padding(20)
+                    .background(phase.secondaryColor.opacity(0.95), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+
+                    detailCard(title: String(localized: "today.phaseDetail.bodyImpact"),    body: phase.bodyImpact)
+                    detailCard(title: String(localized: "today.phaseDetail.trainingFocus"), body: phase.trainingFocus)
+                    detailCard(title: String(localized: "today.gymTip"),                    body: phase.gymTip)
+                }
+                .padding(20)
+            }
+            .navigationTitle(String(localized: "today.phaseDetail.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "sheet.log.cancel")) { dismiss() }
                 }
             }
-
-            Spacer(minLength: 0)
-
-            Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
         }
-        .padding(14)
-        .background(AppDesign.Palette.cardBackground,
-                    in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.04), lineWidth: 1)
+    }
+
+    private func detailCard(title: String, body: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(.headline)
+            Text(body).foregroundStyle(.secondary)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(workout.displayName), \(durationMinutes) Minuten")
-        .accessibilityHint(String(localized: "today.recentWorkouts.hint", defaultValue: "Alle Aktivitäten anzeigen"))
+        .padding(20)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
+
+private struct PhaseDetailRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack {
+            Text(title).foregroundStyle(.secondary)
+            Spacer()
+            Text(value).fontWeight(.semibold)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(value)
     }
 }

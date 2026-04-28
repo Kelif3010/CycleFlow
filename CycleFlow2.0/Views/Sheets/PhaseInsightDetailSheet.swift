@@ -158,16 +158,28 @@ struct PhaseInsightDetailSheet: View {
         }
     }
 
-    private var expertTipBody: String {
+    private var expertTipBullets: [String] {
         switch phase {
         case .menstruation:
-            return String(localized: "phase.expertTip.body.menstruation", defaultValue: "In dieser Phase liegt dein Östrogen und Testosteron auf dem Tiefpunkt. Sanfte Bewegung fördert die Durchblutung und kann Krämpfe lindern — ohne den Körper zu überlasten.")
+            return [
+                String(localized: "phase.expertTip.bullet.menstruation.1", defaultValue: "Sanfte Bewegung statt Pause — Durchblutung lindert Krämpfe."),
+                String(localized: "phase.expertTip.bullet.menstruation.2", defaultValue: "Intensität nach Körpergefühl anpassen, nicht nach Plan."),
+            ]
         case .follicular:
-            return String(localized: "phase.expertTip.body.follicular", defaultValue: "Steigendes Östrogen macht diese Phase ideal für intensive Einheiten und neue Kraft-PRs. Dein Körper erholt sich schneller und die Motivation ist natürlich hoch.")
+            return [
+                String(localized: "phase.expertTip.bullet.follicular.1", defaultValue: "Jetzt sind Kraft-PRs am wahrscheinlichsten — nutze das Fenster."),
+                String(localized: "phase.expertTip.bullet.follicular.2", defaultValue: "Erholunszeit ist kürzer, Belastbarkeit höher als in anderen Phasen."),
+            ]
         case .ovulation:
-            return String(localized: "phase.expertTip.body.ovulation", defaultValue: "Östrogen und LH erreichen ihren Höhepunkt. Neuromuskuläre Koordination und Maximalkraft sind auf dem Peak — ideal für schwere Lifts und High-Intensity-Training.")
+            return [
+                String(localized: "phase.expertTip.bullet.ovulation.1", defaultValue: "Maximalkraft und Koordination auf dem Höhepunkt — ideal für Heavy Lifts."),
+                String(localized: "phase.expertTip.bullet.ovulation.2", defaultValue: "Das Energie-Fenster ist kurz. Jetzt pushen."),
+            ]
         case .luteal:
-            return String(localized: "phase.expertTip.body.luteal", defaultValue: "Progesteron steigt an und kann die Ausdauer beeinflussen. Halte die Intensität moderat — Kraft bleibt oft erhalten, Ausdauer variiert. Höre auf deinen Körper.")
+            return [
+                String(localized: "phase.expertTip.bullet.luteal.1", defaultValue: "Intensität moderat halten — Ausdauer variiert, Kraft bleibt oft erhalten."),
+                String(localized: "phase.expertTip.bullet.luteal.2", defaultValue: "Körpersignale ernst nehmen: mehr Schlaf, weniger Push bei Erschöpfung."),
+            ]
         }
     }
 
@@ -224,7 +236,6 @@ struct PhaseInsightDetailSheet: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 16) {
                         heroCard
-                        statsRow
                         activityList
                         healthSignalSection
                         expertTipCard
@@ -339,6 +350,10 @@ struct PhaseInsightDetailSheet: View {
                         .fill(Color.primary.opacity(0.08))
                         .frame(width: 1, height: 36)
 
+                    Rectangle()
+                        .fill(Color.primary.opacity(0.08))
+                        .frame(width: 1, height: 36)
+
                     // PRs
                     HStack(spacing: 8) {
                         Image(systemName: "trophy.fill")
@@ -354,6 +369,28 @@ struct PhaseInsightDetailSheet: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+
+                    if let rpe = avgRPE {
+                        Rectangle()
+                            .fill(Color.primary.opacity(0.08))
+                            .frame(width: 1, height: 36)
+
+                        // Avg RPE
+                        HStack(spacing: 8) {
+                            Image(systemName: "gauge.medium")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(accentColor)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(String(localized: "phase.rpe.label", defaultValue: "Ø RPE"))
+                                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                                    .foregroundStyle(.secondary)
+                                Text(String(format: "%.1f", rpe))
+                                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                                    .foregroundStyle(.primary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
@@ -551,7 +588,7 @@ struct PhaseInsightDetailSheet: View {
 
     private var expertTipCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(String(localized: "phase.expertTip.label", defaultValue: "Expertentipp"))
+            Text(String(localized: "phase.expertTip.label", defaultValue: "Trainings-Tipp"))
                 .font(.caption.weight(.bold)).fontDesign(.rounded)
                 .foregroundStyle(.secondary)
                 .tracking(1.2)
@@ -561,11 +598,20 @@ struct PhaseInsightDetailSheet: View {
                 .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundStyle(.primary)
 
-            Text(expertTipBody)
-                .font(.system(size: 14, weight: .regular, design: .rounded))
-                .foregroundStyle(.secondary)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(expertTipBullets, id: \.self) { bullet in
+                    HStack(alignment: .top, spacing: 10) {
+                        Circle()
+                            .fill(accentColor)
+                            .frame(width: 5, height: 5)
+                            .padding(.top, 6)
+                        Text(bullet)
+                            .font(.system(size: 14, weight: .regular, design: .rounded))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)

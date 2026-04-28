@@ -95,6 +95,7 @@ struct CyclePredictionValidationTests {
         )
     }
 
+    @MainActor
     @Test("future anchors clamp instead of masquerading as a late-cycle day")
     func futureAnchorsClampToSafeCycleDay() {
         let today = Calendar.current.startOfDay(for: .now)
@@ -124,6 +125,7 @@ struct CyclePredictionValidationTests {
         #expect(forecast.first?.cycleDay == 1)
     }
 
+    @MainActor
     @Test("forecast keeps exactly one period-start and one ovulation marker per full cycle")
     func forecastKeepsExactlyOneMarkerPerCycle() {
         let today = Calendar.current.startOfDay(for: .now)
@@ -220,6 +222,7 @@ struct CyclePredictionConfidenceTests {
 }
 
 @Suite("Cycle Prediction Audit - Adaptive Forecasting")
+@MainActor
 struct CyclePredictionAdaptiveForecastingTests {
     private let calculator = CycleCalculator()
 

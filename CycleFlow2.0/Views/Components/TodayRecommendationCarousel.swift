@@ -23,19 +23,9 @@ struct TodayRecommendationCarousel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text(String(localized: "today.recommendations.title", defaultValue: "Heute für dich"))
-                    .font(.title3.weight(.semibold))
-
-                Spacer()
-
-                Text(phase.localizedName)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(phase.accentColor)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(phase.accentColor.opacity(0.10), in: Capsule())
-            }
+            Text(String(localized: "today.recommendations.title", defaultValue: "Heute für dich"))
+                .font(.title3.weight(.semibold))
+                .padding(.horizontal, 1)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 recommendationRow
@@ -293,15 +283,7 @@ private struct TodayRecommendationCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
-                recommendationIcon
-
-                Spacer(minLength: 10)
-
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
-            }
+            recommendationIcon
 
             VStack(alignment: .leading, spacing: 5) {
                 Text(eyebrow)
@@ -311,7 +293,7 @@ private struct TodayRecommendationCard: View {
                     .foregroundStyle(accent)
 
                 Text(title)
-                    .font(.headline.weight(.semibold))
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -319,8 +301,7 @@ private struct TodayRecommendationCard: View {
                 Text(summary)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .lineLimit(3)
-                    .multilineTextAlignment(.leading)
+                    .lineLimit(1)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -348,10 +329,10 @@ private struct TodayRecommendationCard: View {
         ZStack {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(accent.opacity(0.12))
-                .frame(width: 46, height: 46)
+                .frame(width: 52, height: 52)
 
             Image(systemName: symbolName)
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: 20, weight: .bold))
                 .foregroundStyle(accent)
         }
     }

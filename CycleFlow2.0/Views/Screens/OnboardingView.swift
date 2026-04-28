@@ -4,7 +4,6 @@ import UIKit
 
 struct OnboardingView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.openURL) private var openURL
 
     let appViewModel: AppViewModel
     let settings: CycleSettings
@@ -12,6 +11,10 @@ struct OnboardingView: View {
 
     @State private var viewModel: OnboardingViewModel
     @State private var healthKitManager = HealthKitManager()
+    @State private var isTransitioning = false
+
+    @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(appViewModel: AppViewModel, settings: CycleSettings, records: [CycleRecord]) {
         self.appViewModel = appViewModel
@@ -20,30 +23,47 @@ struct OnboardingView: View {
         _viewModel = State(initialValue: OnboardingViewModel(settings: settings))
     }
 
+    // MARK: - Body
+
     var body: some View {
         NavigationStack {
-            ZStack(alignment: .bottom) {
-                AnimatedPhaseBackground(phase: backgroundPhase)
+            ZStack {
+                AnimatedPhaseBackground(phase: currentPhase)
 
-                VStack(alignment: .leading, spacing: 22) {
-                    progressHeader
+                VStack(spacing: 0) {
+                    dotProgressIndicator
+                        .padding(.top, 20)
+                        .padding(.bottom, 8)
+
                     ScrollView {
                         currentStepView
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 4)
-                            .padding(.bottom, scrollContentBottomInset)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding(.horizontal, 24)
+                            .padding(.top, 12)
+                            .padding(.bottom, 120)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .scrollIndicators(.hidden)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
 
-                bottomActions
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 16)
+                VStack {
+                    Spacer()
+                    bottomActions
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 32)
+                }
             }
+            .ignoresSafeArea(edges: .bottom)
             .navigationBarBackButtonHidden(true)
+            .overlay {
+                if isTransitioning {
+                    MagicTransitionOverlay(
+                        snapshot: viewModel.previewSnapshot,
+                        reduceMotion: reduceMotion
+                    )
+                    .transition(reduceMotion ? .identity : .opacity)
+                }
+            }
+            .animation(reduceMotion ? .none : AppDesign.Motion.smooth, value: isTransitioning)
         }
         .task {
             healthKitManager.refreshAuthorizationState()
@@ -53,77 +73,66 @@ struct OnboardingView: View {
         }
     }
 
-    private var backgroundPhase: CyclePhase {
-        switch viewModel.currentStep {
-        case .preview, .celebration:
-            viewModel.previewSnapshot.phase
-        default:
-            viewModel.currentStep.phase
-        }
+    // MARK: - Phase
+
+    private var currentPhase: CyclePhase {
+        viewModel.currentStep.phase
     }
 
-    private var scrollContentBottomInset: CGFloat {
-        viewModel.isFirstStep ? 128 : 196
-    }
+    // MARK: - Dot Progress
 
-    private var progressHeader: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(String(localized: "onboarding.title"))
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .fixedSize(horizontal: false, vertical: true)
+    private var dotProgressIndicator: some View {
+        HStack(spacing: 7) {
+            ForEach(OnboardingViewModel.Step.allCases) { step in
+                let isCurrent = step == viewModel.currentStep
+                let isPast = step.rawValue < viewModel.currentStep.rawValue
 
-                Spacer()
-
-                Text(
-                    String(
-                        format: String(localized: "onboarding.progress"),
-                        locale: .current,
-                        viewModel.currentStep.rawValue + 1,
-                        OnboardingViewModel.Step.allCases.count
+                Circle()
+                    .fill(
+                        (isCurrent || isPast)
+                        ? AnyShapeStyle(currentPhase.accentColor)
+                        : AnyShapeStyle(.white.opacity(0.25))
                     )
-                )
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.secondary)
+                    .frame(width: isCurrent ? 9 : 6, height: isCurrent ? 9 : 6)
+                    .animation(reduceMotion ? .none : .spring(response: 0.3, dampingFraction: 0.7), value: viewModel.currentStep)
             }
-
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(.white.opacity(0.18))
-                    Capsule()
-                        .fill(viewModel.currentStep.phase.accentColor)
-                        .frame(width: proxy.size.width * viewModel.progressValue)
-                }
-            }
-            .frame(height: 8)
-            .accessibilityLabel(String(localized: "onboarding.progress.accessibility.label", defaultValue: "Fortschritt"))
-            .accessibilityValue(
-                String(
-                    format: String(localized: "onboarding.progress.accessibility.value", defaultValue: "Schritt %@ von %@"),
-                    "\(viewModel.currentStep.rawValue + 1)",
-                    "\(OnboardingViewModel.Step.allCases.count)"
-                )
-            )
         }
+        .accessibilityLabel(String(
+            format: String(localized: "onboarding.progress.accessibility.value", defaultValue: "Schritt %@ von %@"),
+            "\(viewModel.currentStep.rawValue + 1)",
+            "\(OnboardingViewModel.Step.allCases.count)"
+        ))
     }
+
+    // MARK: - Step Views
 
     @ViewBuilder
     private var currentStepView: some View {
         switch viewModel.currentStep {
         case .welcome:
             WelcomeOnboardingStep()
-        case .setup:
-            SetupOnboardingStep(
-                knowsCycleLength: viewModel.knowsCycleLength,
+
+        case .cycleLength:
+            CycleLengthOnboardingStep(
                 cycleLength: viewModel.cycleLength,
-                periodDuration: viewModel.periodDuration,
-                onKnowledgeChange: viewModel.setKnowsCycleLength(_:),
-                onCycleLengthChange: viewModel.updateCycleLength(_:),
-                onPeriodDurationChange: viewModel.updatePeriodDuration(_:)
+                range: viewModel.cycleLengthRange,
+                onReset: viewModel.resetCycleLength,
+                onChange: viewModel.updateCycleLength(_:)
             )
+
+        case .periodDuration:
+            PeriodDurationOnboardingStep(
+                periodDuration: viewModel.periodDuration,
+                range: viewModel.periodDurationRange,
+                onChange: viewModel.updatePeriodDuration(_:)
+            )
+
         case .lastStart:
-            LastStartOnboardingStep(lastPeriodStartDate: $viewModel.lastPeriodStartDate)
+            LastStartOnboardingStep(
+                lastPeriodStartDate: $viewModel.lastPeriodStartDate,
+                accentColor: currentPhase.accentColor
+            )
+
         case .health:
             HealthOnboardingStep(
                 authorizationState: healthKitManager.authorizationState,
@@ -131,51 +140,93 @@ struct OnboardingView: View {
                 onConnect: requestHealthAuthorization,
                 onOpenSettings: openAppSettings
             )
-        case .preview:
-            PreviewOnboardingStep(snapshot: viewModel.previewSnapshot)
-        case .celebration:
-            CelebrationOnboardingStep(snapshot: viewModel.previewSnapshot)
+
         case .trainingGoal:
-            TrainingGoalOnboardingStep(selectedGoal: $viewModel.selectedTrainingGoal)
+            TrainingGoalOnboardingStep(
+                selectedGoal: $viewModel.selectedTrainingGoal,
+                accentColor: currentPhase.accentColor
+            )
         }
     }
+
+    // MARK: - Bottom Actions
 
     private var bottomActions: some View {
-        VStack(spacing: 12) {
-            Button(action: primaryAction) {
-                Text(viewModel.continueTitle)
-                    .fontWeight(.semibold)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 17)
-                    .background(backgroundPhase.accentColor, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .foregroundStyle(.white)
+        VStack(spacing: 10) {
+            let isHealthScreen = viewModel.currentStep == .health
+            let isHealthUnknown = isHealthScreen && healthKitManager.authorizationState == .unknown
+
+            // Primary button (hide if we are on Health screen and haven't connected yet)
+            if !isHealthUnknown {
+                Button(action: primaryAction) {
+                    Text(viewModel.continueTitle)
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 17)
+                        .background(currentPhase.accentColor, in: RoundedRectangle(cornerRadius: AppDesign.Radius.button, style: .continuous))
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
             }
 
-            if viewModel.currentStep == .trainingGoal {
+            // Secondary: back or skip
+            if isHealthUnknown {
+                Button(action: {
+                    viewModel.wantsHealthSync = false
+                    primaryAction()
+                }) {
+                    Text(String(localized: "onboarding.skip.now", defaultValue: "Nicht jetzt"))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                }
+                .buttonStyle(.plain)
+            } else if viewModel.currentStep == .trainingGoal {
                 Button(action: completeOnboarding) {
                     Text(String(localized: "onboarding.skip", defaultValue: "Überspringen"))
-                        .fontWeight(.medium)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 17)
-                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .padding(.vertical, 10)
                 }
-            } else if viewModel.isFirstStep == false {
+                .buttonStyle(.plain)
+            } else if !viewModel.isFirstStep {
                 Button(action: viewModel.goToPreviousStep) {
-                    Text(String(localized: "onboarding.back"))
-                        .fontWeight(.medium)
+                    Text(String(localized: "onboarding.back", defaultValue: "Zurück"))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 17)
-                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .padding(.vertical, 10)
                 }
+                .buttonStyle(.plain)
             }
         }
     }
+
+    // MARK: - Actions
 
     private func primaryAction() {
         if viewModel.isLastStep {
-            completeOnboarding()
+            startMagicTransition()
         } else {
-            viewModel.goToNextStep()
+            withAnimation(reduceMotion ? .none : AppDesign.Motion.smooth) {
+                viewModel.goToNextStep()
+            }
+        }
+    }
+
+    private func startMagicTransition() {
+        if reduceMotion {
+            completeOnboarding()
+            return
+        }
+        withAnimation(.easeIn(duration: 0.35)) {
+            isTransitioning = true
+        }
+        Task {
+            try? await Task.sleep(for: .milliseconds(1600))
+            completeOnboarding()
         }
     }
 
@@ -200,423 +251,257 @@ struct OnboardingView: View {
     }
 
     private func openAppSettings() {
-        guard let url = URL(string: UIApplication.openSettingsURLString) else {
-            return
-        }
-
+        guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
         openURL(url)
     }
 }
 
-// MARK: - Training Goal Onboarding Step
+// MARK: - Magic Transition Overlay
 
-private struct TrainingGoalOnboardingStep: View {
-    @Binding var selectedGoal: TrainingGoal
+private struct MagicTransitionOverlay: View {
+    let snapshot: OnboardingViewModel.PreviewSnapshot
+    let reduceMotion: Bool
+
+    @State private var appeared = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(String(localized: "onboarding.trainingGoal.title", defaultValue: "Was ist dein Trainingsfokus?"))
-                    .font(.title2.weight(.bold))
-                    .fixedSize(horizontal: false, vertical: true)
+        ZStack {
+            snapshot.phase.surfaceGradient
+                .ignoresSafeArea()
 
-                Text(String(localized: "onboarding.trainingGoal.subtitle", defaultValue: "CycleFlow passt deine Workout-Vorschläge an. Du kannst das jederzeit in den Einstellungen ändern."))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            VStack(spacing: 20) {
+                Image(systemName: snapshot.phase.symbolName)
+                    .font(.system(size: 52, weight: .bold))
+                    .foregroundStyle(.white)
+                    .opacity(appeared ? 1 : 0)
+                    .scaleEffect(appeared ? 1 : 0.7)
 
-            VStack(spacing: 12) {
-                ForEach(TrainingGoal.allCases) { goal in
-                    GoalCard(goal: goal, isSelected: selectedGoal == goal) {
-                        selectedGoal = goal
-                    }
+                VStack(spacing: 8) {
+                    Text("\(snapshot.phase.localizedName) · \(snapshot.cycleDayLabel)")
+                        .font(.headline)
+                        .foregroundStyle(.white.opacity(0.85))
+
+                    Text(snapshot.focusTitle)
+                        .font(.system(size: 36, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
                 }
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared ? 0 : 12)
+
+                Text(String(localized: "onboarding.transition.message", defaultValue: "Dein Flow ist bereit."))
+                    .font(.title3.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.75))
+                    .opacity(appeared ? 1 : 0)
+            }
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 32)
+        }
+        .onAppear {
+            guard !reduceMotion else {
+                appeared = true
+                return
+            }
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.75).delay(0.1)) {
+                appeared = true
             }
         }
     }
 }
 
-private struct GoalCard: View {
-    let goal: TrainingGoal
-    let isSelected: Bool
-    let onTap: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 14) {
-                ZStack {
-                    Circle()
-                        .fill(isSelected ? Color.accentColor.opacity(0.16) : Color(uiColor: .tertiarySystemFill))
-                        .frame(width: 44, height: 44)
-                    Image(systemName: goal.icon)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
-                }
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(goal.localizedName)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    Text(goal.localizedDescription)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer()
-
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 20))
-                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary.opacity(0.4))
-            }
-            .padding(14)
-            .background(
-                AppDesign.Palette.cardBackground,
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(
-                        isSelected ? Color.accentColor.opacity(0.5) : Color.clear,
-                        lineWidth: 1.5
-                    )
-            }
-        }
-        .buttonStyle(.plain)
-        .animation(.easeInOut(duration: 0.15), value: isSelected)
-    }
-}
+// MARK: - Screen 1: Welcome
 
 private struct WelcomeOnboardingStep: View {
-    @State private var revealHighlights = false
-
-    private let highlights: [(icon: String, title: LocalizedStringKey)] = [
-        ("sparkles", "onboarding.welcome.highlight1"),
-        ("chart.line.uptrend.xyaxis", "onboarding.welcome.highlight2"),
-        ("figure.strengthtraining.traditional", "onboarding.welcome.highlight3"),
-    ]
+    @State private var appeared = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(String(localized: "onboarding.welcome.title"))
-                    .font(.system(size: 38, weight: .bold, design: .rounded))
-                Text(String(localized: "onboarding.welcome.body"))
-                    .font(.title3.weight(.medium))
-                    .foregroundStyle(.secondary)
-            }
-
-            VStack(spacing: 14) {
-                ForEach(Array(highlights.enumerated()), id: \.offset) { item in
-                    HStack(spacing: 14) {
-                        Image(systemName: item.element.icon)
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 50, height: 50)
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-
-                        Text(item.element.title)
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(.primary)
-
-                        Spacer()
-                    }
-                    .padding(18)
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .opacity(revealHighlights ? 1 : 0)
-                    .offset(y: revealHighlights ? 0 : 16)
-                    .animation(.spring(response: 0.55, dampingFraction: 0.82).delay(Double(item.offset) * 0.08), value: revealHighlights)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .task {
-            revealHighlights = true
-        }
-    }
-}
-
-private struct SetupOnboardingStep: View {
-    let knowsCycleLength: Bool
-    let cycleLength: Int
-    let periodDuration: Int
-    let onKnowledgeChange: (Bool) -> Void
-    let onCycleLengthChange: (Int) -> Void
-    let onPeriodDurationChange: (Int) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            stepHeader(
-                title: String(localized: "onboarding.setup.title"),
-                body: String(localized: "onboarding.setup.body")
-            )
-
-            VStack(alignment: .leading, spacing: 14) {
-                Text(
-                    String(
-                        localized: "onboarding.setup.knowsCycleLength",
-                        defaultValue: "Weißt du deine Zykluslänge ungefähr?"
-                    )
-                )
-                .font(.headline)
-
-                Text(
-                    String(
-                        localized: "onboarding.setup.knowsCycleLength.body",
-                        defaultValue: "Wenn nicht, starten wir sicher mit 28 Tagen. Du kannst das später jederzeit ändern."
-                    )
-                )
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        VStack(alignment: .center, spacing: 16) {
+            Text(String(localized: "onboarding.welcome.headline", defaultValue: "Dein Zyklus.\nDein Rhythmus."))
+                .font(.system(size: 44, weight: .bold, design: .rounded))
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared ? 0 : (reduceMotion ? 0 : 20))
 
-                HStack(spacing: 12) {
-                    OnboardingChoiceButton(
-                        title: String(
-                            localized: "onboarding.setup.knowsCycleLength.yes",
-                            defaultValue: "Ja, ungefähr"
-                        ),
-                        subtitle: String(
-                            localized: "onboarding.setup.knowsCycleLength.yesBody",
-                            defaultValue: "Ich stelle den Wert jetzt ein."
-                        ),
-                        systemImage: "checkmark.circle.fill",
-                        isSelected: knowsCycleLength,
-                        tint: CyclePhase.ovulation.accentColor,
-                        action: {
-                            onKnowledgeChange(true)
-                        }
-                    )
-
-                    OnboardingChoiceButton(
-                        title: String(
-                            localized: "onboarding.setup.knowsCycleLength.no",
-                            defaultValue: "Nein"
-                        ),
-                        subtitle: String(
-                            localized: "onboarding.setup.knowsCycleLength.noBody",
-                            defaultValue: "Starte mit 28 Tagen."
-                        ),
-                        systemImage: "arrow.trianglehead.clockwise",
-                        isSelected: knowsCycleLength == false,
-                        tint: CyclePhase.follicular.accentColor,
-                        action: {
-                            onKnowledgeChange(false)
-                        }
-                    )
-                }
-            }
-            .padding(20)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-
-            if knowsCycleLength {
-                OnboardingStepperCard(
-                    title: String(localized: "onboarding.setup.cycleLength"),
-                    subtitle: String(
-                        localized: "onboarding.setup.cycleLength.hint",
-                        defaultValue: "Passe nur an, wenn du deine typische Länge ungefähr kennst."
-                    ),
-                    valueText: "\(cycleLength) \(String(localized: "calendar.days", defaultValue: "Tage"))",
-                    tint: CyclePhase.ovulation.accentColor,
-                    value: cycleLength,
-                    range: 21...45,
-                    onChange: onCycleLengthChange
-                )
-            } else {
-                VStack(alignment: .leading, spacing: 12) {
-                    Label(
-                        String(
-                            localized: "onboarding.setup.defaultCycleLength.title",
-                            defaultValue: "Kein Problem, wir starten mit 28 Tagen."
-                        ),
-                        systemImage: "sparkles"
-                    )
-                    .font(.headline)
-                    .foregroundStyle(CyclePhase.follicular.accentColor)
-
-                    Text(
-                        String(
-                            localized: "onboarding.setup.defaultCycleLength.body",
-                            defaultValue: "Sobald du ein paar Einträge gesammelt hast, kannst du deinen Wert später in den Einstellungen anpassen."
-                        )
-                    )
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                    Text("\(cycleLength) \(String(localized: "calendar.days", defaultValue: "Tage"))")
-                        .font(.title3.weight(.bold))
-                        .contentTransition(.numericText())
-                }
-                .padding(20)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-            }
-
-            OnboardingStepperCard(
-                title: String(localized: "onboarding.setup.periodDuration"),
-                subtitle: String(
-                    localized: "onboarding.setup.periodDuration.hint",
-                    defaultValue: "Auch hier reicht eine ehrliche Näherung. Du kannst alles später ändern."
-                ),
-                valueText: "\(periodDuration) \(String(localized: "calendar.days", defaultValue: "Tage"))",
-                tint: CyclePhase.menstruation.accentColor,
-                value: periodDuration,
-                range: 1...min(14, cycleLength),
-                onChange: onPeriodDurationChange
-            )
-        }
-    }
-}
-
-private struct LastStartOnboardingStep: View {
-    @Binding var lastPeriodStartDate: Date
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            stepHeader(
-                title: String(localized: "onboarding.lastStart.title"),
-                body: String(localized: "onboarding.lastStart.body")
-            )
-
-            VStack(alignment: .leading, spacing: 16) {
-                DatePicker(
-                    String(localized: "onboarding.lastStart.label"),
-                    selection: $lastPeriodStartDate,
-                    in: ...Date(),
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.graphical)
-            }
-            .padding(20)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        }
-    }
-}
-
-private struct PreviewOnboardingStep: View {
-    let snapshot: OnboardingViewModel.PreviewSnapshot
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            stepHeader(
-                title: String(
-                    localized: "onboarding.preview.title",
-                    defaultValue: "Dein Quick Win für heute"
-                ),
-                body: String(
-                    localized: "onboarding.preview.body",
-                    defaultValue: "Bevor du fertig bist, siehst du schon den Kernnutzen von CycleFlow: deinen Tagesfokus."
-                )
-            )
-
-            VStack(alignment: .leading, spacing: 14) {
-                Text(
-                    String(
-                        localized: "onboarding.preview.card.title",
-                        defaultValue: "So sieht dein heutiger Fokus aus"
-                    )
-                )
-                .font(.headline)
-
-                HStack(alignment: .top, spacing: 16) {
-                    ZStack {
-                        Circle()
-                            .fill(snapshot.phase.accentColor.opacity(0.18))
-                            .frame(width: 60, height: 60)
-
-                        Image(systemName: snapshot.phase.symbolName)
-                            .font(.title2.weight(.bold))
-                            .foregroundStyle(snapshot.phase.accentColor)
-                    }
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("\(snapshot.phase.localizedName) — \(snapshot.focus.title)")
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        Text(snapshot.focus.summary)
-                            .font(.body.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
-                Divider()
-
-                Label(snapshot.cycleDayLabel, systemImage: "calendar")
-                    .font(.subheadline.weight(.semibold))
-                Label(snapshot.phase.trainingFocus, systemImage: "figure.strengthtraining.traditional")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(20)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-
-            Text(
-                String(
-                    localized: "onboarding.preview.hint",
-                    defaultValue: "Nach dem letzten Schritt landest du direkt beim ersten Eintrag statt in einer leeren App."
-                )
-            )
-            .font(.footnote.weight(.medium))
-            .foregroundStyle(.secondary)
-        }
-    }
-}
-
-private struct CelebrationOnboardingStep: View {
-    let snapshot: OnboardingViewModel.PreviewSnapshot
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            stepHeader(
-                title: String(
-                    localized: "onboarding.celebration.title",
-                    defaultValue: "Bereit."
-                ),
-                body: String(
-                    localized: "onboarding.celebration.body",
-                    defaultValue: "Dein Today-Tab ist eingerichtet. Der nächste Tap öffnet direkt deinen ersten Eintrag."
-                )
-            )
-
-            VStack(spacing: 18) {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 54, weight: .bold))
-                    .foregroundStyle(snapshot.phase.accentColor)
-
-                Text("\(snapshot.phase.localizedName) • \(snapshot.focus.title)")
-                    .font(.title3.weight(.bold))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text(
-                    String(
-                        localized: "onboarding.celebration.detail",
-                        defaultValue: "Dein erster Eintrag macht die App sofort persönlicher und bringt dich direkt in den echten Daily-Flow."
-                    )
-                )
+            Text(String(localized: "onboarding.welcome.body", defaultValue: "Dein Training. Abgestimmt auf deinen Körper."))
+                .font(.title3.weight(.medium))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared ? 0 : (reduceMotion ? 0 : 12))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 32)
+        .task {
+            guard !reduceMotion else { appeared = true; return }
+            withAnimation(.spring(response: 0.65, dampingFraction: 0.8)) {
+                appeared = true
             }
-            .frame(maxWidth: .infinity)
-            .padding(24)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-
-            Text(
-                String(
-                    localized: "onboarding.celebration.footer",
-                    defaultValue: "Import aus Apple Health oder Clue kannst du später jederzeit in den Einstellungen nachholen."
-                )
-            )
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.secondary)
         }
     }
 }
+
+// MARK: - Screen 2: Cycle Length
+
+private struct CycleLengthOnboardingStep: View {
+    let cycleLength: Int
+    let range: ClosedRange<Int>
+    let onReset: () -> Void
+    let onChange: (Int) -> Void
+
+    @State private var selection: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(cycleLength: Int, range: ClosedRange<Int>, onReset: @escaping () -> Void, onChange: @escaping (Int) -> Void) {
+        self.cycleLength = cycleLength
+        self.range = range
+        self.onReset = onReset
+        self.onChange = onChange
+        _selection = State(initialValue: cycleLength)
+    }
+
+    var body: some View {
+        VStack(alignment: .center, spacing: 32) {
+            stepTitle(
+                String(localized: "onboarding.cycleLength.title", defaultValue: "Wie lang ist\ndein Zyklus?")
+            )
+
+            VStack(spacing: 4) {
+                Picker(
+                    String(localized: "onboarding.setup.cycleLength"),
+                    selection: $selection
+                ) {
+                    ForEach(range, id: \.self) { day in
+                        Text("\(day)")
+                            .font(.system(size: 28, weight: .semibold, design: .rounded))
+                            .tag(day)
+                    }
+                }
+                .pickerStyle(.wheel)
+                .frame(height: 160)
+                .onChange(of: selection) { _, newValue in
+                    onChange(newValue)
+                    AppDesign.Haptics.selection()
+                }
+
+                Text(String(localized: "calendar.days", defaultValue: "Tage"))
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+
+            Button(action: {
+                withAnimation(reduceMotion ? .none : AppDesign.Motion.snappy) {
+                    selection = 28
+                    onReset()
+                }
+            }) {
+                Text(String(localized: "onboarding.cycleLength.unsure", defaultValue: "Ich bin mir nicht sicher"))
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 16)
+        .onChange(of: cycleLength) { _, newValue in
+            if newValue != selection { selection = newValue }
+        }
+    }
+}
+
+// MARK: - Screen 3: Period Duration
+
+private struct PeriodDurationOnboardingStep: View {
+    let periodDuration: Int
+    let range: ClosedRange<Int>
+    let onChange: (Int) -> Void
+
+    @State private var selection: Int
+
+    init(periodDuration: Int, range: ClosedRange<Int>, onChange: @escaping (Int) -> Void) {
+        self.periodDuration = periodDuration
+        self.range = range
+        self.onChange = onChange
+        _selection = State(initialValue: periodDuration)
+    }
+
+    var body: some View {
+        VStack(alignment: .center, spacing: 32) {
+            stepTitle(
+                String(localized: "onboarding.periodDuration.title", defaultValue: "Wie lange dauert\ndeine Periode?")
+            )
+
+            VStack(spacing: 4) {
+                Picker(
+                    String(localized: "onboarding.setup.periodDuration"),
+                    selection: $selection
+                ) {
+                    ForEach(range, id: \.self) { day in
+                        Text("\(day)")
+                            .font(.system(size: 28, weight: .semibold, design: .rounded))
+                            .tag(day)
+                    }
+                }
+                .pickerStyle(.wheel)
+                .frame(height: 160)
+                .onChange(of: selection) { _, newValue in
+                    onChange(newValue)
+                    AppDesign.Haptics.selection()
+                }
+
+                Text(String(localized: "calendar.days", defaultValue: "Tage"))
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+
+            Text(String(localized: "onboarding.periodDuration.hint", defaultValue: "Ungefähr ist gut genug."))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 16)
+        .onChange(of: periodDuration) { _, newValue in
+            if newValue != selection { selection = newValue }
+        }
+    }
+}
+
+// MARK: - Screen 4: Last Period Start
+
+private struct LastStartOnboardingStep: View {
+    @Binding var lastPeriodStartDate: Date
+    let accentColor: Color
+
+    var body: some View {
+        VStack(alignment: .center, spacing: 24) {
+            stepTitle(
+                String(localized: "onboarding.lastStart.title", defaultValue: "Wann hat deine letzte\nPeriode begonnen?")
+            )
+
+            DatePicker(
+                String(localized: "onboarding.lastStart.label"),
+                selection: $lastPeriodStartDate,
+                in: ...Date(),
+                displayedComponents: .date
+            )
+            .datePickerStyle(.graphical)
+            .tint(accentColor)
+            .environment(\.layoutDirection, .leftToRight) // Optional ensure correct layout
+
+            Text(String(localized: "onboarding.lastStart.hint", defaultValue: "Ungefähr ist gut genug."))
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 16)
+    }
+}
+
+// MARK: - Screen 5: Health
 
 private struct HealthOnboardingStep: View {
     let authorizationState: HealthKitManager.AuthorizationState
@@ -625,233 +510,173 @@ private struct HealthOnboardingStep: View {
     let onOpenSettings: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            stepHeader(
-                title: String(localized: "onboarding.health.title"),
-                body: String(localized: "onboarding.health.body")
+        VStack(alignment: .center, spacing: 32) {
+            stepTitle(
+                String(localized: "onboarding.health.headline", defaultValue: "Deine Daten,\ndeine Kontrolle.")
             )
 
-            VStack(alignment: .leading, spacing: 14) {
-                HealthDataTypeRow(
-                    symbol: "drop.fill",
-                    title: String(localized: "onboarding.health.typePeriodTitle"),
-                    detail: String(localized: "onboarding.health.typePeriodBody")
-                )
-                HealthDataTypeRow(
-                    symbol: "figure.run",
-                    title: String(localized: "onboarding.health.typeWorkoutTitle"),
-                    detail: String(localized: "onboarding.health.typeWorkoutBody")
-                )
-                HealthDataTypeRow(
-                    symbol: "moon.zzz.fill",
-                    title: String(localized: "onboarding.health.typeRecoveryTitle"),
-                    detail: String(localized: "onboarding.health.typeRecoveryBody")
-                )
-            }
-            .padding(20)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            VStack(spacing: 24) {
+                // Large Health symbol
+                Image(systemName: "heart.text.square.fill")
+                    .font(.system(size: 64))
+                    .foregroundStyle(CyclePhase.follicular.accentColor)
+                    .frame(maxWidth: .infinity)
 
-            VStack(alignment: .leading, spacing: 12) {
-                Text(statusTitle)
-                    .font(.headline)
-                Text(statusBody)
-                    .foregroundStyle(.secondary)
+                // CTA
+                connectButton
+                    .padding(.top, 8)
 
-                if authorizationState == .unknown {
-                    Button(String(localized: "onboarding.health.connect")) {
-                        onConnect()
-                    }
-                    .font(.subheadline.weight(.semibold))
-                } else if authorizationState == .denied {
-                    Button(String(localized: "settings.openSettings")) {
-                        onOpenSettings()
-                    }
-                    .font(.subheadline.weight(.semibold))
-                } else if isSyncEnabled {
-                    Label(String(localized: "onboarding.health.connected"), systemImage: "checkmark.circle.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(CyclePhase.follicular.accentColor)
-                }
+                // Privacy note
+                Text(String(localized: "onboarding.health.privacyNote", defaultValue: "Daten bleiben sicher auf deinem iPhone."))
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center)
             }
-            .padding(20)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-
-            VStack(alignment: .leading, spacing: 10) {
-                Text(String(localized: "settings.disclaimerTitle"))
-                    .font(.headline)
-                Text(String(localized: "settings.disclaimerBody"))
-                    .foregroundStyle(.secondary)
-            }
-            .padding(20)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 16)
     }
 
-    private var statusTitle: String {
+    @ViewBuilder
+    private var connectButton: some View {
         switch authorizationState {
         case .unknown:
-            return String(localized: "onboarding.health.statusUnknownTitle")
-        case .authorized:
-            return String(localized: "onboarding.health.statusAuthorizedTitle")
-        case .denied:
-            return String(
-                localized: "onboarding.health.statusLimitedTitle",
-                defaultValue: "Apple Health nicht vollständig verbunden"
-            )
-        case .unavailable:
-            return String(localized: "onboarding.health.statusUnavailableTitle")
-        }
-    }
+            Button(action: onConnect) {
+                Text(String(localized: "onboarding.health.connect", defaultValue: "Apple Health verbinden"))
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 17)
+                    .background(CyclePhase.follicular.accentColor, in: RoundedRectangle(cornerRadius: AppDesign.Radius.button, style: .continuous))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity)
 
-    private var statusBody: String {
-        switch authorizationState {
-        case .unknown:
-            return String(localized: "onboarding.health.statusUnknownBody")
         case .authorized:
-            return String(localized: "onboarding.health.statusAuthorizedBody")
+            VStack(spacing: 12) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 32))
+                    .foregroundStyle(CyclePhase.follicular.accentColor)
+                Text(String(localized: "onboarding.health.connected", defaultValue: "Verbunden"))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(CyclePhase.follicular.accentColor)
+            }
+            .frame(maxWidth: .infinity)
+
         case .denied:
-            return String(
-                localized: "onboarding.health.statusLimitedBody",
-                defaultValue: "CycleFlow darf aktuell nicht in Apple Health schreiben. Wenn du nur einzelne Bereiche erlaubt hast, ist das okay: Lesen und Import können je nach Auswahl trotzdem funktionieren. Für vollständigen Sync kannst du die Berechtigungen später in den iPhone-Einstellungen anpassen."
-            )
+            Button(action: onOpenSettings) {
+                Text(String(localized: "settings.openSettings", defaultValue: "Einstellungen öffnen"))
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 17)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: AppDesign.Radius.button, style: .continuous))
+                    .foregroundStyle(.primary)
+            }
+            .buttonStyle(.plain)
+
         case .unavailable:
-            return String(localized: "onboarding.health.statusUnavailableBody")
+            Text(String(localized: "onboarding.health.statusUnavailableTitle", defaultValue: "Health auf diesem Gerät nicht verfügbar"))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
         }
     }
 }
 
-private struct OnboardingStepperCard: View {
-    let title: String
-    let subtitle: String
-    let valueText: String
-    let tint: Color
-    let value: Int
-    let range: ClosedRange<Int>
-    let onChange: (Int) -> Void
+// MARK: - Screen 6: Training Goal
+
+private struct TrainingGoalOnboardingStep: View {
+    @Binding var selectedGoal: TrainingGoal
+    let accentColor: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title)
-                    .font(.headline)
-                Text(subtitle)
-                    .font(.footnote)
+        VStack(alignment: .center, spacing: 24) {
+            VStack(alignment: .center, spacing: 6) {
+                stepTitle(
+                    String(localized: "onboarding.trainingGoal.title", defaultValue: "Was ist dein\nTrainingsfokus?")
+                )
+
+                Text(String(localized: "onboarding.trainingGoal.changeable", defaultValue: "Jederzeit änderbar."))
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.center)
             }
+            .padding(.top, 16)
 
-            HStack(alignment: .firstTextBaseline) {
-                Text(valueText)
-                    .font(.title3.weight(.bold))
-                    .contentTransition(.numericText())
-                Spacer()
-            }
-
-            Stepper(
-                value: Binding(
-                    get: { value },
-                    set: onChange
-                ),
-                in: range
-            ) {
-                Text(
-                    String(
-                        localized: "onboarding.stepper.adjust",
-                        defaultValue: "Mit Plus oder Minus anpassen"
+            VStack(spacing: 12) {
+                ForEach(TrainingGoal.allCases) { goal in
+                    GoalTile(
+                        goal: goal,
+                        isSelected: selectedGoal == goal,
+                        accentColor: accentColor,
+                        onTap: { selectedGoal = goal }
                     )
-                )
-                .font(.subheadline.weight(.semibold))
+                }
             }
-            .tint(tint)
         }
-        .padding(20)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .frame(maxWidth: .infinity)
     }
 }
 
-private struct OnboardingChoiceButton: View {
-    let title: String
-    let subtitle: String
-    let systemImage: String
+private struct GoalTile: View {
+    let goal: TrainingGoal
     let isSelected: Bool
-    let tint: Color
-    let action: () -> Void
+    let accentColor: Color
+    let onTap: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    Image(systemName: systemImage)
-                        .font(.headline.weight(.bold))
-                    Text(title)
-                        .font(.subheadline.weight(.semibold))
-                        .fixedSize(horizontal: false, vertical: true)
+        Button(action: {
+            onTap()
+            AppDesign.Haptics.selection()
+        }) {
+            HStack(spacing: 16) {
+                ZStack {
+                    Circle()
+                        .fill(isSelected ? accentColor.opacity(0.18) : Color.white.opacity(0.08))
+                        .frame(width: 50, height: 50)
+                    Image(systemName: goal.icon)
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(isSelected ? accentColor : .secondary)
                 }
 
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(goal.localizedName)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.primary)
+
+                Spacer()
+
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 22))
+                    .foregroundStyle(isSelected ? accentColor : Color.secondary.opacity(0.35))
             }
-            .frame(maxWidth: .infinity, minHeight: 108, alignment: .topLeading)
-            .padding(16)
-            .background(backgroundStyle, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(borderColor, lineWidth: isSelected ? 2 : 1)
-            )
-            .foregroundStyle(foregroundStyle)
+            .padding(18)
+            .background {
+                RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
+                    .fill(isSelected ? accentColor.opacity(0.1) : Color.white.opacity(0.06))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
+                            .strokeBorder(
+                                isSelected ? accentColor.opacity(0.6) : Color.white.opacity(0.12),
+                                lineWidth: isSelected ? 1.5 : 1
+                            )
+                    }
+            }
         }
         .buttonStyle(.plain)
-    }
-
-    private var backgroundStyle: AnyShapeStyle {
-        if isSelected {
-            return AnyShapeStyle(tint.opacity(0.18))
-        }
-
-        return AnyShapeStyle(.ultraThinMaterial)
-    }
-
-    private var borderColor: Color {
-        isSelected ? tint : .white.opacity(0.16)
-    }
-
-    private var foregroundStyle: AnyShapeStyle {
-        AnyShapeStyle(isSelected ? tint : Color.primary)
+        .animation(reduceMotion ? .none : .spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
+        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }
 
-private struct HealthDataTypeRow: View {
-    let symbol: String
-    let title: String
-    let detail: String
+// MARK: - Shared Helpers
 
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol)
-                .foregroundStyle(CyclePhase.follicular.accentColor)
-                .frame(width: 18)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-}
-
-private func stepHeader(title: String, body: String) -> some View {
-    VStack(alignment: .leading, spacing: 10) {
-        Text(title)
-            .font(.system(size: 36, weight: .bold, design: .rounded))
-            .fixedSize(horizontal: false, vertical: true)
-        Text(body)
-            .font(.title3.weight(.medium))
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
+private func stepTitle(_ text: String) -> some View {
+    Text(text)
+        .font(.system(size: 34, weight: .bold, design: .rounded))
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
 }

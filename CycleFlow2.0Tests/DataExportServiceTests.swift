@@ -4,6 +4,7 @@ import Testing
 @testable import CycleFlow
 
 @Suite("DataExportService")
+@MainActor
 struct DataExportServiceTests {
     private let service = DataExportService()
 

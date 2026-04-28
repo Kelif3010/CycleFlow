@@ -434,6 +434,7 @@ struct SettingsScreen: View {
                     .premiumEntrance(delay: 0.35)
                     #endif
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, AppDesign.Spacing.screenPadding)
                 .padding(.vertical, 16)
             }
@@ -766,10 +767,13 @@ struct SettingsScreen: View {
                         Text(String(localized: "settings.premium.active.title", defaultValue: "CycleFlow Premium"))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.primary)
+                            .multilineTextAlignment(.leading)
                         Text(String(localized: "settings.premium.active.subtitle", defaultValue: "Alle Analysen & Features freigeschaltet"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     Spacer()
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.green)
@@ -802,10 +806,13 @@ struct SettingsScreen: View {
                             Text(String(localized: "settings.premium.cta.title", defaultValue: "CycleFlow Premium freischalten"))
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.primary)
+                                .multilineTextAlignment(.leading)
                             Text(String(localized: "settings.premium.cta.subtitle", defaultValue: "Muster-Analysen, Zyklusvergleich, Datenexport & mehr"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.leading)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         Spacer()
                         Image(systemName: "chevron.right")
                             .font(.caption.weight(.semibold))
@@ -830,55 +837,66 @@ struct SettingsScreen: View {
     // MARK: - Header Component
 
     private var headerSection: some View {
-        Section {
-            VStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center, spacing: 14) {
                 ZStack {
                     Circle()
                         .fill(Color.accentColor.gradient)
-                        .frame(width: 80, height: 80)
+                        .frame(width: 58, height: 58)
                     
                     Image(systemName: "person.fill")
-                        .font(.system(size: 40))
+                        .font(.system(size: 28, weight: .semibold))
                         .foregroundStyle(.white)
                 }
-                .padding(.top, 10)
 
-                VStack(spacing: 4) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(String(localized: "settings.profile.defaultName"))
                         .font(.title3.weight(.bold))
+                        .multilineTextAlignment(.leading)
                     
                     Text(String(localized: "settings.profile.status"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
                 }
-                
-                HStack(spacing: 20) {
-                    headerStatItem(
-                        title: String(localized: "settings.stats.cycles"),
-                        value: "\(records.count)"
-                    )
-                    Divider().frame(height: 30)
-                    headerStatItem(
-                        title: String(localized: "settings.stats.entries"),
-                        value: "\(entries.count)"
-                    )
-                }
-                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
+                
+            HStack(spacing: 10) {
+                headerStatItem(
+                    title: String(localized: "settings.stats.cycles"),
+                    value: "\(records.count)"
+                )
+                headerStatItem(
+                    title: String(localized: "settings.stats.entries"),
+                    value: "\(entries.count)"
+                )
+            }
         }
-        .listRowBackground(Color.clear)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            AppDesign.Palette.cardBackground,
+            in: RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
+        )
     }
 
     private func headerStatItem(title: String, value: String) -> some View {
-        VStack(spacing: 2) {
+        HStack(spacing: 10) {
             Text(value)
-                .font(.headline)
+                .font(.headline.weight(.semibold))
+                .foregroundStyle(.primary)
+
             Text(title)
-                .font(.caption)
+                .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppDesign.Palette.elevatedBackground, in: RoundedRectangle(cornerRadius: AppDesign.Radius.element, style: .continuous))
     }
 
     private var healthStatusSubtitle: String {
@@ -1547,15 +1565,23 @@ private struct DisclaimerView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 60))
-                    .foregroundStyle(.orange)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 40)
+                HStack(alignment: .center, spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(Color.orange.opacity(0.14))
+                            .frame(width: 52, height: 52)
 
-                Text(String(localized: "settings.disclaimerTitle"))
-                    .font(.title.weight(.bold))
-                    .frame(maxWidth: .infinity)
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .font(.system(size: 24, weight: .semibold))
+                            .foregroundStyle(.orange)
+                    }
+
+                    Text(String(localized: "settings.disclaimerTitle"))
+                        .font(.title2.weight(.bold))
+                        .multilineTextAlignment(.leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 24)
 
                 VStack(alignment: .leading, spacing: 16) {
                     Text(String(localized: "settings.disclaimerBody"))
@@ -1566,9 +1592,10 @@ private struct DisclaimerView: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
-                .padding(.horizontal)
             }
+            .padding(AppDesign.Spacing.screenPadding)
         }
+        .background(AppDesign.Palette.screenBackground)
         .navigationTitle(String(localized: "settings.disclaimerTitle"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -1678,15 +1705,20 @@ private struct SettingsIconLabel: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
                 
                 if let subtitle {
                     Text(subtitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

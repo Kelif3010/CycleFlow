@@ -6,61 +6,22 @@ import Observation
 final class OnboardingViewModel {
     enum Step: Int, CaseIterable, Identifiable {
         case welcome
-        case setup
+        case cycleLength
+        case periodDuration
         case lastStart
         case health
-        case preview
-        case celebration
         case trainingGoal
 
         var id: Int { rawValue }
 
         var phase: CyclePhase {
             switch self {
-            case .welcome: return .follicular
-            case .setup: return .ovulation
-            case .lastStart: return .menstruation
-            case .health: return .follicular
-            case .preview: return .ovulation
-            case .celebration: return .follicular
-            case .trainingGoal: return .ovulation
-            }
-        }
-    }
-
-    enum QuickWinFocus {
-        case push
-        case moderate
-        case recovery
-
-        var title: String {
-            switch self {
-            case .push:
-                return String(localized: "today.decision.kind.push", defaultValue: "Push")
-            case .moderate:
-                return String(localized: "today.decision.kind.moderate", defaultValue: "Moderat")
-            case .recovery:
-                return String(localized: "today.decision.kind.recovery", defaultValue: "Recovery")
-            }
-        }
-
-        var summary: String {
-            switch self {
-            case .push:
-                return String(
-                    localized: "onboarding.preview.focus.push",
-                    defaultValue: "Heute wirkt dein Zyklus eher wie ein guter Tag für Intensität und klare Hauptsätze."
-                )
-            case .moderate:
-                return String(
-                    localized: "onboarding.preview.focus.moderate",
-                    defaultValue: "Heute passt kontrolliertes Volumen besser als All-out. Genau dafür ist dein Today-Tab da."
-                )
-            case .recovery:
-                return String(
-                    localized: "onboarding.preview.focus.recovery",
-                    defaultValue: "Heute ist Entlastung ein echter Fortschritt. CycleFlow zeigt dir das künftig direkt morgens an."
-                )
+            case .welcome:        return .follicular
+            case .cycleLength:    return .ovulation
+            case .periodDuration: return .ovulation
+            case .lastStart:      return .menstruation
+            case .health:         return .follicular
+            case .trainingGoal:   return .ovulation
             }
         }
     }
@@ -68,7 +29,7 @@ final class OnboardingViewModel {
     struct PreviewSnapshot {
         let phase: CyclePhase
         let cycleDay: Int
-        let focus: QuickWinFocus
+        let focusTitle: String
 
         var cycleDayLabel: String {
             String(
@@ -86,7 +47,6 @@ final class OnboardingViewModel {
     private let calculator = CycleCalculator()
 
     var currentStep: Step = .welcome
-    var knowsCycleLength: Bool
     var cycleLength: Int
     var periodDuration: Int
     var lastPeriodStartDate: Date
@@ -106,20 +66,14 @@ final class OnboardingViewModel {
             min(Self.periodDurationRange.upperBound, safeCycleLength)
         )
 
-        self.knowsCycleLength = settings.manualCycleLength != nil
         self.cycleLength = safeCycleLength
         self.periodDuration = safePeriodDuration
         self.lastPeriodStartDate = settings.lastPeriodStartDate
         self.wantsHealthSync = settings.healthKitSyncEnabled
     }
 
-    var isFirstStep: Bool {
-        currentStep == .welcome
-    }
-
-    var isLastStep: Bool {
-        currentStep == .trainingGoal
-    }
+    var isFirstStep: Bool { currentStep == .welcome }
+    var isLastStep: Bool  { currentStep == .trainingGoal }
 
     var progressValue: Double {
         Double(currentStep.rawValue + 1) / Double(Step.allCases.count)
@@ -127,95 +81,65 @@ final class OnboardingViewModel {
 
     var continueTitle: String {
         switch currentStep {
+        case .welcome:
+            return String(localized: "onboarding.welcome.cta", defaultValue: "Loslegen")
         case .trainingGoal:
-            return String(localized: "onboarding.cta.letsGo", defaultValue: "Los geht's")
+            return String(localized: "onboarding.cta.finish", defaultValue: "Fertig")
         default:
             return String(localized: "onboarding.continue")
         }
     }
 
-    var cycleLengthValue: Int {
-        cycleLength
-    }
+    var cycleLengthValue: Int  { cycleLength }
+    var periodDurationValue: Int { periodDuration }
 
-    var periodDurationValue: Int {
-        periodDuration
+    var cycleLengthRange: ClosedRange<Int>   { Self.cycleLengthRange }
+    var periodDurationRange: ClosedRange<Int> {
+        Self.periodDurationRange.lowerBound...min(Self.periodDurationRange.upperBound, cycleLength)
     }
 
     var previewSnapshot: PreviewSnapshot {
-        let safeCycleLength = min(
-            max(cycleLength, Self.cycleLengthRange.lowerBound),
-            Self.cycleLengthRange.upperBound
-        )
-        let safePeriodDuration = min(
-            max(periodDuration, Self.periodDurationRange.lowerBound),
-            min(Self.periodDurationRange.upperBound, safeCycleLength)
-        )
-        let cycleDay = calculator.cycleDay(
-            from: lastPeriodStartDate,
-            cycleLength: safeCycleLength
-        )
-        let phase = calculator.phase(
-            cycleDay: cycleDay,
-            periodDuration: safePeriodDuration,
-            cycleLength: safeCycleLength
-        )
-        let focus: QuickWinFocus
+        let safeCycleLength = clamp(cycleLength, in: Self.cycleLengthRange)
+        let safePeriodDuration = clamp(periodDuration, in: Self.periodDurationRange.lowerBound...min(Self.periodDurationRange.upperBound, safeCycleLength))
+        let cycleDay = calculator.cycleDay(from: lastPeriodStartDate, cycleLength: safeCycleLength)
+        let phase = calculator.phase(cycleDay: cycleDay, periodDuration: safePeriodDuration, cycleLength: safeCycleLength)
 
-        switch phase {
-        case .menstruation:
-            focus = .recovery
-        case .follicular:
-            focus = .moderate
-        case .ovulation:
-            focus = .push
-        case .luteal:
-            focus = .moderate
+        let focusTitle: String = switch phase {
+        case .menstruation: String(localized: "today.decision.kind.recovery", defaultValue: "Recovery")
+        case .follicular:   String(localized: "today.decision.kind.moderate", defaultValue: "Moderat")
+        case .ovulation:    String(localized: "today.decision.kind.push",     defaultValue: "Push")
+        case .luteal:       String(localized: "today.decision.kind.moderate", defaultValue: "Moderat")
         }
 
-        return PreviewSnapshot(
-            phase: phase,
-            cycleDay: cycleDay,
-            focus: focus
-        )
+        return PreviewSnapshot(phase: phase, cycleDay: cycleDay, focusTitle: focusTitle)
     }
 
     func goToNextStep() {
-        guard let next = Step(rawValue: currentStep.rawValue + 1) else {
-            return
-        }
-
+        guard let next = Step(rawValue: currentStep.rawValue + 1) else { return }
         currentStep = next
     }
 
     func goToPreviousStep() {
-        guard let previous = Step(rawValue: currentStep.rawValue - 1) else {
-            return
-        }
-
+        guard let previous = Step(rawValue: currentStep.rawValue - 1) else { return }
         currentStep = previous
     }
 
     func updateCycleLength(_ newValue: Int) {
-        cycleLength = min(
-            max(newValue, Self.cycleLengthRange.lowerBound),
-            Self.cycleLengthRange.upperBound
-        )
+        cycleLength = clamp(newValue, in: Self.cycleLengthRange)
         periodDuration = min(periodDuration, cycleLength)
     }
 
     func updatePeriodDuration(_ newValue: Int) {
-        periodDuration = min(
-            max(newValue, Self.periodDurationRange.lowerBound),
-            min(Self.periodDurationRange.upperBound, cycleLength)
-        )
+        periodDuration = clamp(newValue, in: Self.periodDurationRange.lowerBound...min(Self.periodDurationRange.upperBound, cycleLength))
     }
 
-    func setKnowsCycleLength(_ knowsCycleLength: Bool) {
-        self.knowsCycleLength = knowsCycleLength
+    func resetCycleLength() {
+        updateCycleLength(Self.defaultCycleLength)
+    }
 
-        if knowsCycleLength == false {
-            updateCycleLength(Self.defaultCycleLength)
-        }
+    // MARK: - Private
+
+    private func clamp(_ value: Int, in range: ClosedRange<Int>) -> Int {
+        min(max(value, range.lowerBound), range.upperBound)
     }
 }

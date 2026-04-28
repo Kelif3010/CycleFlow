@@ -4,6 +4,7 @@ import Testing
 @testable import CycleFlow
 
 @Suite("CycleCalculator")
+@MainActor
 struct CycleCalculatorTests {
     private let calculator = CycleCalculator()
     private let calendar = Calendar(identifier: .gregorian)
@@ -811,6 +812,7 @@ struct BodyWeightLoggingTests {
         #expect(metric.source == .manual)
     }
 
+    @MainActor
     @Test("BodyMetricAnalyzer prefers manual entries over Apple Health on the same day")
     func analyzerPrefersManualEntryOnSameDay() {
         let analyzer = BodyMetricAnalyzer(calendar: Calendar(identifier: .gregorian))
@@ -911,6 +913,7 @@ struct BodyWeightLoggingTests {
         #expect(draft.notes == "Bereits gestartet")
     }
 
+    @MainActor
     @Test("DayDetailDraft stays empty until the user actually adds content")
     func dayDetailDraftRequiresExplicitContent() {
         var draft = DayDetailDraft()
@@ -925,6 +928,7 @@ struct BodyWeightLoggingTests {
         #expect(draft.hasContent == false)
     }
 
+    @MainActor
     @Test("DayDetailDraft preserves entry values and builds a period sheet draft")
     func dayDetailDraftMapsToPeriodLogDraft() {
         let entry = CycleEntry(

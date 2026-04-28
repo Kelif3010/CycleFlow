@@ -24,6 +24,16 @@ struct NutritionTip: Identifiable {
 }
 
 extension CyclePhase {
+    /// Sehr kurze Abkürzung für enge Layouts (z. B. Balkendiagramm-Labels)
+    var shortName: String {
+        switch self {
+        case .menstruation: return String(localized: "phase.short.menstruation", defaultValue: "Men")
+        case .follicular:   return String(localized: "phase.short.follicular",   defaultValue: "Fol")
+        case .ovulation:    return String(localized: "phase.short.ovulation",    defaultValue: "Ovu")
+        case .luteal:       return String(localized: "phase.short.luteal",       defaultValue: "Lut")
+        }
+    }
+
     var symbolName: String {
         switch self {
         case .menstruation: return "drop.fill"
@@ -45,29 +55,13 @@ extension CyclePhase {
     var secondaryColor: Color {
         switch self {
         case .menstruation:
-            return Color(UIColor { t in
-                t.userInterfaceStyle == .dark
-                    ? UIColor(red: 0.55, green: 0.20, blue: 0.25, alpha: 1)
-                    : UIColor(red: 0.98, green: 0.82, blue: 0.84, alpha: 1)
-            })
+            return Color(red: 0.72, green: 0.39, blue: 0.45)
         case .follicular:
-            return Color(UIColor { t in
-                t.userInterfaceStyle == .dark
-                    ? UIColor(red: 0.18, green: 0.48, blue: 0.38, alpha: 1)
-                    : UIColor(red: 0.84, green: 0.98, blue: 0.93, alpha: 1)
-            })
+            return Color(red: 0.37, green: 0.73, blue: 0.60)
         case .ovulation:
-            return Color(UIColor { t in
-                t.userInterfaceStyle == .dark
-                    ? UIColor(red: 0.65, green: 0.45, blue: 0.10, alpha: 1)
-                    : UIColor(red: 1.0,  green: 0.92, blue: 0.72, alpha: 1)
-            })
+            return Color(red: 0.92, green: 0.77, blue: 0.42)
         case .luteal:
-            return Color(UIColor { t in
-                t.userInterfaceStyle == .dark
-                    ? UIColor(red: 0.35, green: 0.25, blue: 0.58, alpha: 1)
-                    : UIColor(red: 0.88, green: 0.84, blue: 0.98, alpha: 1)
-            })
+            return Color(red: 0.62, green: 0.52, blue: 0.86)
         }
     }
 
