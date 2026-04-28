@@ -308,7 +308,7 @@ private struct TodayRecommendationCard: View {
             Spacer(minLength: 0)
 
             Text(auxiliaryText)
-                .font(.caption.weight(.medium))
+                .font(.appCaption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .fixedSize(horizontal: false, vertical: true)

@@ -131,7 +131,7 @@ struct TodayHeroView: View {
             if reduceMotion {
                 isVisible = true
             } else {
-                withAnimation(.spring(duration: 0.65, bounce: 0.25).delay(0.1)) {
+                withAnimation(AppDesign.Motion.bouncy.delay(0.1)) {
                     isVisible = true
                 }
             }

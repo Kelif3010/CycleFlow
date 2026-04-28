@@ -29,7 +29,7 @@ struct TrainingPlanSheet: View {
                                 .tracking(1.2)
                             Spacer()
                             Image(systemName: kindSymbol)
-                                .font(.headline)
+                                .font(.appHeadline)
                                 .foregroundStyle(phase.accentColor.opacity(0.4))
                         }
                         

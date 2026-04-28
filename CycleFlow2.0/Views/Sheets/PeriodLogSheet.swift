@@ -114,7 +114,7 @@ struct PeriodLogSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .lastTextBaseline) {
                 Text(displayedMonth.formatted(.dateTime.month(.wide).year()))
-                    .font(.title2.weight(.bold))
+                    .font(.appTitle)
                 Spacer()
             }
 

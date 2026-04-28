@@ -169,7 +169,7 @@ struct MorningCheckinSheet: View {
                     )
                 }
                 .buttonStyle(.plain)
-                .animation(.easeInOut(duration: 0.2), value: isConfirmed)
+                .animation(AppDesign.Motion.snappy, value: isConfirmed)
 
                 Button { onAdjust() } label: {
                     Text(String(localized: "checkin.sleep.confirm.adjust", defaultValue: "Anpassen"))
@@ -443,7 +443,7 @@ struct MorningCheckinSheet: View {
                                 )
                             }
                             .buttonStyle(.plain)
-                            .animation(.easeInOut(duration: 0.2), value: sleepConfirmed)
+                            .animation(AppDesign.Motion.snappy, value: sleepConfirmed)
 
                             Button {
                                 viewModel.sleepQuality = suggested

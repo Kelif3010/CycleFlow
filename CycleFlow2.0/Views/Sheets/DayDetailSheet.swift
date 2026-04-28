@@ -78,7 +78,7 @@ struct DayDetailSheet: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(day.phase.localizedName)
-                    .font(.title2.weight(.bold))
+                    .font(.appTitle)
                 Text(day.phase.localizedDescription)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
@@ -136,7 +136,7 @@ struct DayDetailSheet: View {
     private var flowSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label(String(localized: "sheet.log.flow", defaultValue: "Blutung"), systemImage: "drop.fill")
-                .font(.headline)
+                .font(.appHeadline)
                 .foregroundStyle(.red)
 
             FlowLayout(spacing: 8) {
@@ -308,7 +308,7 @@ struct DayDetailSheet: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             Text(localizedWorkoutType(for: workout))
-                                .font(.headline)
+                                .font(.appHeadline)
 
                             Text(workoutDuration(for: workout))
                                 .font(.subheadline)
@@ -360,7 +360,7 @@ struct DayDetailSheet: View {
                             defaultValue: "Vollständigen Eintrag bearbeiten"
                         )
                     )
-                    .font(.headline)
+                    .font(.appHeadline)
 
                     Text(
                         String(

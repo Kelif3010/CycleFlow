@@ -640,7 +640,7 @@ private struct QuickStatCard: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
             Text(detail)
-                .font(.caption.weight(.medium))
+                .font(.appCaption)
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -709,7 +709,7 @@ private struct PhaseDetailSheet: View {
 
     private func detailCard(title: String, body: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.headline)
+            Text(title).font(.appHeadline)
             Text(body).foregroundStyle(.secondary)
         }
         .padding(20)

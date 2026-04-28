@@ -24,7 +24,7 @@ struct NutritionRecommendationDetailSheet: View {
                                 .tracking(1.2)
                             Spacer()
                             Image(systemName: "leaf.fill")
-                                .font(.headline)
+                                .font(.appHeadline)
                                 .foregroundStyle(phase.accentColor.opacity(0.4))
                         }
                         
@@ -125,7 +125,7 @@ struct RecoveryRecommendationDetailSheet: View {
                                 .tracking(1.2)
                             Spacer()
                             Image(systemName: recoverySymbolName)
-                                .font(.headline)
+                                .font(.appHeadline)
                                 .foregroundStyle(accentColor.opacity(0.4))
                         }
                         
@@ -136,7 +136,7 @@ struct RecoveryRecommendationDetailSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                         
                         Text(dataSourceInfo)
-                            .font(.caption.weight(.medium))
+                            .font(.appCaption)
                             .foregroundStyle(.secondary)
                             .padding(.top, 4)
                     }
